@@ -1,0 +1,63 @@
+<div class="page-header">
+  <h1 class="page-title">Log de Auditoria</h1>
+  <p class="page-subtitle"><%= pagination.total %> registros</p>
+</div>
+
+<div class="card" style="margin-top:var(--space-4)">
+  <div class="card-body" style="padding:0">
+    <div class="table-responsive">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Data/Hora</th>
+            <th>Usuario</th>
+            <th>Acao</th>
+            <th>Entidade</th>
+            <th>Detalhes</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if (logs && logs.length > 0) { %>
+            <% logs.forEach(log => { %>
+              <tr>
+                <td style="white-space:nowrap;font-size:var(--fs-xs);color:var(--c-text-muted)">
+                  <%= new Date(log.created_at).toLocaleDateString('pt-BR') %><br>
+                  <%= new Date(log.created_at).toLocaleTimeString('pt-BR', {hour:'2-digit',minute:'2-digit'}) %>
+                </td>
+                <td><%= log.nickname || log.member_name || 'Sistema' %></td>
+                <td>
+                  <% const actionColors = { create:'success', update:'warning', delete:'danger', login:'info', approve:'success', reject:'danger' }; %>
+                  <% const actionColor = Object.keys(actionColors).find(k => (log.action || '').includes(k)); %>
+                  <span class="badge badge-<%= actionColors[actionColor] || 'secondary' %>"><%= log.action %></span>
+                </td>
+                <td><%= log.entity_type || '—' %></td>
+                <td style="max-width:300px;font-size:var(--fs-xs);color:var(--c-text-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">
+                  <%= log.details ? (typeof log.details === 'object' ? JSON.stringify(log.details) : log.details) : '—' %>
+                </td>
+              </tr>
+            <% }) %>
+          <% } else { %>
+            <tr><td colspan="5" style="text-align:center;padding:var(--space-6);color:var(--c-text-muted)">Nenhum registro de auditoria</td></tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<% if (pagination.totalPages > 1) { %>
+  <div class="pagination" style="margin-top:var(--space-4)">
+    <% if (pagination.page > 1) { %>
+      <a href="/audit?page=<%= pagination.page - 1 %>" class="btn btn-sm btn-secondary">Anterior</a>
+    <% } %>
+    <span style="color:var(--c-text-muted);font-size:var(--fs-sm)">Pagina <%= pagination.page %> de <%= pagination.totalPages %></span>
+    <% if (pagination.page < pagination.totalPages) { %>
+      <a href="/audit?page=<%= pagination.page + 1 %>" class="btn btn-sm btn-secondary">Proxima</a>
+    <% } %>
+  </div>
+<% } %>
+
+<style>
+.badge-info { background: rgba(59,130,246,.15); color: #3b82f6; }
+.pagination { display: flex; align-items: center; justify-content: center; gap: var(--space-3); }
+</style>

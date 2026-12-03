@@ -1,0 +1,88 @@
+<div class="page-header">
+  <h1 class="page-title">Gerar Boletos</h1>
+  <p class="page-subtitle">Gerar boletos em lote para todos os membros ativos</p>
+</div>
+
+<% if (error) { %>
+  <div class="alert alert-danger" style="margin-bottom:var(--space-4)"><%= error %></div>
+<% } %>
+
+<% if (result) { %>
+  <div class="card" style="margin-bottom:var(--space-4)">
+    <div class="card-header"><h3>Resultado da Geracao</h3></div>
+    <div class="card-body">
+      <div class="grid grid-3">
+        <div class="stat-card stat-card--success">
+          <div class="stat-card-info">
+            <div class="stat-card-value"><%= result.success %></div>
+            <div class="stat-card-label">Gerados</div>
+          </div>
+        </div>
+        <div class="stat-card stat-card--warning">
+          <div class="stat-card-info">
+            <div class="stat-card-value"><%= result.skipped %></div>
+            <div class="stat-card-label">Ja existiam</div>
+          </div>
+        </div>
+        <div class="stat-card stat-card--danger">
+          <div class="stat-card-info">
+            <div class="stat-card-value"><%= result.errors.length %></div>
+            <div class="stat-card-label">Erros</div>
+          </div>
+        </div>
+      </div>
+      <% if (result.errors.length > 0) { %>
+        <div style="margin-top:var(--space-4)">
+          <strong>Erros:</strong>
+          <ul style="margin-top:var(--space-2);color:var(--c-danger)">
+            <% result.errors.forEach(e => { %>
+              <li><%= e.member %>: <%= e.error %></li>
+            <% }) %>
+          </ul>
+        </div>
+      <% } %>
+      <a href="/boletos" class="btn btn-primary" style="margin-top:var(--space-4)">Ver boletos gerados</a>
+    </div>
+  </div>
+<% } %>
+
+<div class="card" style="max-width:600px">
+  <div class="card-header"><h3>Dados da Geracao</h3></div>
+  <div class="card-body">
+    <form method="POST" action="/boletos/generate">
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Mes Referencia *</label>
+          <select name="month" class="form-select" required>
+            <% for (let m = 1; m <= 12; m++) { %>
+              <option value="<%= m %>" <%= m === new Date().getMonth() + 1 ? 'selected' : '' %>><%= ['Janeiro','Fevereiro','Marco','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'][m-1] %></option>
+            <% } %>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Ano *</label>
+          <select name="year" class="form-select" required>
+            <% for (let y = 2024; y <= 2027; y++) { %>
+              <option value="<%= y %>" <%= y === new Date().getFullYear() ? 'selected' : '' %>><%= y %></option>
+            <% } %>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Valor da Contribuicao (R$) *</label>
+        <input type="number" name="amount" class="form-input" step="0.01" min="1" required placeholder="150.00">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Data de Vencimento *</label>
+        <input type="date" name="due_date" class="form-input" required>
+      </div>
+      <div style="margin-top:var(--space-4);display:flex;gap:var(--space-2)">
+        <a href="/boletos" class="btn btn-ghost">Cancelar</a>
+        <button type="submit" class="btn btn-primary">
+          <i data-lucide="zap" style="width:16px;height:16px"></i>
+          Gerar Boletos
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

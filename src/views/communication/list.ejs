@@ -1,0 +1,57 @@
+<div class="page-header">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:var(--space-3)">
+    <div>
+      <h1 class="page-title">Comunicados</h1>
+      <p class="page-subtitle">Avisos e informacoes oficiais</p>
+    </div>
+    <% if (member.permissions && (member.permissions.manage_communications || member.role_level <= 3)) { %>
+      <a href="/communications/new" class="btn btn-primary"><i data-lucide="plus" style="width:16px;height:16px"></i> Novo Comunicado</a>
+    <% } %>
+  </div>
+</div>
+
+<div class="comm-list" style="margin-top:var(--space-4)">
+  <% if (communications && communications.length > 0) { %>
+    <% communications.forEach(comm => { %>
+      <a href="/communications/<%= comm.id %>" class="comm-card card card-hover<%= comm.priority === 'alta' ? ' comm-urgent' : '' %>" style="text-decoration:none">
+        <div class="card-body" style="display:flex;align-items:center;gap:var(--space-3)">
+          <div class="comm-icon">
+            <i data-lucide="<%= comm.priority === 'alta' ? 'alert-triangle' : comm.priority === 'media' ? 'bell' : 'info' %>"
+              style="width:24px;height:24px;color:<%= comm.priority === 'alta' ? '#ef4444' : comm.priority === 'media' ? '#eab308' : 'var(--c-text-muted)' %>"></i>
+          </div>
+          <div style="flex:1;min-width:0">
+            <div style="display:flex;align-items:center;gap:var(--space-2);flex-wrap:wrap">
+              <h3 style="margin:0;font-size:var(--fs-base);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--c-text-primary)"><%= comm.title %></h3>
+              <% if (comm.priority === 'alta') { %>
+                <span class="badge badge-danger" style="font-size:10px">Urgente</span>
+              <% } %>
+            </div>
+            <p style="margin:4px 0 0;font-size:var(--fs-sm);color:var(--c-text-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">
+              <%= comm.content ? comm.content.substring(0, 100) : '' %>
+            </p>
+          </div>
+          <div style="text-align:right;flex-shrink:0">
+            <span style="font-size:var(--fs-xs);color:var(--c-text-muted);display:block"><%= new Date(comm.created_at).toLocaleDateString('pt-BR') %></span>
+            <span style="font-size:var(--fs-xs);color:var(--c-text-muted)"><%= comm.read_count || 0 %> leram</span>
+          </div>
+        </div>
+      </a>
+    <% }) %>
+  <% } else { %>
+    <div class="card">
+      <div class="card-body" style="text-align:center;padding:var(--space-8)">
+        <i data-lucide="mail" style="width:48px;height:48px;color:var(--c-text-muted);margin-bottom:var(--space-3)"></i>
+        <h3>Nenhum comunicado</h3>
+        <p style="color:var(--c-text-muted)">Os comunicados do clube aparecerão aqui</p>
+      </div>
+    </div>
+  <% } %>
+</div>
+
+<style>
+.comm-list { display: flex; flex-direction: column; gap: var(--space-3); }
+.comm-card { transition: transform .15s, box-shadow .15s; }
+.comm-card:hover { transform: translateX(4px); }
+.comm-urgent { border-left: 3px solid #ef4444; }
+.comm-icon { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; background: var(--c-bg-secondary); border-radius: var(--radius-md); flex-shrink: 0; }
+</style>

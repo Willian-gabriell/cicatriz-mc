@@ -1,0 +1,119 @@
+<div class="page-header">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:var(--space-3)">
+    <div>
+      <h1 class="page-title">Nova Publicacao</h1>
+      <p class="page-subtitle">Compartilhe com o clube</p>
+    </div>
+    <a href="/social" class="btn btn-secondary"><i data-lucide="arrow-left" style="width:16px;height:16px"></i> Voltar</a>
+  </div>
+</div>
+
+<div class="card" style="margin-top:var(--space-4);max-width:720px">
+  <div class="card-body">
+    <form method="POST" action="/social" enctype="multipart/form-data" id="postForm">
+      <div class="form-group">
+        <label class="form-label">Texto *</label>
+        <textarea name="content" class="form-input" rows="5" placeholder="O que esta acontecendo no clube?" required style="resize:vertical;min-height:120px"></textarea>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Midia (fotos ou videos)</label>
+        <div class="upload-area" id="uploadArea">
+          <i data-lucide="upload-cloud" style="width:40px;height:40px;color:var(--c-text-muted)"></i>
+          <p style="margin:var(--space-2) 0 0;color:var(--c-text-muted)">Arraste arquivos ou clique para selecionar</p>
+          <p style="font-size:var(--fs-xs);color:var(--c-text-muted);margin-top:4px">Fotos (JPG, PNG) ate 10MB | Videos (MP4) ate 100MB, max 2min</p>
+          <input type="file" name="media" id="mediaInput" multiple accept="image/jpeg,image/png,image/webp,video/mp4,video/quicktime" style="display:none">
+        </div>
+        <div id="previewContainer" class="preview-container"></div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" style="display:flex;align-items:center;gap:var(--space-2);cursor:pointer">
+          <input type="checkbox" name="is_pinned" value="1" style="accent-color:var(--c-primary)">
+          Fixar no topo do feed
+        </label>
+      </div>
+
+      <div style="display:flex;gap:var(--space-2);justify-content:flex-end;margin-top:var(--space-4)">
+        <a href="/social" class="btn btn-secondary">Cancelar</a>
+        <button type="submit" class="btn btn-primary" id="submitBtn">
+          <i data-lucide="send" style="width:16px;height:16px"></i> Publicar
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+const uploadArea = document.getElementById('uploadArea');
+const mediaInput = document.getElementById('mediaInput');
+const previewContainer = document.getElementById('previewContainer');
+
+uploadArea.addEventListener('click', () => mediaInput.click());
+uploadArea.addEventListener('dragover', e => { e.preventDefault(); uploadArea.classList.add('drag-over'); });
+uploadArea.addEventListener('dragleave', () => uploadArea.classList.remove('drag-over'));
+uploadArea.addEventListener('drop', e => {
+  e.preventDefault();
+  uploadArea.classList.remove('drag-over');
+  mediaInput.files = e.dataTransfer.files;
+  showPreviews();
+});
+mediaInput.addEventListener('change', showPreviews);
+
+function showPreviews() {
+  previewContainer.innerHTML = '';
+  const files = mediaInput.files;
+  if (files.length > 10) {
+    alert('Maximo 10 arquivos por publicacao');
+    mediaInput.value = '';
+    return;
+  }
+  Array.from(files).forEach((file, i) => {
+    const div = document.createElement('div');
+    div.className = 'preview-item';
+    if (file.type.startsWith('image/')) {
+      const img = document.createElement('img');
+      img.src = URL.createObjectURL(file);
+      div.appendChild(img);
+    } else {
+      const vid = document.createElement('video');
+      vid.src = URL.createObjectURL(file);
+      vid.controls = true;
+      div.appendChild(vid);
+    }
+    const info = document.createElement('span');
+    info.className = 'preview-name';
+    info.textContent = file.name + ' (' + (file.size / 1024 / 1024).toFixed(1) + ' MB)';
+    div.appendChild(info);
+    previewContainer.appendChild(div);
+  });
+}
+
+document.getElementById('postForm').addEventListener('submit', function() {
+  const btn = document.getElementById('submitBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<i data-lucide="loader" style="width:16px;height:16px;animation:spin 1s linear infinite"></i> Enviando...';
+});
+</script>
+
+<style>
+.upload-area {
+  border: 2px dashed var(--c-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-6);
+  text-align: center;
+  cursor: pointer;
+  transition: border-color .2s, background .2s;
+}
+.upload-area:hover, .upload-area.drag-over {
+  border-color: var(--c-primary);
+  background: rgba(204,0,0,.04);
+}
+
+.preview-container { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-3); }
+.preview-item { position: relative; border-radius: var(--radius-sm); overflow: hidden; background: var(--c-bg-secondary); }
+.preview-item img, .preview-item video { width: 120px; height: 90px; object-fit: cover; display: block; }
+.preview-name { font-size: var(--fs-xs); color: var(--c-text-muted); display: block; padding: 4px 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 120px; }
+
+@keyframes spin { to { transform: rotate(360deg); } }
+</style>

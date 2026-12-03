@@ -1,0 +1,95 @@
+<div class="page-header">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:var(--space-3)">
+    <div>
+      <h1 class="page-title">Despesas</h1>
+      <p class="page-subtitle">Controle de gastos do clube</p>
+    </div>
+    <div style="display:flex;gap:var(--space-2)">
+      <a href="/financial" class="btn btn-secondary"><i data-lucide="arrow-left" style="width:16px;height:16px"></i> Voltar</a>
+      <a href="/financial/expenses/new" class="btn btn-primary"><i data-lucide="plus" style="width:16px;height:16px"></i> Nova Despesa</a>
+    </div>
+  </div>
+</div>
+
+<!-- Filters -->
+<div class="card" style="margin-top:var(--space-4)">
+  <div class="card-body">
+    <form method="GET" action="/financial/expenses" class="filters-bar">
+      <div class="form-group">
+        <label class="form-label">Status</label>
+        <select name="status" class="form-select">
+          <option value="">Todos</option>
+          <option value="pendente" <%= filters.status === 'pendente' ? 'selected' : '' %>>Pendente</option>
+          <option value="em_analise" <%= filters.status === 'em_analise' ? 'selected' : '' %>>Em Analise</option>
+          <option value="aprovada" <%= filters.status === 'aprovada' ? 'selected' : '' %>>Aprovada</option>
+          <option value="rejeitada" <%= filters.status === 'rejeitada' ? 'selected' : '' %>>Rejeitada</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Categoria</label>
+        <select name="category" class="form-select">
+          <option value="">Todas</option>
+          <option value="manutencao" <%= filters.category === 'manutencao' ? 'selected' : '' %>>Manutencao</option>
+          <option value="evento" <%= filters.category === 'evento' ? 'selected' : '' %>>Evento</option>
+          <option value="administrativo" <%= filters.category === 'administrativo' ? 'selected' : '' %>>Administrativo</option>
+          <option value="marketing" <%= filters.category === 'marketing' ? 'selected' : '' %>>Marketing</option>
+          <option value="equipamento" <%= filters.category === 'equipamento' ? 'selected' : '' %>>Equipamento</option>
+          <option value="outros" <%= filters.category === 'outros' ? 'selected' : '' %>>Outros</option>
+        </select>
+      </div>
+      <div class="form-group" style="align-self:flex-end">
+        <button type="submit" class="btn btn-primary">Filtrar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Table -->
+<div class="card" style="margin-top:var(--space-4)">
+  <div class="card-body" style="padding:0">
+    <div class="table-responsive">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Data</th>
+            <th>Descricao</th>
+            <th>Categoria</th>
+            <th>Solicitante</th>
+            <th style="text-align:right">Valor</th>
+            <th>Status</th>
+            <th style="text-align:center">Acoes</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if (expenses && expenses.length > 0) { %>
+            <% expenses.forEach(exp => { %>
+              <tr>
+                <td><%= new Date(exp.created_at).toLocaleDateString('pt-BR') %></td>
+                <td><%= exp.description %></td>
+                <td><span class="badge badge-secondary"><%= exp.category %></span></td>
+                <td><%= exp.requester_name || '—' %></td>
+                <td style="text-align:right;font-weight:600">R$ <%= parseFloat(exp.amount).toFixed(2) %></td>
+                <td>
+                  <% const statusMap = { pendente: 'warning', em_analise: 'info', aprovada: 'success', rejeitada: 'danger' }; %>
+                  <span class="badge badge-<%= statusMap[exp.approval_status] || 'secondary' %>"><%= exp.approval_status %></span>
+                </td>
+                <td style="text-align:center">
+                  <a href="/financial/expenses/<%= exp.id %>" class="btn btn-sm btn-secondary">Ver</a>
+                </td>
+              </tr>
+            <% }) %>
+          <% } else { %>
+            <tr><td colspan="7" class="empty-state">Nenhuma despesa encontrada</td></tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<style>
+.filters-bar { display: flex; gap: var(--space-3); flex-wrap: wrap; align-items: flex-end; }
+.filters-bar .form-group { min-width: 160px; margin: 0; }
+.empty-state { text-align: center; padding: var(--space-6) !important; color: var(--c-text-muted); }
+.badge-info { background: rgba(59,130,246,.15); color: #3b82f6; }
+</style>

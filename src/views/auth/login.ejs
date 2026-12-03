@@ -1,0 +1,59 @@
+<div class="auth-card">
+  <div class="auth-logo">
+    <img src="/images/logo.png" alt="Cicatriz MC" onerror="this.style.display='none'">
+    <h1 class="auth-title">Cicatriz<span>MC</span></h1>
+    <p class="auth-subtitle">Sistema de Gestao</p>
+  </div>
+
+  <% if (typeof error !== 'undefined' && error) { %>
+    <div class="alert alert-danger"><%= error %></div>
+  <% } %>
+
+  <form method="POST" action="/login" class="auth-form">
+    <div class="form-group">
+      <label class="form-label" for="email">E-mail</label>
+      <input type="email" id="email" name="email" class="form-input" placeholder="seu@email.com" required autofocus
+        value="<%= typeof email !== 'undefined' ? email : '' %>">
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="password">Senha</label>
+      <div style="position:relative">
+        <input type="password" id="password" name="password" class="form-input" placeholder="••••••••" required>
+        <button type="button" class="btn btn-ghost" onclick="togglePassword()"
+          style="position:absolute;right:4px;top:50%;transform:translateY(-50%);padding:var(--space-1)">
+          <i data-lucide="eye" id="toggleIcon" style="width:18px;height:18px"></i>
+        </button>
+      </div>
+    </div>
+    <button type="submit" class="btn btn-primary btn-block" style="margin-top:var(--space-4)">
+      <i data-lucide="log-in" style="width:18px;height:18px"></i>
+      Entrar
+    </button>
+  </form>
+
+  <div class="auth-footer">
+    <a href="/forgot-password">Esqueceu a senha?</a>
+  </div>
+</div>
+
+<div class="auth-bg">
+  <div class="auth-bg-pattern"></div>
+  <div class="auth-bg-logo">
+    <img src="/images/logo.png" alt="" onerror="this.style.display='none'">
+  </div>
+</div>
+
+<script>
+function togglePassword() {
+  const input = document.getElementById('password');
+  const icon = document.getElementById('toggleIcon');
+  if (input.type === 'password') {
+    input.type = 'text';
+    icon.setAttribute('data-lucide', 'eye-off');
+  } else {
+    input.type = 'password';
+    icon.setAttribute('data-lucide', 'eye');
+  }
+  if (window.lucide) lucide.createIcons();
+}
+</script>

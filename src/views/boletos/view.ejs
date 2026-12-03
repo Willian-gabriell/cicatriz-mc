@@ -1,0 +1,77 @@
+<div class="page-header">
+  <h1 class="page-title">Contribuicao <%= contribution.reference_month %>/<%= contribution.reference_year %></h1>
+  <p class="page-subtitle"><%= contribution.nickname || contribution.full_name %></p>
+</div>
+
+<div class="grid grid-2" style="margin-top:var(--space-4)">
+  <div class="card">
+    <div class="card-header"><h3>Detalhes</h3></div>
+    <div class="card-body">
+      <div class="info-grid">
+        <div class="info-item"><span class="info-label">Membro</span><span class="info-value"><%= contribution.full_name %></span></div>
+        <div class="info-item"><span class="info-label">E-mail</span><span class="info-value"><%= contribution.email %></span></div>
+        <div class="info-item"><span class="info-label">Referencia</span><span class="info-value"><%= contribution.reference_month %>/<%= contribution.reference_year %></span></div>
+        <div class="info-item"><span class="info-label">Valor</span><span class="info-value" style="font-size:var(--fs-xl);color:var(--c-primary)">R$ <%= parseFloat(contribution.amount).toFixed(2) %></span></div>
+        <div class="info-item"><span class="info-label">Vencimento</span><span class="info-value"><%= contribution.due_date ? new Date(contribution.due_date).toLocaleDateString('pt-BR') : '—' %></span></div>
+        <div class="info-item"><span class="info-label">Status</span><span class="badge badge-<%= contribution.payment_status === 'pago' ? 'success' : contribution.payment_status === 'pendente' ? 'warning' : 'danger' %>" style="display:inline-block"><%= contribution.payment_status %></span></div>
+        <% if (contribution.paid_at) { %>
+          <div class="info-item"><span class="info-label">Data Pagamento</span><span class="info-value"><%= new Date(contribution.paid_at).toLocaleDateString('pt-BR') %></span></div>
+          <div class="info-item"><span class="info-label">Metodo</span><span class="info-value"><%= contribution.payment_method || '—' %></span></div>
+        <% } %>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <!-- Actions -->
+    <div class="card" style="margin-bottom:var(--space-4)">
+      <div class="card-header"><h3>Acoes</h3></div>
+      <div class="card-body">
+        <div style="display:flex;flex-direction:column;gap:var(--space-2)">
+          <% if (contribution.asaas_boleto_url) { %>
+            <a href="<%= contribution.asaas_boleto_url %>" target="_blank" class="btn btn-secondary btn-block">
+              <i data-lucide="file-text" style="width:16px;height:16px"></i>
+              Ver Boleto
+            </a>
+          <% } %>
+          <% if (contribution.asaas_pix_code) { %>
+            <a href="<%= contribution.asaas_pix_code %>" target="_blank" class="btn btn-secondary btn-block">
+              <i data-lucide="qr-code" style="width:16px;height:16px"></i>
+              QR Code Pix
+            </a>
+          <% } %>
+          <% if (contribution.payment_status !== 'pago' && contribution.payment_status !== 'cancelado') { %>
+            <form method="POST" action="/boletos/<%= contribution.id %>/confirm" data-confirm="Confirmar pagamento manual?">
+              <button type="submit" class="btn btn-primary btn-block">
+                <i data-lucide="check-circle" style="width:16px;height:16px"></i>
+                Confirmar Pagamento Manual
+              </button>
+            </form>
+            <form method="POST" action="/boletos/<%= contribution.id %>/cancel" data-confirm="Cancelar este boleto?">
+              <button type="submit" class="btn btn-danger btn-block">
+                <i data-lucide="x-circle" style="width:16px;height:16px"></i>
+                Cancelar Boleto
+              </button>
+            </form>
+          <% } %>
+        </div>
+      </div>
+    </div>
+
+    <% if (contribution.asaas_payment_id) { %>
+    <div class="card">
+      <div class="card-header"><h3>Asaas</h3></div>
+      <div class="card-body">
+        <div class="info-item"><span class="info-label">Payment ID</span><span class="info-value" style="font-family:var(--ff-mono);font-size:var(--fs-xs)"><%= contribution.asaas_payment_id %></span></div>
+      </div>
+    </div>
+    <% } %>
+  </div>
+</div>
+
+<style>
+.info-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-3); }
+.info-item { display: flex; flex-direction: column; gap: 2px; }
+.info-label { font-size: var(--fs-xs); color: var(--c-text-muted); text-transform: uppercase; letter-spacing: 0.05em; }
+.info-value { font-weight: 500; }
+</style>

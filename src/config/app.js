@@ -1,0 +1,88 @@
+module.exports = {
+  club: {
+    name: 'Cicatriz MC',
+    fullName: 'Cicatriz MC Brazil',
+    motto: '',
+    colors: {
+      primary: '#CC0000',
+      primaryDark: '#990000',
+      primaryLight: '#FF1A1A',
+      dark: '#0A0A0A',
+      darker: '#050505',
+      surface: '#141414',
+      surfaceLight: '#1E1E1E',
+      border: '#2A2A2A',
+      text: '#E5E5E5',
+      textMuted: '#888888',
+      textDim: '#666666',
+      white: '#FFFFFF',
+      success: '#22C55E',
+      warning: '#F59E0B',
+      danger: '#EF4444',
+      info: '#3B82F6',
+    },
+  },
+
+  hierarchy: {
+    national: ['Conselho Superior Nacional'],
+    chapterMae: [
+      'Director',
+      'Deputy Director',
+      'Secretary',
+      'Sergeant of Arms',
+      'Help',
+      'Treasure',
+      'IT Director',
+      'Road Captain',
+    ],
+    chapterLocal: [
+      'Director',
+      'Deputy Director',
+      'Secretary',
+      'Sergeant of Arms',
+      'Help',
+      'Treasure',
+      'Road Captain',
+    ],
+  },
+
+  permissions: {
+    ADMIN: 'admin',
+    DIRECTOR: 'director',
+    DEPUTY: 'deputy',
+    SECRETARY: 'secretary',
+    SERGEANT: 'sergeant',
+    TREASURE: 'treasure',
+    IT: 'it_director',
+    ROAD_CAPTAIN: 'road_captain',
+    HELP: 'help',
+    MEMBER: 'member',
+    PROSPECT: 'prospect',
+    GUEST: 'guest',
+  },
+
+  memberPipeline: ['Interessado', 'Convidado', 'Prospect', 'Membro'],
+
+  financial: {
+    expenseCategories: [
+      'Material',
+      'Eventos',
+      'Combustivel',
+      'Sede',
+      'Alimentacao',
+      'Administrativo',
+      'Coletes e Patches',
+      'Outros',
+    ],
+    budgetAlertThreshold: 0.8,
+  },
+
+  upload: {
+    maxVideoSizeMB: parseInt(process.env.MAX_VIDEO_SIZE_MB) || 100,
+    maxVideoDurationSec: parseInt(process.env.MAX_VIDEO_DURATION_SEC) || 120,
+    maxPhotoSizeMB: parseInt(process.env.MAX_PHOTO_SIZE_MB) || 5,
+    photoCompressQuality: parseInt(process.env.PHOTO_COMPRESS_QUALITY) || 80,
+    allowedImageTypes: ['image/jpeg', 'image/png', 'image/webp'],
+    allowedVideoTypes: ['video/mp4', 'video/quicktime'],
+  },
+};

@@ -1,0 +1,97 @@
+<div class="page-header">
+  <h1 class="page-title">Visao Financeira</h1>
+  <p class="page-subtitle">Resumo do mes atual e historico</p>
+</div>
+
+<div class="stats-grid" style="margin-top:var(--space-4)">
+  <div class="stat-card">
+    <div class="stat-icon" style="background:rgba(34,197,94,.12);color:#22c55e"><i data-lucide="trending-up" style="width:24px;height:24px"></i></div>
+    <div class="stat-info">
+      <span class="stat-value">R$ <%= parseFloat(overview.monthRevenue || 0).toFixed(2) %></span>
+      <span class="stat-label">Receita do Mes</span>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon" style="background:rgba(239,68,68,.12);color:#ef4444"><i data-lucide="trending-down" style="width:24px;height:24px"></i></div>
+    <div class="stat-info">
+      <span class="stat-value">R$ <%= parseFloat(overview.monthExpenses || 0).toFixed(2) %></span>
+      <span class="stat-label">Despesas do Mes</span>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon" style="background:rgba(59,130,246,.12);color:#3b82f6"><i data-lucide="wallet" style="width:24px;height:24px"></i></div>
+    <div class="stat-info">
+      <span class="stat-value" style="color:<%= (overview.monthRevenue - overview.monthExpenses) >= 0 ? '#22c55e' : '#ef4444' %>">R$ <%= (parseFloat(overview.monthRevenue || 0) - parseFloat(overview.monthExpenses || 0)).toFixed(2) %></span>
+      <span class="stat-label">Saldo do Mes</span>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon" style="background:rgba(168,85,247,.12);color:#a855f7"><i data-lucide="piggy-bank" style="width:24px;height:24px"></i></div>
+    <div class="stat-info">
+      <span class="stat-value">R$ <%= parseFloat(overview.totalBalance || 0).toFixed(2) %></span>
+      <span class="stat-label">Saldo Total</span>
+    </div>
+  </div>
+</div>
+
+<!-- Chart -->
+<div class="card" style="margin-top:var(--space-4)">
+  <div class="card-header"><h3>Receitas x Despesas (6 meses)</h3></div>
+  <div class="card-body">
+    <canvas id="financialChart" height="300"></canvas>
+  </div>
+</div>
+
+<!-- Quick Links -->
+<div class="grid grid-3" style="margin-top:var(--space-4)">
+  <a href="/financial/cashflow" class="card card-hover" style="text-decoration:none;text-align:center;padding:var(--space-5)">
+    <i data-lucide="arrow-left-right" style="width:40px;height:40px;color:var(--c-primary);margin-bottom:var(--space-2)"></i>
+    <h3 style="margin:0">Fluxo de Caixa</h3>
+    <p style="color:var(--c-text-muted);font-size:var(--fs-sm);margin:var(--space-1) 0 0">Entradas e saidas</p>
+  </a>
+  <a href="/financial/expenses" class="card card-hover" style="text-decoration:none;text-align:center;padding:var(--space-5)">
+    <i data-lucide="receipt" style="width:40px;height:40px;color:var(--c-primary);margin-bottom:var(--space-2)"></i>
+    <h3 style="margin:0">Despesas</h3>
+    <p style="color:var(--c-text-muted);font-size:var(--fs-sm);margin:var(--space-1) 0 0">Gerenciar despesas</p>
+  </a>
+  <a href="/financial/budgets" class="card card-hover" style="text-decoration:none;text-align:center;padding:var(--space-5)">
+    <i data-lucide="calculator" style="width:40px;height:40px;color:var(--c-primary);margin-bottom:var(--space-2)"></i>
+    <h3 style="margin:0">Orcamentos</h3>
+    <p style="color:var(--c-text-muted);font-size:var(--fs-sm);margin:var(--space-1) 0 0">Limites por categoria</p>
+  </a>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const chartData = <%- JSON.stringify(overview.chartData || []) %>;
+  const labels = chartData.map(d => d.month);
+  const revenues = chartData.map(d => parseFloat(d.revenue || 0));
+  const expenses = chartData.map(d => parseFloat(d.expenses || 0));
+
+  new Chart(document.getElementById('financialChart'), {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [
+        { label: 'Receitas', data: revenues, backgroundColor: 'rgba(34,197,94,.7)', borderRadius: 6 },
+        { label: 'Despesas', data: expenses, backgroundColor: 'rgba(239,68,68,.7)', borderRadius: 6 }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { labels: { color: '#999', font: { family: 'Inter' } } } },
+      scales: {
+        x: { ticks: { color: '#777' }, grid: { color: 'rgba(255,255,255,.05)' } },
+        y: { ticks: { color: '#777', callback: v => 'R$ ' + v.toFixed(0) }, grid: { color: 'rgba(255,255,255,.05)' } }
+      }
+    }
+  });
+});
+</script>
+
+<style>
+.card-hover { transition: transform .2s, box-shadow .2s; }
+.card-hover:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+</style>

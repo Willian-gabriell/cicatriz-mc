@@ -1,0 +1,100 @@
+<div class="page-header">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:var(--space-3)">
+    <div>
+      <h1 class="page-title">Enquetes</h1>
+      <p class="page-subtitle">Votacoes e decisoes do clube</p>
+    </div>
+    <% if (member.permissions && (member.permissions.manage_communications || member.role_level <= 3)) { %>
+      <a href="/polls/new" class="btn btn-primary"><i data-lucide="plus" style="width:16px;height:16px"></i> Nova Enquete</a>
+    <% } %>
+  </div>
+</div>
+
+<div class="polls-list" style="margin-top:var(--space-4)">
+  <% if (polls && polls.length > 0) { %>
+    <% polls.forEach(poll => { %>
+      <% const totalVotes = poll.options ? poll.options.reduce((sum, o) => sum + parseInt(o.votes || 0), 0) : 0; %>
+      <% const isClosed = poll.closes_at && new Date(poll.closes_at) < new Date(); %>
+
+      <div class="card poll-card<%= isClosed ? ' poll-closed' : '' %>">
+        <div class="card-body">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:var(--space-3)">
+            <div>
+              <h3 style="margin:0"><%= poll.question %></h3>
+              <span style="font-size:var(--fs-xs);color:var(--c-text-muted)"><%= totalVotes %> votos
+                <% if (poll.closes_at) { %> · <%= isClosed ? 'Encerrada' : 'Encerra em ' + new Date(poll.closes_at).toLocaleDateString('pt-BR') %><% } %>
+              </span>
+            </div>
+            <% if (isClosed) { %>
+              <span class="badge badge-secondary">Encerrada</span>
+            <% } else { %>
+              <span class="badge badge-success">Aberta</span>
+            <% } %>
+          </div>
+
+          <div class="poll-options">
+            <% if (poll.options) { poll.options.forEach(opt => { %>
+              <% const pct = totalVotes > 0 ? (parseInt(opt.votes || 0) / totalVotes * 100) : 0; %>
+              <% const isUserVote = poll.user_vote === opt.option_text; %>
+
+              <% if (!isClosed && !poll.user_vote) { %>
+                <form method="POST" action="/polls/<%= poll.id %>/vote" class="poll-option-btn">
+                  <input type="hidden" name="option_text" value="<%= opt.option_text %>">
+                  <button type="submit" class="poll-option">
+                    <span class="poll-option-text"><%= opt.option_text %></span>
+                  </button>
+                </form>
+              <% } else { %>
+                <div class="poll-option poll-option-result<%= isUserVote ? ' poll-user-vote' : '' %>">
+                  <div class="poll-option-bar" style="width:<%= pct %>%"></div>
+                  <span class="poll-option-text"><%= opt.option_text %></span>
+                  <span class="poll-option-pct"><%= pct.toFixed(0) %>%</span>
+                  <% if (isUserVote) { %><i data-lucide="check" style="width:14px;height:14px;color:var(--c-primary)"></i><% } %>
+                </div>
+              <% } %>
+            <% }); } %>
+          </div>
+        </div>
+      </div>
+    <% }) %>
+  <% } else { %>
+    <div class="card">
+      <div class="card-body" style="text-align:center;padding:var(--space-8)">
+        <i data-lucide="bar-chart-2" style="width:48px;height:48px;color:var(--c-text-muted);margin-bottom:var(--space-3)"></i>
+        <h3>Nenhuma enquete</h3>
+        <p style="color:var(--c-text-muted)">As votacoes do clube aparecerão aqui</p>
+      </div>
+    </div>
+  <% } %>
+</div>
+
+<style>
+.polls-list { display: flex; flex-direction: column; gap: var(--space-4); max-width: 720px; }
+.poll-closed { opacity: .7; }
+
+.poll-options { display: flex; flex-direction: column; gap: var(--space-2); }
+
+.poll-option-btn { margin: 0; }
+.poll-option {
+  display: flex; align-items: center; gap: var(--space-2);
+  width: 100%; padding: var(--space-2) var(--space-3);
+  background: var(--c-bg-secondary); border: 1px solid var(--c-border);
+  border-radius: var(--radius-md); cursor: pointer;
+  transition: border-color .2s, background .2s;
+  font-size: var(--fs-sm); color: var(--c-text-primary);
+  text-align: left;
+}
+.poll-option:hover { border-color: var(--c-primary); background: rgba(204,0,0,.05); }
+
+.poll-option-result {
+  position: relative; overflow: hidden;
+  display: flex; align-items: center; gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  background: var(--c-bg-secondary); border: 1px solid var(--c-border);
+  border-radius: var(--radius-md); font-size: var(--fs-sm);
+}
+.poll-user-vote { border-color: var(--c-primary); }
+.poll-option-bar { position: absolute; left: 0; top: 0; bottom: 0; background: rgba(204,0,0,.1); border-radius: var(--radius-md); transition: width .6s ease; }
+.poll-option-text { position: relative; z-index: 1; flex: 1; }
+.poll-option-pct { position: relative; z-index: 1; font-weight: 600; font-size: var(--fs-xs); color: var(--c-text-muted); }
+</style>

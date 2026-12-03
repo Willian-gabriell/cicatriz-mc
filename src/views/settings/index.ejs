@@ -1,0 +1,91 @@
+<div class="page-header">
+  <h1 class="page-title">Configuracoes</h1>
+  <p class="page-subtitle">Configuracoes gerais do sistema</p>
+</div>
+
+<div class="grid grid-2" style="margin-top:var(--space-4)">
+  <!-- Club Info -->
+  <div class="card">
+    <div class="card-header"><h3>Informacoes do Clube</h3></div>
+    <div class="card-body">
+      <div class="settings-item">
+        <div class="settings-icon"><i data-lucide="shield" style="width:24px;height:24px"></i></div>
+        <div>
+          <strong>Cicatriz MC Brazil</strong>
+          <p style="font-size:var(--fs-sm);color:var(--c-text-muted);margin:2px 0 0">Motoclube fundado com honra e fraternidade</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Integration Status -->
+  <div class="card">
+    <div class="card-header"><h3>Integracoes</h3></div>
+    <div class="card-body">
+      <div class="settings-list">
+        <div class="settings-item">
+          <div class="settings-icon" style="background:rgba(34,197,94,.12);color:#22c55e"><i data-lucide="credit-card" style="width:20px;height:20px"></i></div>
+          <div style="flex:1">
+            <strong>Asaas</strong>
+            <p style="font-size:var(--fs-xs);color:var(--c-text-muted);margin:0">Boletos e cobranças</p>
+          </div>
+          <span class="badge badge-<%= process.env.ASAAS_API_KEY ? 'success' : 'warning' %>"><%= process.env.ASAAS_API_KEY ? 'Conectado' : 'Pendente' %></span>
+        </div>
+        <div class="settings-item">
+          <div class="settings-icon" style="background:rgba(249,115,22,.12);color:#f97316"><i data-lucide="cloud" style="width:20px;height:20px"></i></div>
+          <div style="flex:1">
+            <strong>Cloudflare R2</strong>
+            <p style="font-size:var(--fs-xs);color:var(--c-text-muted);margin:0">Armazenamento de midia</p>
+          </div>
+          <span class="badge badge-<%= process.env.R2_ACCESS_KEY_ID ? 'success' : 'warning' %>"><%= process.env.R2_ACCESS_KEY_ID ? 'Conectado' : 'Pendente' %></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- System Info -->
+  <div class="card">
+    <div class="card-header"><h3>Sistema</h3></div>
+    <div class="card-body">
+      <div class="settings-list">
+        <div class="settings-item">
+          <span style="color:var(--c-text-muted)">Versao</span>
+          <strong>1.0.0</strong>
+        </div>
+        <div class="settings-item">
+          <span style="color:var(--c-text-muted)">Ambiente</span>
+          <strong><%= process.env.NODE_ENV || 'development' %></strong>
+        </div>
+        <div class="settings-item">
+          <span style="color:var(--c-text-muted)">Asaas Env</span>
+          <strong><%= process.env.ASAAS_ENVIRONMENT || 'sandbox' %></strong>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Actions -->
+  <div class="card">
+    <div class="card-header"><h3>Acoes Rapidas</h3></div>
+    <div class="card-body">
+      <div style="display:flex;flex-direction:column;gap:var(--space-2)">
+        <a href="/audit" class="btn btn-secondary btn-block" style="justify-content:flex-start;gap:var(--space-2)">
+          <i data-lucide="scroll-text" style="width:18px;height:18px"></i> Log de Auditoria
+        </a>
+        <a href="/hierarchy" class="btn btn-secondary btn-block" style="justify-content:flex-start;gap:var(--space-2)">
+          <i data-lucide="git-branch" style="width:18px;height:18px"></i> Hierarquia
+        </a>
+        <a href="/members" class="btn btn-secondary btn-block" style="justify-content:flex-start;gap:var(--space-2)">
+          <i data-lucide="users" style="width:18px;height:18px"></i> Gerenciar Membros
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+.settings-list { display: flex; flex-direction: column; gap: var(--space-3); }
+.settings-item { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) 0; }
+.settings-item + .settings-item { border-top: 1px solid var(--c-border); }
+.settings-icon { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; background: var(--c-bg-secondary); border-radius: var(--radius-md); flex-shrink: 0; }
+</style>

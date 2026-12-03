@@ -1,0 +1,82 @@
+<div class="page-header">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:var(--space-3)">
+    <div>
+      <h1 class="page-title">Eventos & Rides</h1>
+      <p class="page-subtitle">Calendario do clube</p>
+    </div>
+    <% if (member.permissions && (member.permissions.manage_events || member.role_level <= 3)) { %>
+      <a href="/events/new" class="btn btn-primary"><i data-lucide="plus" style="width:16px;height:16px"></i> Novo Evento</a>
+    <% } %>
+  </div>
+</div>
+
+<!-- Filters -->
+<div class="tabs" style="margin-top:var(--space-4)">
+  <a href="/events" class="tab<%= !filters.type ? ' active' : '' %>">Todos</a>
+  <a href="/events?type=ride" class="tab<%= filters.type === 'ride' ? ' active' : '' %>">Rides</a>
+  <a href="/events?type=encontro" class="tab<%= filters.type === 'encontro' ? ' active' : '' %>">Encontros</a>
+  <a href="/events?type=reuniao" class="tab<%= filters.type === 'reuniao' ? ' active' : '' %>">Reunioes</a>
+  <a href="/events?type=confraternizacao" class="tab<%= filters.type === 'confraternizacao' ? ' active' : '' %>">Confraternizacoes</a>
+</div>
+
+<!-- Events Grid -->
+<div class="events-grid" style="margin-top:var(--space-4)">
+  <% if (events && events.length > 0) { %>
+    <% events.forEach(event => { %>
+      <% const eventDate = new Date(event.event_date); %>
+      <% const isPast = eventDate < new Date(); %>
+
+      <a href="/events/<%= event.id %>" class="event-card card card-hover<%= isPast ? ' event-past' : '' %>" style="text-decoration:none">
+        <% if (event.cover_url) { %>
+          <div class="event-cover" style="background-image:url('<%= event.cover_url %>')"></div>
+        <% } else { %>
+          <div class="event-cover event-cover-placeholder">
+            <i data-lucide="<%= event.type === 'ride' ? 'bike' : event.type === 'reuniao' ? 'users' : 'calendar' %>" style="width:48px;height:48px"></i>
+          </div>
+        <% } %>
+        <div class="event-info">
+          <div class="event-date-badge">
+            <span class="event-day"><%= eventDate.getDate() %></span>
+            <span class="event-month"><%= eventDate.toLocaleDateString('pt-BR', { month: 'short' }).toUpperCase() %></span>
+          </div>
+          <div class="event-details">
+            <span class="badge badge-secondary" style="font-size:10px"><%= event.type %></span>
+            <h3 class="event-title"><%= event.title %></h3>
+            <% if (event.location) { %>
+              <p class="event-location"><i data-lucide="map-pin" style="width:12px;height:12px"></i> <%= event.location %></p>
+            <% } %>
+            <p class="event-attendees"><i data-lucide="users" style="width:12px;height:12px"></i> <%= event.attendees_count || 0 %> confirmados</p>
+          </div>
+        </div>
+      </a>
+    <% }) %>
+  <% } else { %>
+    <div class="card" style="grid-column:1/-1">
+      <div class="card-body" style="text-align:center;padding:var(--space-8)">
+        <i data-lucide="calendar-off" style="width:48px;height:48px;color:var(--c-text-muted);margin-bottom:var(--space-3)"></i>
+        <h3>Nenhum evento encontrado</h3>
+        <p style="color:var(--c-text-muted)">Crie um novo evento para o clube!</p>
+      </div>
+    </div>
+  <% } %>
+</div>
+
+<style>
+.events-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: var(--space-4); }
+
+.event-card { overflow: hidden; transition: transform .2s, box-shadow .2s; }
+.event-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); }
+.event-past { opacity: .6; }
+
+.event-cover { height: 160px; background-size: cover; background-position: center; }
+.event-cover-placeholder { display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, var(--c-bg-secondary), var(--c-bg-tertiary)); color: var(--c-text-muted); }
+
+.event-info { display: flex; gap: var(--space-3); padding: var(--space-3); }
+.event-date-badge { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 50px; padding: var(--space-2); background: var(--c-primary); border-radius: var(--radius-md); color: #fff; }
+.event-day { font-size: var(--fs-xl); font-weight: 700; line-height: 1; font-family: var(--ff-heading); }
+.event-month { font-size: 10px; font-weight: 600; letter-spacing: .05em; }
+
+.event-details { flex: 1; min-width: 0; }
+.event-title { margin: var(--space-1) 0; font-size: var(--fs-base); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--c-text-primary); }
+.event-location, .event-attendees { font-size: var(--fs-xs); color: var(--c-text-muted); display: flex; align-items: center; gap: 4px; margin: 2px 0; }
+</style>

@@ -1,0 +1,136 @@
+require('dotenv').config();
+const express = require('express');
+const path = require('path');
+const session = require('express-session');
+const pgSession = require('connect-pg-simple')(session);
+const helmet = require('helmet');
+const morgan = require('morgan');
+const { pool } = require('./config/database');
+const helpers = require('./utils/helpers');
+
+const app = express();
+const PORT = process.env.PORT || 3000;
+
+// ===== Security =====
+app.use(helmet({
+  contentSecurityPolicy: {
+    directives: {
+      defaultSrc: ["'self'"],
+      scriptSrc: ["'self'", "'unsafe-inline'", "https://unpkg.com", "https://cdn.jsdelivr.net"],
+      styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
+      fontSrc: ["'self'", "https://fonts.gstatic.com"],
+      imgSrc: ["'self'", "data:", "https://*.r2.cloudflarestorage.com", "https://*.r2.dev"],
+      mediaSrc: ["'self'", "https://*.r2.cloudflarestorage.com", "https://*.r2.dev"],
+      connectSrc: ["'self'"]
+    }
+  }
+}));
+
+// ===== Logging =====
+app.use(morgan('short'));
+
+// ===== Body Parsing =====
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+
+// ===== Static Files =====
+app.use(express.static(path.join(__dirname, '../public')));
+
+// ===== Session =====
+app.use(session({
+  store: new pgSession({
+    pool,
+    tableName: 'session',
+    createTableIfMissing: true
+  }),
+  secret: process.env.SESSION_SECRET || 'cicatriz-mc-secret-key-2026',
+  resave: false,
+  saveUninitialized: false,
+  cookie: {
+    maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'lax'
+  }
+}));
+
+// ===== View Engine =====
+app.set('view engine', 'ejs');
+app.set('views', path.join(__dirname, 'views'));
+
+// ===== Global Template Helpers =====
+app.use((req, res, next) => {
+  res.locals.formatMoney = helpers.formatMoney;
+  res.locals.formatDate = helpers.formatDate;
+  res.locals.formatDateTime = helpers.formatDateTime;
+  res.locals.formatDateRelative = helpers.formatDateRelative;
+  res.locals.formatCPF = helpers.formatCPF;
+  res.locals.formatPhone = helpers.formatPhone;
+  res.locals.memberBadge = helpers.memberBadge;
+  res.locals.paymentStatusLabel = helpers.paymentStatusLabel;
+  res.locals.memberStatusLabel = helpers.memberStatusLabel;
+  res.locals.memberTime = helpers.memberTime;
+  res.locals.currentPath = req.path;
+  res.locals.query = req.query;
+  next();
+});
+
+// ===== Flash Messages =====
+app.use((req, res, next) => {
+  res.locals.toast = req.session.toast || null;
+  if (req.session.toast) delete req.session.toast;
+  next();
+});
+
+// ===== Routes =====
+
+// Auth (no auth required)
+app.use('/', require('./modules/auth/auth.routes'));
+
+// Webhooks (no auth required)
+app.use('/', require('./modules/boletos/webhook.routes'));
+
+// Authenticated routes
+app.use('/', require('./modules/dashboard/dashboard.routes'));
+app.use('/', require('./modules/members/members.routes'));
+app.use('/', require('./modules/boletos/boletos.routes'));
+app.use('/', require('./modules/financial/financial.routes'));
+app.use('/', require('./modules/social/social.routes'));
+app.use('/', require('./modules/events/events.routes'));
+app.use('/', require('./modules/communication/communication.routes'));
+app.use('/hierarchy', require('./modules/hierarchy/hierarchy.routes'));
+app.use('/settings', require('./modules/settings/settings.routes'));
+app.use('/audit', require('./modules/audit/audit.routes'));
+
+// Root redirect
+app.get('/', (req, res) => {
+  res.redirect(req.session.memberId ? '/dashboard' : '/login');
+});
+
+// ===== 404 =====
+app.use((req, res) => {
+  res.status(404).render('error', {
+    layout: 'layouts/auth',
+    title: '404',
+    message: 'Pagina nao encontrada'
+  });
+});
+
+// ===== Error Handler =====
+app.use((err, req, res, next) => {
+  console.error('Server error:', err);
+  res.status(500).render('error', {
+    layout: 'layouts/auth',
+    title: 'Erro',
+    message: 'Ocorreu um erro interno. Tente novamente.'
+  });
+});
+
+// ===== Start =====
+app.listen(PORT, () => {
+  console.log(`\n🏍️  Cicatriz MC System running on port ${PORT}`);
+  console.log(`   Environment: ${process.env.NODE_ENV || 'development'}`);
+  console.log(`   URL: http://localhost:${PORT}\n`);
+});
+
+module.exports = app;

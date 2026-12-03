@@ -1,0 +1,64 @@
+<div class="page-header">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:var(--space-3)">
+    <div>
+      <h1 class="page-title">Nova Enquete</h1>
+      <p class="page-subtitle">Crie uma votacao para o clube</p>
+    </div>
+    <a href="/polls" class="btn btn-secondary"><i data-lucide="arrow-left" style="width:16px;height:16px"></i> Voltar</a>
+  </div>
+</div>
+
+<div class="card" style="margin-top:var(--space-4);max-width:700px">
+  <div class="card-body">
+    <form method="POST" action="/polls">
+      <div class="form-group">
+        <label class="form-label">Pergunta *</label>
+        <input type="text" name="question" class="form-input" required placeholder="Ex: Qual destino para a proxima ride?">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Opcoes *</label>
+        <div id="optionsContainer">
+          <div class="option-row">
+            <input type="text" name="options[]" class="form-input" required placeholder="Opcao 1">
+          </div>
+          <div class="option-row">
+            <input type="text" name="options[]" class="form-input" required placeholder="Opcao 2">
+          </div>
+        </div>
+        <button type="button" id="addOption" class="btn btn-sm btn-secondary" style="margin-top:var(--space-2)">
+          <i data-lucide="plus" style="width:14px;height:14px"></i> Adicionar Opcao
+        </button>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Data de Encerramento (opcional)</label>
+        <input type="date" name="closes_at" class="form-input">
+      </div>
+
+      <div style="display:flex;gap:var(--space-2);justify-content:flex-end;margin-top:var(--space-4)">
+        <a href="/polls" class="btn btn-secondary">Cancelar</a>
+        <button type="submit" class="btn btn-primary">Criar Enquete</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+let optCount = 2;
+document.getElementById('addOption').addEventListener('click', function() {
+  if (optCount >= 10) return;
+  optCount++;
+  const div = document.createElement('div');
+  div.className = 'option-row';
+  div.innerHTML = '<input type="text" name="options[]" class="form-input" placeholder="Opcao ' + optCount + '"><button type="button" class="btn btn-sm btn-danger remove-opt" style="flex-shrink:0"><i data-lucide="x" style="width:14px;height:14px"></i></button>';
+  document.getElementById('optionsContainer').appendChild(div);
+  div.querySelector('.remove-opt').addEventListener('click', function() { div.remove(); optCount--; });
+  if (typeof lucide !== 'undefined') lucide.createIcons();
+});
+</script>
+
+<style>
+.option-row { display: flex; gap: var(--space-2); margin-bottom: var(--space-2); }
+.option-row .form-input { flex: 1; }
+</style>

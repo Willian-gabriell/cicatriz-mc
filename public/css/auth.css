@@ -1,0 +1,150 @@
+/* ============================================
+   CICATRIZ MC - Pagina de Login
+   ============================================ */
+
+.auth-body {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--c-bg);
+}
+
+.auth-container {
+  display: grid;
+  grid-template-columns: 480px 1fr;
+  min-height: 100vh;
+  width: 100%;
+}
+
+.auth-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: var(--space-12) var(--space-10);
+  background: var(--c-bg-raised);
+  border-right: 1px solid var(--c-border);
+}
+
+.auth-logo {
+  text-align: center;
+  margin-bottom: var(--space-10);
+}
+
+.auth-logo-img {
+  width: 100px;
+  height: 100px;
+  margin: 0 auto var(--space-5);
+  border-radius: var(--radius-lg);
+}
+
+.auth-title {
+  font-family: var(--font-display);
+  font-size: var(--text-4xl);
+  font-weight: var(--weight-black);
+  color: var(--c-text);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  line-height: 1;
+}
+
+.auth-title span {
+  color: var(--c-primary);
+}
+
+.auth-subtitle {
+  font-size: var(--text-sm);
+  color: var(--c-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  margin-top: var(--space-2);
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.auth-form .form-input {
+  padding: var(--space-4);
+  font-size: var(--text-base);
+  background: var(--c-surface);
+}
+
+.auth-form .btn-primary {
+  padding: var(--space-4);
+  font-size: var(--text-base);
+  font-family: var(--font-display);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-top: var(--space-3);
+}
+
+.auth-form .btn-primary:hover {
+  box-shadow: var(--shadow-glow);
+}
+
+.auth-error {
+  padding: var(--space-3) var(--space-4);
+  background: var(--c-danger-bg);
+  color: var(--c-danger);
+  border: 1px solid rgba(239, 68, 68, 0.2);
+  border-radius: var(--radius-md);
+  font-size: var(--text-sm);
+  text-align: center;
+}
+
+.auth-footer {
+  text-align: center;
+  margin-top: var(--space-8);
+  font-size: var(--text-sm);
+  color: var(--c-text-muted);
+}
+
+.auth-footer a {
+  color: var(--c-primary);
+  font-weight: var(--weight-medium);
+}
+
+/* Background decorativo */
+.auth-bg {
+  position: relative;
+  background: var(--c-bg);
+  overflow: hidden;
+}
+
+.auth-bg-overlay {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 30% 50%, var(--c-primary-glow) 0%, transparent 60%),
+    radial-gradient(ellipse at 70% 80%, rgba(204, 0, 0, 0.08) 0%, transparent 50%);
+}
+
+.auth-bg::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 400px;
+  height: 400px;
+  background: url('/images/logo.png') center/contain no-repeat;
+  opacity: 0.03;
+}
+
+@media (max-width: 900px) {
+  .auth-container {
+    grid-template-columns: 1fr;
+  }
+
+  .auth-bg {
+    display: none;
+  }
+
+  .auth-card {
+    border-right: none;
+    padding: var(--space-8) var(--space-6);
+  }
+}

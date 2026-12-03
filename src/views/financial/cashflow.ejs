@@ -1,0 +1,92 @@
+<div class="page-header">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:var(--space-3)">
+    <div>
+      <h1 class="page-title">Fluxo de Caixa</h1>
+      <p class="page-subtitle">Entradas e saidas financeiras</p>
+    </div>
+    <a href="/financial" class="btn btn-secondary"><i data-lucide="arrow-left" style="width:16px;height:16px"></i> Voltar</a>
+  </div>
+</div>
+
+<!-- Filters -->
+<div class="card" style="margin-top:var(--space-4)">
+  <div class="card-body">
+    <form method="GET" action="/financial/cashflow" class="filters-bar">
+      <div class="form-group">
+        <label class="form-label">Tipo</label>
+        <select name="type" class="form-select">
+          <option value="">Todos</option>
+          <option value="entrada" <%= filters.type === 'entrada' ? 'selected' : '' %>>Entradas</option>
+          <option value="saida" <%= filters.type === 'saida' ? 'selected' : '' %>>Saidas</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Mes</label>
+        <select name="month" class="form-select">
+          <option value="">Todos</option>
+          <% for(let m = 1; m <= 12; m++) { %>
+            <option value="<%= m %>" <%= parseInt(filters.month) === m ? 'selected' : '' %>><%= m.toString().padStart(2,'0') %></option>
+          <% } %>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Ano</label>
+        <select name="year" class="form-select">
+          <% const currentYear = new Date().getFullYear(); %>
+          <% for(let y = currentYear; y >= currentYear - 2; y--) { %>
+            <option value="<%= y %>" <%= parseInt(filters.year) === y ? 'selected' : '' %>><%= y %></option>
+          <% } %>
+        </select>
+      </div>
+      <div class="form-group" style="align-self:flex-end">
+        <button type="submit" class="btn btn-primary">Filtrar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Table -->
+<div class="card" style="margin-top:var(--space-4)">
+  <div class="card-body" style="padding:0">
+    <div class="table-responsive">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Data</th>
+            <th>Tipo</th>
+            <th>Descricao</th>
+            <th>Categoria</th>
+            <th style="text-align:right">Valor</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if (cashflow && cashflow.length > 0) { %>
+            <% cashflow.forEach(item => { %>
+              <tr>
+                <td><%= new Date(item.date).toLocaleDateString('pt-BR') %></td>
+                <td>
+                  <span class="badge badge-<%= item.type === 'entrada' ? 'success' : 'danger' %>">
+                    <%= item.type === 'entrada' ? '+ Entrada' : '- Saida' %>
+                  </span>
+                </td>
+                <td><%= item.description %></td>
+                <td><%= item.category || '—' %></td>
+                <td style="text-align:right;font-weight:600;color:<%= item.type === 'entrada' ? '#22c55e' : '#ef4444' %>">
+                  R$ <%= parseFloat(item.amount).toFixed(2) %>
+                </td>
+              </tr>
+            <% }) %>
+          <% } else { %>
+            <tr><td colspan="5" class="empty-state">Nenhum registro encontrado</td></tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<style>
+.filters-bar { display: flex; gap: var(--space-3); flex-wrap: wrap; align-items: flex-end; }
+.filters-bar .form-group { min-width: 140px; margin: 0; }
+.empty-state { text-align: center; padding: var(--space-6) !important; color: var(--c-text-muted); }
+</style>

@@ -1,0 +1,39 @@
+<div class="page-header">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:var(--space-3)">
+    <div>
+      <h1 class="page-title">Novo Comunicado</h1>
+      <p class="page-subtitle">Envie um comunicado para o clube</p>
+    </div>
+    <a href="/communications" class="btn btn-secondary"><i data-lucide="arrow-left" style="width:16px;height:16px"></i> Voltar</a>
+  </div>
+</div>
+
+<div class="card" style="margin-top:var(--space-4);max-width:700px">
+  <div class="card-body">
+    <form method="POST" action="/communications">
+      <div class="form-group">
+        <label class="form-label">Titulo *</label>
+        <input type="text" name="title" class="form-input" required placeholder="Ex: Reunião mensal - Janeiro">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Prioridade *</label>
+        <select name="priority" class="form-select" required>
+          <option value="normal">Normal</option>
+          <option value="media">Media</option>
+          <option value="alta">Alta (Urgente)</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Conteudo *</label>
+        <textarea name="content" class="form-input" rows="10" required placeholder="Escreva o comunicado..."></textarea>
+      </div>
+
+      <div style="display:flex;gap:var(--space-2);justify-content:flex-end;margin-top:var(--space-4)">
+        <a href="/communications" class="btn btn-secondary">Cancelar</a>
+        <button type="submit" class="btn btn-primary"><i data-lucide="send" style="width:16px;height:16px"></i> Publicar</button>
+      </div>
+    </form>
+  </div>
+</div>

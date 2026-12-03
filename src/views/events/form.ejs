@@ -1,0 +1,70 @@
+<div class="page-header">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:var(--space-3)">
+    <div>
+      <h1 class="page-title"><%= event ? 'Editar' : 'Novo' %> Evento</h1>
+      <p class="page-subtitle">Organize um evento para o clube</p>
+    </div>
+    <a href="/events" class="btn btn-secondary"><i data-lucide="arrow-left" style="width:16px;height:16px"></i> Voltar</a>
+  </div>
+</div>
+
+<div class="card" style="margin-top:var(--space-4);max-width:800px">
+  <div class="card-body">
+    <form method="POST" action="/events<%= event ? '/' + event.id : '' %>" enctype="multipart/form-data">
+      <div class="form-group">
+        <label class="form-label">Titulo *</label>
+        <input type="text" name="title" class="form-input" required value="<%= event ? event.title : '' %>" placeholder="Ex: Ride Serra da Mantiqueira">
+      </div>
+
+      <div class="grid grid-2">
+        <div class="form-group">
+          <label class="form-label">Tipo *</label>
+          <select name="type" class="form-select" required>
+            <option value="ride" <%= event && event.type === 'ride' ? 'selected' : '' %>>Ride</option>
+            <option value="encontro" <%= event && event.type === 'encontro' ? 'selected' : '' %>>Encontro</option>
+            <option value="reuniao" <%= event && event.type === 'reuniao' ? 'selected' : '' %>>Reuniao</option>
+            <option value="confraternizacao" <%= event && event.type === 'confraternizacao' ? 'selected' : '' %>>Confraternizacao</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Data *</label>
+          <input type="date" name="event_date" class="form-input" required value="<%= event ? new Date(event.event_date).toISOString().split('T')[0] : '' %>">
+        </div>
+      </div>
+
+      <div class="grid grid-2">
+        <div class="form-group">
+          <label class="form-label">Horario</label>
+          <input type="time" name="event_time" class="form-input" value="<%= event ? event.event_time || '' : '' %>">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Local</label>
+          <input type="text" name="location" class="form-input" value="<%= event ? event.location || '' : '' %>" placeholder="Ex: Praca da Liberdade, BH">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Ponto de Encontro</label>
+        <input type="text" name="meeting_point" class="form-input" value="<%= event ? event.meeting_point || '' : '' %>" placeholder="Ex: Posto Shell - BR-040 Km 12">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Descricao</label>
+        <textarea name="description" class="form-input" rows="5" placeholder="Detalhes do evento, rota, instruções..."><%= event ? event.description || '' : '' %></textarea>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Imagem de Capa</label>
+        <input type="file" name="cover" class="form-input" accept="image/jpeg,image/png,image/webp">
+        <% if (event && event.cover_url) { %>
+          <img src="<%= event.cover_url %>" alt="Capa atual" style="margin-top:var(--space-2);max-height:120px;border-radius:var(--radius-md)">
+        <% } %>
+      </div>
+
+      <div style="display:flex;gap:var(--space-2);justify-content:flex-end;margin-top:var(--space-4)">
+        <a href="/events" class="btn btn-secondary">Cancelar</a>
+        <button type="submit" class="btn btn-primary"><%= event ? 'Atualizar' : 'Criar' %> Evento</button>
+      </div>
+    </form>
+  </div>
+</div>

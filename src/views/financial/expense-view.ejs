@@ -1,0 +1,133 @@
+<div class="page-header">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:var(--space-3)">
+    <div>
+      <h1 class="page-title">Despesa #<%= expense.id %></h1>
+      <p class="page-subtitle"><%= expense.description %></p>
+    </div>
+    <a href="/financial/expenses" class="btn btn-secondary"><i data-lucide="arrow-left" style="width:16px;height:16px"></i> Voltar</a>
+  </div>
+</div>
+
+<div class="grid grid-2" style="margin-top:var(--space-4)">
+  <!-- Details -->
+  <div class="card">
+    <div class="card-header"><h3>Detalhes</h3></div>
+    <div class="card-body">
+      <div class="detail-grid">
+        <div class="detail-item"><span class="detail-label">Descricao</span><span class="detail-value"><%= expense.description %></span></div>
+        <div class="detail-item"><span class="detail-label">Valor</span><span class="detail-value" style="font-size:var(--fs-xl);color:var(--c-primary)">R$ <%= parseFloat(expense.amount).toFixed(2) %></span></div>
+        <div class="detail-item"><span class="detail-label">Categoria</span><span class="badge badge-secondary"><%= expense.category %></span></div>
+        <div class="detail-item">
+          <span class="detail-label">Status</span>
+          <% const statusMap = { pendente:'warning', em_analise:'info', aprovada:'success', rejeitada:'danger' }; %>
+          <span class="badge badge-<%= statusMap[expense.approval_status] || 'secondary' %>"><%= expense.approval_status %></span>
+        </div>
+        <div class="detail-item"><span class="detail-label">Solicitante</span><span class="detail-value"><%= expense.requester_name || '—' %></span></div>
+        <div class="detail-item"><span class="detail-label">Data</span><span class="detail-value"><%= new Date(expense.created_at).toLocaleDateString('pt-BR') %></span></div>
+        <% if (expense.notes) { %>
+          <div class="detail-item" style="grid-column:1/-1"><span class="detail-label">Observacoes</span><span class="detail-value"><%= expense.notes %></span></div>
+        <% } %>
+      </div>
+    </div>
+  </div>
+
+  <!-- Approval -->
+  <div>
+    <% if (expense.approval_status === 'pendente' && member.permissions && member.permissions.manage_treasury) { %>
+    <div class="card" style="margin-bottom:var(--space-4)">
+      <div class="card-header"><h3>Analise do Tesoureiro</h3></div>
+      <div class="card-body">
+        <form method="POST" action="/financial/expenses/<%= expense.id %>/analyze">
+          <div class="form-group">
+            <label class="form-label">Parecer</label>
+            <textarea name="analysis_notes" class="form-input" rows="3" placeholder="Parecer sobre a despesa..."></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary btn-block">Enviar para Aprovacao</button>
+        </form>
+      </div>
+    </div>
+    <% } %>
+
+    <% if (expense.approval_status === 'em_analise' && member.role_level <= 2) { %>
+    <div class="card" style="margin-bottom:var(--space-4)">
+      <div class="card-header"><h3>Aprovacao do Diretor</h3></div>
+      <div class="card-body">
+        <div class="form-group">
+          <label class="form-label">Parecer do Tesoureiro</label>
+          <p style="color:var(--c-text-secondary);font-size:var(--fs-sm)"><%= expense.analysis_notes || 'Sem parecer' %></p>
+        </div>
+        <div style="display:flex;gap:var(--space-2)">
+          <form method="POST" action="/financial/expenses/<%= expense.id %>/approve" style="flex:1">
+            <button type="submit" class="btn btn-primary btn-block" data-confirm="Aprovar esta despesa?">Aprovar</button>
+          </form>
+          <form method="POST" action="/financial/expenses/<%= expense.id %>/reject" style="flex:1">
+            <input type="hidden" name="rejection_reason" value="Rejeitada pelo diretor">
+            <button type="submit" class="btn btn-danger btn-block" data-confirm="Rejeitar esta despesa?">Rejeitar</button>
+          </form>
+        </div>
+      </div>
+    </div>
+    <% } %>
+
+    <!-- Approval Timeline -->
+    <div class="card">
+      <div class="card-header"><h3>Historico</h3></div>
+      <div class="card-body">
+        <div class="timeline">
+          <div class="timeline-item">
+            <div class="timeline-dot dot-blue"></div>
+            <div class="timeline-content">
+              <strong>Despesa criada</strong>
+              <span class="timeline-date"><%= new Date(expense.created_at).toLocaleDateString('pt-BR') %></span>
+            </div>
+          </div>
+          <% if (expense.analyzed_at) { %>
+          <div class="timeline-item">
+            <div class="timeline-dot dot-yellow"></div>
+            <div class="timeline-content">
+              <strong>Analisada pelo Tesoureiro</strong>
+              <span class="timeline-date"><%= new Date(expense.analyzed_at).toLocaleDateString('pt-BR') %></span>
+            </div>
+          </div>
+          <% } %>
+          <% if (expense.approved_at) { %>
+          <div class="timeline-item">
+            <div class="timeline-dot dot-green"></div>
+            <div class="timeline-content">
+              <strong>Aprovada</strong>
+              <span class="timeline-date"><%= new Date(expense.approved_at).toLocaleDateString('pt-BR') %></span>
+            </div>
+          </div>
+          <% } %>
+          <% if (expense.rejected_at) { %>
+          <div class="timeline-item">
+            <div class="timeline-dot dot-red"></div>
+            <div class="timeline-content">
+              <strong>Rejeitada</strong>
+              <% if (expense.rejection_reason) { %><p style="font-size:var(--fs-sm);color:var(--c-text-muted)"><%= expense.rejection_reason %></p><% } %>
+              <span class="timeline-date"><%= new Date(expense.rejected_at).toLocaleDateString('pt-BR') %></span>
+            </div>
+          </div>
+          <% } %>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+.detail-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: var(--space-3); }
+.detail-item { display: flex; flex-direction: column; gap: 2px; }
+.detail-label { font-size: var(--fs-xs); color: var(--c-text-muted); text-transform: uppercase; letter-spacing: .05em; }
+.detail-value { font-weight: 500; }
+.badge-info { background: rgba(59,130,246,.15); color: #3b82f6; }
+.timeline { display: flex; flex-direction: column; gap: 0; padding-left: var(--space-4); position: relative; }
+.timeline::before { content:''; position: absolute; left: 7px; top: 8px; bottom: 8px; width: 2px; background: var(--c-border); }
+.timeline-item { display: flex; gap: var(--space-3); position: relative; padding-bottom: var(--space-4); }
+.timeline-dot { width: 16px; height: 16px; border-radius: 50%; flex-shrink: 0; margin-left: calc(-1 * var(--space-4)); z-index: 1; }
+.dot-blue { background: #3b82f6; }
+.dot-yellow { background: #eab308; }
+.dot-green { background: #22c55e; }
+.dot-red { background: #ef4444; }
+.timeline-date { font-size: var(--fs-xs); color: var(--c-text-muted); display: block; margin-top: 2px; }
+</style>

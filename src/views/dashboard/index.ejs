@@ -1,0 +1,223 @@
+<div class="page-header">
+  <h1 class="page-title">Dashboard</h1>
+  <p class="page-subtitle">Visao geral do chapter</p>
+</div>
+
+<!-- Stats Cards -->
+<div class="grid grid-4">
+  <div class="stat-card stat-card--primary">
+    <div class="stat-card-icon">
+      <i data-lucide="users"></i>
+    </div>
+    <div class="stat-card-info">
+      <div class="stat-card-value"><%= stats.activeMembers %></div>
+      <div class="stat-card-label">Membros Ativos</div>
+    </div>
+    <div class="stat-card-footer">
+      <span class="text-muted"><%= stats.totalMembers %> total</span>
+    </div>
+  </div>
+
+  <div class="stat-card stat-card--success">
+    <div class="stat-card-icon">
+      <i data-lucide="trending-up"></i>
+    </div>
+    <div class="stat-card-info">
+      <div class="stat-card-value"><%= typeof formatMoney !== 'undefined' ? formatMoney(stats.monthRevenue) : 'R$ ' + stats.monthRevenue.toFixed(2) %></div>
+      <div class="stat-card-label">Receita do Mes</div>
+    </div>
+    <div class="stat-card-footer">
+      <span class="badge badge-warning"><%= stats.pendingPayments %> pendentes</span>
+    </div>
+  </div>
+
+  <div class="stat-card stat-card--danger">
+    <div class="stat-card-icon">
+      <i data-lucide="trending-down"></i>
+    </div>
+    <div class="stat-card-info">
+      <div class="stat-card-value"><%= typeof formatMoney !== 'undefined' ? formatMoney(stats.monthExpenses) : 'R$ ' + stats.monthExpenses.toFixed(2) %></div>
+      <div class="stat-card-label">Despesas do Mes</div>
+    </div>
+    <div class="stat-card-footer">
+      <span class="text-muted">Saldo: <%= typeof formatMoney !== 'undefined' ? formatMoney(stats.monthRevenue - stats.monthExpenses) : 'R$ ' + (stats.monthRevenue - stats.monthExpenses).toFixed(2) %></span>
+    </div>
+  </div>
+
+  <div class="stat-card stat-card--info">
+    <div class="stat-card-icon">
+      <i data-lucide="calendar"></i>
+    </div>
+    <div class="stat-card-info">
+      <div class="stat-card-value"><%= stats.upcomingEventsCount %></div>
+      <div class="stat-card-label">Eventos Proximos</div>
+    </div>
+    <div class="stat-card-footer">
+      <a href="/events" class="text-primary">Ver agenda &rarr;</a>
+    </div>
+  </div>
+</div>
+
+<!-- Main Content -->
+<div class="grid grid-3" style="margin-top: var(--space-6);">
+
+  <!-- Pagamentos Recentes -->
+  <div class="card" style="grid-column: span 2;">
+    <div class="card-header">
+      <h3>Pagamentos Recentes</h3>
+      <a href="/boletos" class="btn btn-ghost btn-sm">Ver todos</a>
+    </div>
+    <div class="card-body" style="padding:0;">
+      <div class="table-container">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Membro</th>
+              <th>Referencia</th>
+              <th>Valor</th>
+              <th>Status</th>
+              <th>Data</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (recentPayments.length === 0) { %>
+              <tr><td colspan="5" class="text-center text-muted" style="padding:var(--space-6)">Nenhum pagamento registrado</td></tr>
+            <% } else { %>
+              <% recentPayments.forEach(p => { %>
+                <tr>
+                  <td>
+                    <div style="display:flex;align-items:center;gap:var(--space-2)">
+                      <div class="avatar avatar-sm avatar-placeholder"><%= (p.nickname || p.full_name).charAt(0) %></div>
+                      <span><%= p.nickname || p.full_name %></span>
+                    </div>
+                  </td>
+                  <td><%= p.reference_month %>/<%= p.reference_year %></td>
+                  <td><strong><%= typeof formatMoney !== 'undefined' ? formatMoney(p.amount) : 'R$ ' + parseFloat(p.amount).toFixed(2) %></strong></td>
+                  <td>
+                    <span class="badge badge-<%= p.payment_status === 'pago' ? 'success' : p.payment_status === 'pendente' ? 'warning' : p.payment_status === 'atrasado' ? 'danger' : 'muted' %>">
+                      <%= p.payment_status %>
+                    </span>
+                  </td>
+                  <td class="text-muted"><%= typeof formatDate !== 'undefined' ? formatDate(p.created_at) : new Date(p.created_at).toLocaleDateString('pt-BR') %></td>
+                </tr>
+              <% }) %>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Proximos Eventos -->
+  <div class="card">
+    <div class="card-header">
+      <h3>Proximos Eventos</h3>
+      <a href="/events" class="btn btn-ghost btn-sm">Ver todos</a>
+    </div>
+    <div class="card-body" style="padding:0;">
+      <% if (upcomingEvents.length === 0) { %>
+        <div class="empty-state" style="padding:var(--space-6)">
+          <i data-lucide="calendar-off" class="empty-icon"></i>
+          <p>Nenhum evento agendado</p>
+        </div>
+      <% } else { %>
+        <% upcomingEvents.forEach(evt => { %>
+          <a href="/events/<%= evt.id %>" class="event-item">
+            <div class="event-date-badge">
+              <span class="event-day"><%= new Date(evt.event_date).getDate() %></span>
+              <span class="event-month"><%= ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'][new Date(evt.event_date).getMonth()] %></span>
+            </div>
+            <div class="event-info">
+              <div class="event-name"><%= evt.title %></div>
+              <div class="event-meta">
+                <i data-lucide="users" style="width:12px;height:12px"></i>
+                <%= evt.confirmed || 0 %> confirmados
+              </div>
+            </div>
+          </a>
+        <% }) %>
+      <% } %>
+    </div>
+  </div>
+</div>
+
+<!-- Timeline -->
+<div class="card" style="margin-top: var(--space-6);">
+  <div class="card-header">
+    <h3>Ultimas Postagens</h3>
+    <a href="/social" class="btn btn-ghost btn-sm">Ver timeline</a>
+  </div>
+  <div class="card-body" style="padding:0;">
+    <% if (recentPosts.length === 0) { %>
+      <div class="empty-state" style="padding:var(--space-8)">
+        <i data-lucide="message-circle-off" class="empty-icon"></i>
+        <p>Nenhuma postagem ainda</p>
+        <a href="/social/new" class="btn btn-primary btn-sm" style="margin-top:var(--space-3)">Primeira postagem</a>
+      </div>
+    <% } else { %>
+      <% recentPosts.forEach(post => { %>
+        <div class="post-preview">
+          <div class="post-preview-author">
+            <% if (post.avatar_url) { %>
+              <img src="<%= post.avatar_url %>" class="avatar avatar-sm" alt="">
+            <% } else { %>
+              <div class="avatar avatar-sm avatar-placeholder"><%= (post.nickname || post.full_name).charAt(0) %></div>
+            <% } %>
+            <div>
+              <strong><%= post.nickname || post.full_name %></strong>
+              <span class="text-muted" style="font-size:var(--fs-xs);margin-left:var(--space-2)">
+                <%= typeof formatDateRelative !== 'undefined' ? formatDateRelative(post.created_at) : '' %>
+              </span>
+            </div>
+          </div>
+          <p class="post-preview-text"><%= post.content ? post.content.substring(0, 200) : '' %><%= post.content && post.content.length > 200 ? '...' : '' %></p>
+          <div class="post-preview-stats">
+            <span><i data-lucide="heart" style="width:14px;height:14px"></i> <%= post.likes_count %></span>
+            <span><i data-lucide="message-circle" style="width:14px;height:14px"></i> <%= post.comments_count %></span>
+          </div>
+        </div>
+      <% }) %>
+    <% } %>
+  </div>
+</div>
+
+<style>
+.page-header { margin-bottom: var(--space-6); }
+.page-title { font-family: var(--ff-display); font-size: var(--fs-3xl); font-weight: 700; }
+.page-subtitle { color: var(--c-text-muted); margin-top: var(--space-1); }
+
+.event-item {
+  display: flex; align-items: center; gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--c-border);
+  text-decoration: none; color: inherit;
+  transition: background var(--t-fast);
+}
+.event-item:hover { background: var(--c-surface-hover); }
+.event-date-badge {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  width: 48px; height: 48px; border-radius: var(--r-md);
+  background: var(--c-primary-alpha); color: var(--c-primary);
+  font-weight: 700; line-height: 1;
+}
+.event-day { font-size: var(--fs-lg); }
+.event-month { font-size: var(--fs-xs); text-transform: uppercase; }
+.event-name { font-weight: 600; }
+.event-meta { font-size: var(--fs-xs); color: var(--c-text-muted); display: flex; align-items: center; gap: var(--space-1); margin-top: 2px; }
+
+.post-preview {
+  padding: var(--space-4);
+  border-bottom: 1px solid var(--c-border);
+}
+.post-preview:last-child { border-bottom: none; }
+.post-preview-author { display: flex; align-items: center; gap: var(--space-2); margin-bottom: var(--space-2); }
+.post-preview-text { color: var(--c-text-secondary); font-size: var(--fs-sm); line-height: 1.5; }
+.post-preview-stats {
+  display: flex; gap: var(--space-4); margin-top: var(--space-2);
+  font-size: var(--fs-xs); color: var(--c-text-muted);
+}
+.post-preview-stats span { display: flex; align-items: center; gap: var(--space-1); }
+
+.text-primary { color: var(--c-primary) !important; }
+.text-center { text-align: center; }
+</style>

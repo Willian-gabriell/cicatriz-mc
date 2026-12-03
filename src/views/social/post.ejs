@@ -1,0 +1,134 @@
+<div class="page-header">
+  <a href="/social" class="btn btn-secondary" style="margin-bottom:var(--space-3)"><i data-lucide="arrow-left" style="width:16px;height:16px"></i> Voltar ao Feed</a>
+</div>
+
+<div style="max-width:720px">
+  <!-- Post -->
+  <div class="post-card card">
+    <div class="card-body">
+      <div class="post-header">
+        <div class="avatar avatar-md" style="background:var(--c-primary)">
+          <% if (post.avatar_url) { %>
+            <img src="<%= post.avatar_url %>" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%">
+          <% } else { %>
+            <%= (post.nickname || post.full_name || '?').charAt(0).toUpperCase() %>
+          <% } %>
+        </div>
+        <div class="post-author-info">
+          <strong><%= post.nickname || post.full_name %></strong>
+          <span class="post-time"><%= memberTime(post.created_at) %></span>
+        </div>
+        <% if (post.member_id === member.id || member.role_level <= 2) { %>
+          <form method="POST" action="/social/<%= post.id %>/delete" data-confirm="Excluir esta publicacao?" style="margin-left:auto">
+            <button type="submit" class="btn btn-sm btn-danger"><i data-lucide="trash-2" style="width:14px;height:14px"></i></button>
+          </form>
+        <% } %>
+      </div>
+
+      <div class="post-content"><p><%= post.content %></p></div>
+
+      <% if (post.media_urls && post.media_urls.length > 0) { %>
+        <div class="post-media<%= post.media_urls.length > 1 ? ' media-grid' : '' %>">
+          <% post.media_urls.forEach(url => { %>
+            <% if (post.type === 'video') { %>
+              <video src="<%= url %>" controls preload="metadata" class="post-media-item"></video>
+            <% } else { %>
+              <img src="<%= url %>" alt="" class="post-media-item" loading="lazy">
+            <% } %>
+          <% }) %>
+        </div>
+      <% } %>
+
+      <div class="post-actions">
+        <button class="post-action-btn like-btn<%= userLiked ? ' liked' : '' %>"
+          onclick="toggleLike(this, <%= post.id %>)">
+          <i data-lucide="heart" style="width:18px;height:18px;fill:<%= userLiked ? 'var(--c-primary)' : 'none' %>;color:<%= userLiked ? 'var(--c-primary)' : 'currentColor' %>"></i>
+          <span class="like-count"><%= post.likes_count || 0 %></span>
+        </button>
+        <span class="post-action-btn" style="cursor:default">
+          <i data-lucide="message-circle" style="width:18px;height:18px"></i>
+          <span><%= comments ? comments.length : 0 %></span>
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Comments -->
+  <div class="card" style="margin-top:var(--space-3)">
+    <div class="card-header"><h3>Comentarios</h3></div>
+    <div class="card-body">
+      <!-- New Comment -->
+      <form method="POST" action="/social/<%= post.id %>/comment" class="comment-form">
+        <div class="avatar avatar-sm" style="background:var(--c-primary)"><%= (member.nickname || member.full_name || '?').charAt(0).toUpperCase() %></div>
+        <input type="text" name="content" class="form-input" placeholder="Escreva um comentario..." required style="flex:1">
+        <button type="submit" class="btn btn-primary btn-sm"><i data-lucide="send" style="width:14px;height:14px"></i></button>
+      </form>
+
+      <!-- Comment List -->
+      <div class="comments-list">
+        <% if (comments && comments.length > 0) { %>
+          <% comments.forEach(comment => { %>
+            <div class="comment-item">
+              <div class="avatar avatar-sm" style="background:var(--c-bg-tertiary)">
+                <% if (comment.avatar_url) { %>
+                  <img src="<%= comment.avatar_url %>" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%">
+                <% } else { %>
+                  <%= (comment.nickname || comment.full_name || '?').charAt(0).toUpperCase() %>
+                <% } %>
+              </div>
+              <div class="comment-body">
+                <div class="comment-meta">
+                  <strong><%= comment.nickname || comment.full_name %></strong>
+                  <span class="comment-time"><%= memberTime(comment.created_at) %></span>
+                </div>
+                <p class="comment-text"><%= comment.content %></p>
+              </div>
+            </div>
+          <% }) %>
+        <% } else { %>
+          <p style="text-align:center;color:var(--c-text-muted);padding:var(--space-4)">Nenhum comentario ainda. Seja o primeiro!</p>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function toggleLike(btn, postId) {
+  fetch('/social/' + postId + '/like', { method: 'POST', headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+  .then(r => r.json())
+  .then(data => {
+    const icon = btn.querySelector('[data-lucide]');
+    const count = btn.querySelector('.like-count');
+    if (data.liked) { btn.classList.add('liked'); icon.style.fill = 'var(--c-primary)'; icon.style.color = 'var(--c-primary)'; }
+    else { btn.classList.remove('liked'); icon.style.fill = 'none'; icon.style.color = 'currentColor'; }
+    count.textContent = data.likes_count;
+  })
+  .catch(() => { window.location.reload(); });
+}
+</script>
+
+<style>
+.post-header { display: flex; align-items: center; gap: var(--space-3); margin-bottom: var(--space-3); }
+.post-author-info { display: flex; flex-direction: column; }
+.post-author-info strong { font-size: var(--fs-sm); }
+.post-time { font-size: var(--fs-xs); color: var(--c-text-muted); }
+.post-content p { line-height: 1.6; white-space: pre-wrap; word-break: break-word; margin: 0; }
+.post-media { margin: var(--space-3) 0; border-radius: var(--radius-md); overflow: hidden; }
+.post-media-item { width: 100%; display: block; border-radius: var(--radius-md); max-height: 500px; object-fit: cover; }
+.media-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 4px; }
+.media-grid .post-media-item { height: 240px; border-radius: var(--radius-sm); }
+.post-actions { display: flex; gap: var(--space-4); padding-top: var(--space-3); border-top: 1px solid var(--c-border); }
+.post-action-btn { display: flex; align-items: center; gap: var(--space-1); background: none; border: none; color: var(--c-text-muted); cursor: pointer; font-size: var(--fs-sm); padding: var(--space-1); border-radius: var(--radius-sm); transition: color .2s; text-decoration: none; }
+.post-action-btn:hover { color: var(--c-text-primary); }
+.post-action-btn.liked { color: var(--c-primary); }
+
+.comment-form { display: flex; align-items: center; gap: var(--space-2); padding-bottom: var(--space-4); border-bottom: 1px solid var(--c-border); margin-bottom: var(--space-3); }
+.comments-list { display: flex; flex-direction: column; gap: var(--space-3); }
+.comment-item { display: flex; gap: var(--space-2); }
+.comment-body { flex: 1; background: var(--c-bg-secondary); border-radius: var(--radius-md); padding: var(--space-2) var(--space-3); }
+.comment-meta { display: flex; gap: var(--space-2); align-items: baseline; margin-bottom: 2px; }
+.comment-meta strong { font-size: var(--fs-sm); }
+.comment-time { font-size: var(--fs-xs); color: var(--c-text-muted); }
+.comment-text { font-size: var(--fs-sm); line-height: 1.5; margin: 0; }
+</style>

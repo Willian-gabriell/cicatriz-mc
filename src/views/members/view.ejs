@@ -1,0 +1,148 @@
+<div class="page-header" style="display:flex;justify-content:space-between;align-items:flex-start;">
+  <div style="display:flex;gap:var(--space-4);align-items:center">
+    <% if (viewMember.avatar_url) { %>
+      <img src="<%= viewMember.avatar_url %>" class="avatar avatar-xl" alt="">
+    <% } else { %>
+      <div class="avatar avatar-xl avatar-placeholder"><%= (viewMember.nickname || viewMember.full_name).charAt(0) %></div>
+    <% } %>
+    <div>
+      <h1 class="page-title"><%= viewMember.nickname || viewMember.full_name %></h1>
+      <p class="page-subtitle">
+        <span class="badge badge-<%= viewMember.status === 'ativo' ? 'success' : viewMember.status === 'inativo' ? 'danger' : 'warning' %>"><%= viewMember.status %></span>
+        <% if (viewMember.role_name) { %><span class="badge badge-muted" style="margin-left:var(--space-1)"><%= viewMember.role_name %></span><% } %>
+      </p>
+    </div>
+  </div>
+  <div style="display:flex;gap:var(--space-2)">
+    <a href="/members/<%= viewMember.id %>/edit" class="btn btn-secondary btn-sm">
+      <i data-lucide="edit" style="width:16px;height:16px"></i> Editar
+    </a>
+  </div>
+</div>
+
+<div class="grid grid-3" style="margin-top:var(--space-6)">
+  <!-- Info Pessoal -->
+  <div class="card" style="grid-column:span 2">
+    <div class="card-header"><h3>Informacoes Pessoais</h3></div>
+    <div class="card-body">
+      <div class="info-grid">
+        <div class="info-item">
+          <span class="info-label">Nome Completo</span>
+          <span class="info-value"><%= viewMember.full_name %></span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Apelido</span>
+          <span class="info-value"><%= viewMember.nickname || '—' %></span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">E-mail</span>
+          <span class="info-value"><%= viewMember.email %></span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Telefone</span>
+          <span class="info-value"><%= viewMember.phone || '—' %></span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">CPF</span>
+          <span class="info-value"><%= viewMember.cpf || '—' %></span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Data Nascimento</span>
+          <span class="info-value"><%= viewMember.birth_date ? new Date(viewMember.birth_date).toLocaleDateString('pt-BR') : '—' %></span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Tipo Sanguineo</span>
+          <span class="info-value"><%= viewMember.blood_type || '—' %></span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Membro desde</span>
+          <span class="info-value"><%= viewMember.joined_at ? new Date(viewMember.joined_at).toLocaleDateString('pt-BR') : '—' %></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Moto + Emergencia -->
+  <div>
+    <div class="card" style="margin-bottom:var(--space-4)">
+      <div class="card-header"><h3>Motocicleta</h3></div>
+      <div class="card-body">
+        <div class="info-item"><span class="info-label">Marca</span><span class="info-value"><%= viewMember.motorcycle_brand || '—' %></span></div>
+        <div class="info-item"><span class="info-label">Modelo</span><span class="info-value"><%= viewMember.motorcycle_model || '—' %></span></div>
+        <div class="info-item"><span class="info-label">Ano</span><span class="info-value"><%= viewMember.motorcycle_year || '—' %></span></div>
+        <div class="info-item"><span class="info-label">Placa</span><span class="info-value"><%= viewMember.motorcycle_plate || '—' %></span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><h3>Emergencia</h3></div>
+      <div class="card-body">
+        <div class="info-item"><span class="info-label">Contato</span><span class="info-value"><%= viewMember.emergency_contact_name || '—' %></span></div>
+        <div class="info-item"><span class="info-label">Telefone</span><span class="info-value"><%= viewMember.emergency_contact_phone || '—' %></span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Pipeline Actions -->
+<% if (typeof member !== 'undefined' && member && (member.role_permissions?.all || member.role_permissions?.members)) { %>
+<div class="card" style="margin-top:var(--space-4)">
+  <div class="card-header"><h3>Alterar Status</h3></div>
+  <div class="card-body">
+    <form method="POST" action="/members/<%= viewMember.id %>/status" style="display:flex;gap:var(--space-2);flex-wrap:wrap">
+      <% ['interessado','convidado','prospect','ativo','inativo'].forEach(s => { %>
+        <% if (s !== viewMember.status) { %>
+          <button type="submit" name="status" value="<%= s %>"
+            class="btn btn-sm btn-<%= s === 'ativo' ? 'primary' : s === 'inativo' ? 'danger' : 'secondary' %>">
+            <%= s.charAt(0).toUpperCase() + s.slice(1) %>
+          </button>
+        <% } %>
+      <% }) %>
+    </form>
+  </div>
+</div>
+<% } %>
+
+<!-- Contribuicoes -->
+<div class="card" style="margin-top:var(--space-4)">
+  <div class="card-header">
+    <h3>Historico de Contribuicoes</h3>
+  </div>
+  <div class="card-body" style="padding:0">
+    <div class="table-container">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Referencia</th>
+            <th>Valor</th>
+            <th>Status</th>
+            <th>Vencimento</th>
+            <th>Pagamento</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if (contributions.length === 0) { %>
+            <tr><td colspan="5" class="text-center text-muted" style="padding:var(--space-6)">Nenhuma contribuicao registrada</td></tr>
+          <% } else { %>
+            <% contributions.forEach(c => { %>
+              <tr>
+                <td><%= c.reference_month %>/<%= c.reference_year %></td>
+                <td><strong>R$ <%= parseFloat(c.amount).toFixed(2) %></strong></td>
+                <td><span class="badge badge-<%= c.payment_status === 'pago' ? 'success' : c.payment_status === 'pendente' ? 'warning' : 'danger' %>"><%= c.payment_status %></span></td>
+                <td class="text-muted"><%= c.due_date ? new Date(c.due_date).toLocaleDateString('pt-BR') : '—' %></td>
+                <td class="text-muted"><%= c.paid_at ? new Date(c.paid_at).toLocaleDateString('pt-BR') : '—' %></td>
+              </tr>
+            <% }) %>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<style>
+.info-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-3); }
+.info-item { display: flex; flex-direction: column; gap: 2px; }
+.info-label { font-size: var(--fs-xs); color: var(--c-text-muted); text-transform: uppercase; letter-spacing: 0.05em; }
+.info-value { font-weight: 500; }
+@media (max-width: 768px) { .info-grid { grid-template-columns: 1fr; } }
+</style>

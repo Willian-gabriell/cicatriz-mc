@@ -1,0 +1,123 @@
+<div class="page-header">
+  <h1 class="page-title">Hierarquia</h1>
+  <p class="page-subtitle">Estrutura organizacional do Cicatriz MC</p>
+</div>
+
+<!-- Chapters -->
+<div class="card" style="margin-top:var(--space-4)">
+  <div class="card-header"><h3>Chapters</h3></div>
+  <div class="card-body">
+    <div class="chapters-grid">
+      <% chapters.forEach(ch => { %>
+        <div class="chapter-card">
+          <div class="chapter-level"><%= ch.level === 'nacional' ? 'Conselho Superior Nacional' : ch.level === 'mae' ? 'Chapter Mae' : 'Chapter Local' %></div>
+          <h3><%= ch.name %></h3>
+          <% if (ch.city) { %><p class="chapter-location"><i data-lucide="map-pin" style="width:12px;height:12px"></i> <%= ch.city %><%= ch.state ? ', ' + ch.state : '' %></p><% } %>
+          <span class="chapter-count"><%= ch.member_count %> membros</span>
+        </div>
+      <% }) %>
+    </div>
+  </div>
+</div>
+
+<!-- Organogram -->
+<div class="card" style="margin-top:var(--space-4)">
+  <div class="card-header"><h3>Organograma</h3></div>
+  <div class="card-body">
+    <div class="org-chart">
+      <% const tierConfig = [
+        { levels: [1], label: 'Diretoria' },
+        { levels: [2], label: 'Vice-Diretoria' },
+        { levels: [3,4,5], label: 'Oficiais' },
+        { levels: [6,7], label: 'Apoio' },
+        { levels: [8,9,10], label: 'Membros & Pipeline' }
+      ]; %>
+
+      <% tierConfig.forEach(tier => { %>
+        <% const tierMembers = members.filter(m => tier.levels.includes(m.role_level)); %>
+        <% if (tierMembers.length > 0 || roles.filter(r => tier.levels.includes(r.level)).length > 0) { %>
+          <div class="org-tier">
+            <div class="org-tier-label"><%= tier.label %></div>
+            <div class="org-tier-cards">
+              <% const tierRoles = roles.filter(r => tier.levels.includes(r.level)); %>
+              <% tierRoles.forEach(role => { %>
+                <% const roleMembers = tierMembers.filter(m => m.role_slug === role.slug); %>
+                <div class="org-role-group">
+                  <div class="org-role-title"><%= role.name %></div>
+                  <% if (roleMembers.length > 0) { %>
+                    <% roleMembers.forEach(m => { %>
+                      <div class="org-member-card">
+                        <div class="avatar avatar-sm" style="background:var(--c-primary)">
+                          <% if (m.avatar_url) { %>
+                            <img src="<%= m.avatar_url %>" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%">
+                          <% } else { %>
+                            <%= (m.nickname || m.full_name || '?').charAt(0).toUpperCase() %>
+                          <% } %>
+                        </div>
+                        <span class="org-member-name"><%= m.nickname || m.full_name %></span>
+                      </div>
+                    <% }) %>
+                  <% } else { %>
+                    <div class="org-vacant">Vago</div>
+                  <% } %>
+                </div>
+              <% }) %>
+            </div>
+          </div>
+          <% if (tier !== tierConfig[tierConfig.length - 1]) { %>
+            <div class="org-connector"></div>
+          <% } %>
+        <% } %>
+      <% }) %>
+    </div>
+  </div>
+</div>
+
+<!-- Roles Table -->
+<div class="card" style="margin-top:var(--space-4)">
+  <div class="card-header"><h3>Cargos e Funcoes</h3></div>
+  <div class="card-body" style="padding:0">
+    <div class="table-responsive">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Nivel</th>
+            <th>Cargo</th>
+            <th>Membros Ativos</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% roles.forEach(role => { %>
+            <tr>
+              <td><span class="badge badge-secondary">Nv. <%= role.level %></span></td>
+              <td><strong><%= role.name %></strong></td>
+              <td><%= role.member_count %></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<style>
+.chapters-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: var(--space-3); }
+.chapter-card { background: var(--c-bg-secondary); border: 1px solid var(--c-border); border-radius: var(--radius-md); padding: var(--space-4); text-align: center; }
+.chapter-level { font-size: 10px; text-transform: uppercase; letter-spacing: .1em; color: var(--c-primary); font-weight: 700; margin-bottom: var(--space-1); }
+.chapter-card h3 { margin: var(--space-1) 0; }
+.chapter-location { font-size: var(--fs-sm); color: var(--c-text-muted); display: flex; align-items: center; justify-content: center; gap: 4px; margin: var(--space-1) 0; }
+.chapter-count { font-size: var(--fs-xs); color: var(--c-text-muted); }
+
+.org-chart { display: flex; flex-direction: column; align-items: center; gap: 0; padding: var(--space-4) 0; }
+.org-tier { display: flex; flex-direction: column; align-items: center; width: 100%; }
+.org-tier-label { font-size: 11px; text-transform: uppercase; letter-spacing: .1em; color: var(--c-primary); font-weight: 700; margin-bottom: var(--space-2); }
+.org-tier-cards { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-3); }
+
+.org-role-group { background: var(--c-bg-secondary); border: 1px solid var(--c-border); border-radius: var(--radius-md); padding: var(--space-3); min-width: 150px; text-align: center; }
+.org-role-title { font-size: var(--fs-xs); font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--c-text-muted); margin-bottom: var(--space-2); }
+.org-member-card { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-1) 0; }
+.org-member-name { font-size: var(--fs-sm); font-weight: 500; }
+.org-vacant { font-size: var(--fs-xs); color: var(--c-text-muted); font-style: italic; }
+
+.org-connector { width: 2px; height: 24px; background: var(--c-border); margin: 4px 0; }
+</style>

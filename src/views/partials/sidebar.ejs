@@ -1,0 +1,119 @@
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    <img src="/images/logo.png" alt="Cicatriz MC" onerror="this.style.display='none'">
+    <div>
+      <div class="brand-text">Cicatriz<span style="color: var(--c-primary)">MC</span></div>
+      <div class="brand-sub">Sistema de Gestao</div>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <!-- Principal -->
+    <div class="nav-section">
+      <div class="nav-section-title">Principal</div>
+      <a href="/dashboard" class="nav-item <%= typeof activePage !== 'undefined' && activePage === 'dashboard' ? 'active' : '' %>">
+        <i data-lucide="layout-dashboard" class="nav-icon"></i>
+        Dashboard
+      </a>
+      <a href="/social" class="nav-item <%= typeof activePage !== 'undefined' && activePage === 'social' ? 'active' : '' %>">
+        <i data-lucide="message-circle" class="nav-icon"></i>
+        Timeline
+      </a>
+    </div>
+
+    <!-- Gestao -->
+    <div class="nav-section">
+      <div class="nav-section-title">Gestao</div>
+      <a href="/members" class="nav-item <%= typeof activePage !== 'undefined' && activePage === 'members' ? 'active' : '' %>">
+        <i data-lucide="users" class="nav-icon"></i>
+        Membros
+      </a>
+      <a href="/hierarchy" class="nav-item <%= typeof activePage !== 'undefined' && activePage === 'hierarchy' ? 'active' : '' %>">
+        <i data-lucide="network" class="nav-icon"></i>
+        Hierarquia
+      </a>
+      <a href="/events" class="nav-item <%= typeof activePage !== 'undefined' && activePage === 'events' ? 'active' : '' %>">
+        <i data-lucide="calendar" class="nav-icon"></i>
+        Eventos
+      </a>
+    </div>
+
+    <!-- Financeiro -->
+    <% if (typeof member !== 'undefined' && member && (member.role_permissions?.all || member.role_permissions?.financial || member.role_permissions?.boletos)) { %>
+    <div class="nav-section">
+      <div class="nav-section-title">Financeiro</div>
+      <a href="/boletos" class="nav-item <%= typeof activePage !== 'undefined' && activePage === 'boletos' ? 'active' : '' %>">
+        <i data-lucide="receipt" class="nav-icon"></i>
+        Boletos
+      </a>
+      <a href="/financial" class="nav-item <%= typeof activePage !== 'undefined' && activePage === 'financial' ? 'active' : '' %>">
+        <i data-lucide="wallet" class="nav-icon"></i>
+        Financeiro
+      </a>
+      <a href="/financial/expenses" class="nav-item <%= typeof activePage !== 'undefined' && activePage === 'expenses' ? 'active' : '' %>">
+        <i data-lucide="trending-down" class="nav-icon"></i>
+        Despesas
+      </a>
+    </div>
+    <% } %>
+
+    <!-- Comunicacao -->
+    <div class="nav-section">
+      <div class="nav-section-title">Comunicacao</div>
+      <a href="/communication" class="nav-item <%= typeof activePage !== 'undefined' && activePage === 'communication' ? 'active' : '' %>">
+        <i data-lucide="megaphone" class="nav-icon"></i>
+        Comunicados
+      </a>
+      <a href="/communication/polls" class="nav-item <%= typeof activePage !== 'undefined' && activePage === 'polls' ? 'active' : '' %>">
+        <i data-lucide="bar-chart-3" class="nav-icon"></i>
+        Enquetes
+      </a>
+    </div>
+
+    <!-- Admin -->
+    <% if (typeof member !== 'undefined' && member && (member.role_permissions?.all || member.role_permissions?.settings)) { %>
+    <div class="nav-section">
+      <div class="nav-section-title">Admin</div>
+      <a href="/settings" class="nav-item <%= typeof activePage !== 'undefined' && activePage === 'settings' ? 'active' : '' %>">
+        <i data-lucide="settings" class="nav-icon"></i>
+        Configuracoes
+      </a>
+      <a href="/audit" class="nav-item <%= typeof activePage !== 'undefined' && activePage === 'audit' ? 'active' : '' %>">
+        <i data-lucide="scroll-text" class="nav-icon"></i>
+        Auditoria
+      </a>
+    </div>
+    <% } %>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="sidebar-user" onclick="toggleDropdown('userMenu')">
+      <% if (typeof member !== 'undefined' && member) { %>
+        <% if (member.avatar_url) { %>
+          <img src="<%= member.avatar_url %>" class="avatar avatar-sm" alt="">
+        <% } else { %>
+          <div class="avatar avatar-sm avatar-placeholder">
+            <%= member.full_name ? member.full_name.charAt(0) : '?' %>
+          </div>
+        <% } %>
+        <div class="sidebar-user-info">
+          <div class="sidebar-user-name"><%= member.nickname || member.full_name %></div>
+          <div class="sidebar-user-role"><%= member.role_name || 'Membro' %></div>
+        </div>
+      <% } %>
+    </div>
+    <div class="dropdown" id="userMenu">
+      <div class="dropdown-menu" style="bottom: 100%; top: auto; margin-bottom: var(--space-2);">
+        <a href="/profile" class="dropdown-item">
+          <i data-lucide="user" style="width:16px;height:16px"></i>
+          Meu Perfil
+        </a>
+        <div class="dropdown-divider"></div>
+        <a href="/logout" class="dropdown-item" style="color: var(--c-danger)">
+          <i data-lucide="log-out" style="width:16px;height:16px"></i>
+          Sair
+        </a>
+      </div>
+    </div>
+  </div>
+</aside>

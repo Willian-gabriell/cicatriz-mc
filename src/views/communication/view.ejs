@@ -1,0 +1,26 @@
+<div class="page-header">
+  <a href="/communications" class="btn btn-secondary" style="margin-bottom:var(--space-3)"><i data-lucide="arrow-left" style="width:16px;height:16px"></i> Voltar</a>
+</div>
+
+<div class="card" style="max-width:800px">
+  <div class="card-body">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:var(--space-2)">
+      <div>
+        <% if (communication.priority === 'alta') { %>
+          <span class="badge badge-danger" style="margin-bottom:var(--space-2)">Urgente</span>
+        <% } else if (communication.priority === 'media') { %>
+          <span class="badge badge-warning" style="margin-bottom:var(--space-2)">Prioridade Media</span>
+        <% } %>
+        <h1 style="margin:0;font-family:var(--ff-heading)"><%= communication.title %></h1>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:var(--space-4);margin-top:var(--space-3);padding:var(--space-3) 0;border-top:1px solid var(--c-border);border-bottom:1px solid var(--c-border);font-size:var(--fs-sm);color:var(--c-text-muted)">
+      <span><i data-lucide="user" style="width:14px;height:14px;vertical-align:middle"></i> <%= communication.author_name || 'Desconhecido' %></span>
+      <span><i data-lucide="calendar" style="width:14px;height:14px;vertical-align:middle"></i> <%= new Date(communication.created_at).toLocaleDateString('pt-BR', { day:'numeric', month:'long', year:'numeric' }) %></span>
+      <span><i data-lucide="eye" style="width:14px;height:14px;vertical-align:middle"></i> <%= communication.read_count || 0 %> visualizacoes</span>
+    </div>
+
+    <div class="comm-content" style="margin-top:var(--space-4);line-height:1.8;white-space:pre-wrap"><%= communication.content %></div>
+  </div>
+</div>

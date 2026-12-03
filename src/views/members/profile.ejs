@@ -1,0 +1,107 @@
+<div class="page-header">
+  <h1 class="page-title">Meu Perfil</h1>
+  <p class="page-subtitle">Atualize suas informacoes pessoais</p>
+</div>
+
+<div class="grid grid-2" style="margin-top:var(--space-4)">
+  <!-- Profile Card -->
+  <div class="card">
+    <div class="card-body" style="text-align:center;padding:var(--space-6)">
+      <div class="avatar avatar-xl" style="margin:0 auto var(--space-3);background:var(--c-primary);width:100px;height:100px;font-size:var(--fs-3xl)">
+        <% if (member.avatar_url) { %>
+          <img src="<%= member.avatar_url %>" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%">
+        <% } else { %>
+          <%= (member.nickname || member.full_name || '?').charAt(0).toUpperCase() %>
+        <% } %>
+      </div>
+      <h2 style="margin:0"><%= member.nickname || member.full_name %></h2>
+      <p style="color:var(--c-text-muted)"><%= member.role_name %></p>
+      <span class="badge badge-<%= member.status === 'ativo' ? 'success' : 'warning' %>" style="margin-top:var(--space-1)"><%= member.status %></span>
+      <div style="margin-top:var(--space-4);font-size:var(--fs-sm);color:var(--c-text-muted)">
+        Membro desde <%= new Date(member.created_at).toLocaleDateString('pt-BR', { month:'long', year:'numeric' }) %>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Form -->
+  <div class="card">
+    <div class="card-header"><h3>Editar Perfil</h3></div>
+    <div class="card-body">
+      <form method="POST" action="/members/profile" enctype="multipart/form-data">
+        <div class="form-group">
+          <label class="form-label">Nome Completo</label>
+          <input type="text" class="form-input" value="<%= member.full_name %>" disabled>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Apelido</label>
+          <input type="text" name="nickname" class="form-input" value="<%= member.nickname || '' %>">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Telefone</label>
+          <input type="text" name="phone" class="form-input phone-mask" value="<%= member.phone || '' %>">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Tipo Sanguineo</label>
+          <select name="blood_type" class="form-select">
+            <option value="">Selecione</option>
+            <% ['A+','A-','B+','B-','AB+','AB-','O+','O-'].forEach(bt => { %>
+              <option value="<%= bt %>" <%= member.blood_type === bt ? 'selected' : '' %>><%= bt %></option>
+            <% }) %>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Foto</label>
+          <input type="file" name="avatar" class="form-input" accept="image/jpeg,image/png,image/webp">
+        </div>
+
+        <hr style="border-color:var(--c-border);margin:var(--space-4) 0">
+        <h4 style="margin-bottom:var(--space-3)">Motocicleta</h4>
+
+        <div class="grid grid-2">
+          <div class="form-group">
+            <label class="form-label">Marca/Modelo</label>
+            <input type="text" name="motorcycle_model" class="form-input" value="<%= member.motorcycle_model || '' %>" placeholder="Ex: Harley Fat Bob">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Ano</label>
+            <input type="text" name="motorcycle_year" class="form-input" value="<%= member.motorcycle_year || '' %>" placeholder="2024">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Placa</label>
+          <input type="text" name="motorcycle_plate" class="form-input" value="<%= member.motorcycle_plate || '' %>" placeholder="ABC-1234" style="text-transform:uppercase">
+        </div>
+
+        <hr style="border-color:var(--c-border);margin:var(--space-4) 0">
+        <h4 style="margin-bottom:var(--space-3)">Contato de Emergencia</h4>
+
+        <div class="grid grid-2">
+          <div class="form-group">
+            <label class="form-label">Nome</label>
+            <input type="text" name="emergency_contact_name" class="form-input" value="<%= member.emergency_contact_name || '' %>">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Telefone</label>
+            <input type="text" name="emergency_contact_phone" class="form-input phone-mask" value="<%= member.emergency_contact_phone || '' %>">
+          </div>
+        </div>
+
+        <hr style="border-color:var(--c-border);margin:var(--space-4) 0">
+        <h4 style="margin-bottom:var(--space-3)">Alterar Senha</h4>
+
+        <div class="form-group">
+          <label class="form-label">Nova Senha (deixe em branco para manter)</label>
+          <input type="password" name="password" class="form-input" minlength="6" placeholder="Minimo 6 caracteres">
+        </div>
+
+        <div style="display:flex;justify-content:flex-end;margin-top:var(--space-4)">
+          <button type="submit" class="btn btn-primary">Salvar Alteracoes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

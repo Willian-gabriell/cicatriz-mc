@@ -1,0 +1,63 @@
+<div class="page-header">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:var(--space-3)">
+    <div>
+      <h1 class="page-title">Orcamentos</h1>
+      <p class="page-subtitle">Limites de gastos por categoria</p>
+    </div>
+    <a href="/financial" class="btn btn-secondary"><i data-lucide="arrow-left" style="width:16px;height:16px"></i> Voltar</a>
+  </div>
+</div>
+
+<!-- Budget Cards -->
+<div class="grid grid-2" style="margin-top:var(--space-4)">
+  <% const categories = ['manutencao','evento','administrativo','marketing','equipamento','outros']; %>
+  <% const categoryLabels = { manutencao:'Manutencao', evento:'Eventos', administrativo:'Administrativo', marketing:'Marketing', equipamento:'Equipamentos', outros:'Outros' }; %>
+  <% const categoryIcons = { manutencao:'wrench', evento:'calendar', administrativo:'briefcase', marketing:'megaphone', equipamento:'cog', outros:'layers' }; %>
+
+  <% categories.forEach(cat => { %>
+    <% const budget = budgets.find(b => b.category === cat) || { limit_amount: 0, spent: 0 }; %>
+    <% const limit = parseFloat(budget.limit_amount || 0); %>
+    <% const spent = parseFloat(budget.spent || 0); %>
+    <% const pct = limit > 0 ? Math.min((spent / limit) * 100, 100) : 0; %>
+    <% const barColor = pct > 90 ? '#ef4444' : pct > 70 ? '#eab308' : '#22c55e'; %>
+
+    <div class="card">
+      <div class="card-body">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:var(--space-3)">
+          <div style="display:flex;align-items:center;gap:var(--space-2)">
+            <i data-lucide="<%= categoryIcons[cat] || 'circle' %>" style="width:20px;height:20px;color:var(--c-primary)"></i>
+            <h3 style="margin:0"><%= categoryLabels[cat] %></h3>
+          </div>
+          <span style="font-size:var(--fs-sm);color:var(--c-text-muted)"><%= pct.toFixed(0) %>%</span>
+        </div>
+
+        <div class="progress-bar" style="margin-bottom:var(--space-2)">
+          <div class="progress-fill" style="width:<%= pct %>%;background:<%= barColor %>"></div>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;font-size:var(--fs-sm)">
+          <span>Gasto: <strong style="color:<%= barColor %>">R$ <%= spent.toFixed(2) %></strong></span>
+          <span>Limite: <strong>R$ <%= limit.toFixed(2) %></strong></span>
+        </div>
+
+        <% if (member.permissions && member.permissions.manage_treasury) { %>
+        <form method="POST" action="/financial/budgets" style="margin-top:var(--space-3);display:flex;gap:var(--space-2);align-items:flex-end">
+          <input type="hidden" name="category" value="<%= cat %>">
+          <input type="hidden" name="month" value="<%= new Date().getMonth() + 1 %>">
+          <input type="hidden" name="year" value="<%= new Date().getFullYear() %>">
+          <div class="form-group" style="flex:1;margin:0">
+            <label class="form-label" style="font-size:var(--fs-xs)">Novo Limite (R$)</label>
+            <input type="text" name="limit_amount" class="form-input money-mask" value="<%= limit.toFixed(2) %>" style="font-size:var(--fs-sm)">
+          </div>
+          <button type="submit" class="btn btn-sm btn-primary">Salvar</button>
+        </form>
+        <% } %>
+      </div>
+    </div>
+  <% }) %>
+</div>
+
+<style>
+.progress-bar { height: 8px; background: rgba(255,255,255,.08); border-radius: 4px; overflow: hidden; }
+.progress-fill { height: 100%; border-radius: 4px; transition: width .6s ease; }
+</style>

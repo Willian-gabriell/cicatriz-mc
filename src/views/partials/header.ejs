@@ -1,0 +1,47 @@
+<header class="header">
+  <div class="header-left">
+    <button class="btn btn-ghost sidebar-toggle" id="sidebarToggle" aria-label="Menu">
+      <i data-lucide="menu"></i>
+    </button>
+    <div class="breadcrumbs">
+      <% if (typeof breadcrumbs !== 'undefined' && breadcrumbs) { %>
+        <% breadcrumbs.forEach((crumb, i) => { %>
+          <% if (i > 0) { %><span class="breadcrumb-sep">/</span><% } %>
+          <% if (crumb.url) { %>
+            <a href="<%= crumb.url %>" class="breadcrumb-link"><%= crumb.label %></a>
+          <% } else { %>
+            <span class="breadcrumb-current"><%= crumb.label %></span>
+          <% } %>
+        <% }) %>
+      <% } %>
+    </div>
+  </div>
+  <div class="header-right">
+    <a href="/social/new" class="btn btn-ghost btn-sm" title="Nova postagem">
+      <i data-lucide="plus-circle"></i>
+    </a>
+    <div class="header-notifications" onclick="toggleDropdown('notifMenu')">
+      <button class="btn btn-ghost btn-sm" title="Notificacoes">
+        <i data-lucide="bell"></i>
+        <% if (typeof unreadNotifications !== 'undefined' && unreadNotifications > 0) { %>
+          <span class="notification-dot"><%= unreadNotifications > 9 ? '9+' : unreadNotifications %></span>
+        <% } %>
+      </button>
+      <div class="dropdown" id="notifMenu">
+        <div class="dropdown-menu" style="right:0;left:auto;min-width:300px;">
+          <div style="padding:var(--space-3);border-bottom:1px solid var(--c-border);font-weight:600;">
+            Notificacoes
+          </div>
+          <div id="notifList" style="max-height:320px;overflow-y:auto;">
+            <div style="padding:var(--space-4);text-align:center;color:var(--c-text-muted);font-size:var(--fs-sm);">
+              Nenhuma notificacao
+            </div>
+          </div>
+          <a href="/notifications" class="dropdown-item" style="text-align:center;border-top:1px solid var(--c-border);">
+            Ver todas
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>

@@ -1,0 +1,135 @@
+<div class="page-header">
+  <a href="/events" class="btn btn-secondary" style="margin-bottom:var(--space-3)"><i data-lucide="arrow-left" style="width:16px;height:16px"></i> Voltar</a>
+</div>
+
+<!-- Cover -->
+<% if (event.cover_url) { %>
+  <div class="event-hero" style="background-image:url('<%= event.cover_url %>')"></div>
+<% } %>
+
+<div class="grid grid-3-1" style="margin-top:var(--space-4)">
+  <!-- Main -->
+  <div style="grid-column:span 2">
+    <div class="card">
+      <div class="card-body">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:var(--space-2)">
+          <div>
+            <span class="badge badge-secondary"><%= event.type %></span>
+            <h1 style="margin:var(--space-2) 0 0;font-family:var(--ff-heading)"><%= event.title %></h1>
+          </div>
+          <% if (member.permissions && (member.permissions.manage_events || member.role_level <= 3)) { %>
+            <div style="display:flex;gap:var(--space-2)">
+              <a href="/events/<%= event.id %>/edit" class="btn btn-sm btn-secondary"><i data-lucide="edit" style="width:14px;height:14px"></i></a>
+              <form method="POST" action="/events/<%= event.id %>/delete" data-confirm="Excluir este evento?">
+                <button type="submit" class="btn btn-sm btn-danger"><i data-lucide="trash-2" style="width:14px;height:14px"></i></button>
+              </form>
+            </div>
+          <% } %>
+        </div>
+
+        <div class="event-meta-grid">
+          <div class="meta-item">
+            <i data-lucide="calendar" style="width:18px;height:18px;color:var(--c-primary)"></i>
+            <div>
+              <strong><%= new Date(event.event_date).toLocaleDateString('pt-BR', { weekday:'long', day:'numeric', month:'long', year:'numeric' }) %></strong>
+              <% if (event.event_time) { %><span style="color:var(--c-text-muted);font-size:var(--fs-sm)"><%= event.event_time %></span><% } %>
+            </div>
+          </div>
+          <% if (event.location) { %>
+          <div class="meta-item">
+            <i data-lucide="map-pin" style="width:18px;height:18px;color:var(--c-primary)"></i>
+            <span><%= event.location %></span>
+          </div>
+          <% } %>
+          <% if (event.meeting_point) { %>
+          <div class="meta-item">
+            <i data-lucide="flag" style="width:18px;height:18px;color:var(--c-primary)"></i>
+            <div>
+              <strong>Ponto de encontro</strong>
+              <span><%= event.meeting_point %></span>
+            </div>
+          </div>
+          <% } %>
+        </div>
+
+        <% if (event.description) { %>
+          <div style="margin-top:var(--space-4);line-height:1.7;white-space:pre-wrap"><%= event.description %></div>
+        <% } %>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sidebar -->
+  <div>
+    <!-- RSVP -->
+    <div class="card" style="margin-bottom:var(--space-4)">
+      <div class="card-body" style="text-align:center">
+        <% const userAttending = attendees && attendees.find(a => a.member_id === member.id && a.status === 'confirmado'); %>
+        <form method="POST" action="/events/<%= event.id %>/attend">
+          <button type="submit" class="btn btn-block <%= userAttending ? 'btn-danger' : 'btn-primary' %>" style="padding:var(--space-3)">
+            <i data-lucide="<%= userAttending ? 'x' : 'check' %>" style="width:18px;height:18px"></i>
+            <%= userAttending ? 'Cancelar Presenca' : 'Confirmar Presenca' %>
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Attendees -->
+    <div class="card">
+      <div class="card-header">
+        <h3>Confirmados (<%= attendees ? attendees.filter(a => a.status === 'confirmado').length : 0 %>)</h3>
+      </div>
+      <div class="card-body">
+        <% if (attendees && attendees.length > 0) { %>
+          <div class="attendees-list">
+            <% attendees.filter(a => a.status === 'confirmado').forEach(att => { %>
+              <div class="attendee-item">
+                <div class="avatar avatar-sm" style="background:var(--c-primary)">
+                  <% if (att.avatar_url) { %>
+                    <img src="<%= att.avatar_url %>" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%">
+                  <% } else { %>
+                    <%= (att.nickname || att.full_name || '?').charAt(0).toUpperCase() %>
+                  <% } %>
+                </div>
+                <div>
+                  <strong style="font-size:var(--fs-sm)"><%= att.nickname || att.full_name %></strong>
+                  <span style="font-size:var(--fs-xs);color:var(--c-text-muted);display:block"><%= att.role_name %></span>
+                </div>
+                <% if (att.checked_in) { %>
+                  <span class="badge badge-success" style="margin-left:auto;font-size:10px">Check-in</span>
+                <% } %>
+              </div>
+            <% }) %>
+          </div>
+        <% } else { %>
+          <p style="text-align:center;color:var(--c-text-muted)">Nenhum confirmado ainda</p>
+        <% } %>
+
+        <% if (member.permissions && (member.permissions.manage_events || member.role_level <= 3)) { %>
+          <form method="POST" action="/events/<%= event.id %>/checkin" style="margin-top:var(--space-3)">
+            <div style="display:flex;gap:var(--space-2)">
+              <select name="member_id" class="form-select" style="flex:1;font-size:var(--fs-sm)">
+                <option value="">Check-in membro...</option>
+                <% if (attendees) { attendees.filter(a => a.status === 'confirmado' && !a.checked_in).forEach(att => { %>
+                  <option value="<%= att.member_id %>"><%= att.nickname || att.full_name %></option>
+                <% }); } %>
+              </select>
+              <button type="submit" class="btn btn-sm btn-primary">Check-in</button>
+            </div>
+          </form>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+.event-hero { height: 280px; background-size: cover; background-position: center; border-radius: var(--radius-lg); }
+.grid-3-1 { display: grid; grid-template-columns: 2fr 1fr; gap: var(--space-4); }
+@media (max-width: 768px) { .grid-3-1 { grid-template-columns: 1fr; } .grid-3-1 > *:first-child { grid-column: span 1; } }
+.event-meta-grid { display: flex; flex-direction: column; gap: var(--space-3); margin-top: var(--space-4); padding-top: var(--space-4); border-top: 1px solid var(--c-border); }
+.meta-item { display: flex; align-items: center; gap: var(--space-2); }
+.meta-item div { display: flex; flex-direction: column; }
+.attendees-list { display: flex; flex-direction: column; gap: var(--space-2); }
+.attendee-item { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-1) 0; }
+</style>

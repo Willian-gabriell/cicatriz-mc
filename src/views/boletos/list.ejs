@@ -1,0 +1,130 @@
+<div class="page-header" style="display:flex;justify-content:space-between;align-items:center">
+  <div>
+    <h1 class="page-title">Boletos & Contribuicoes</h1>
+    <p class="page-subtitle">Gestao de pagamentos dos membros</p>
+  </div>
+  <a href="/boletos/generate" class="btn btn-primary">
+    <i data-lucide="file-plus" style="width:18px;height:18px"></i>
+    Gerar Boletos
+  </a>
+</div>
+
+<!-- Stats -->
+<div class="grid grid-4" style="margin-bottom:var(--space-4)">
+  <div class="stat-card stat-card--success">
+    <div class="stat-card-info">
+      <div class="stat-card-value"><%= stats.paid || 0 %></div>
+      <div class="stat-card-label">Pagos</div>
+    </div>
+  </div>
+  <div class="stat-card stat-card--warning">
+    <div class="stat-card-info">
+      <div class="stat-card-value"><%= stats.pending || 0 %></div>
+      <div class="stat-card-label">Pendentes</div>
+    </div>
+  </div>
+  <div class="stat-card stat-card--danger">
+    <div class="stat-card-info">
+      <div class="stat-card-value"><%= stats.overdue || 0 %></div>
+      <div class="stat-card-label">Atrasados</div>
+    </div>
+  </div>
+  <div class="stat-card stat-card--primary">
+    <div class="stat-card-info">
+      <div class="stat-card-value">R$ <%= parseFloat(stats.total_paid || 0).toFixed(2) %></div>
+      <div class="stat-card-label">Total Recebido</div>
+    </div>
+  </div>
+</div>
+
+<!-- Filters -->
+<div class="card" style="margin-bottom:var(--space-4)">
+  <div class="card-body">
+    <form method="GET" action="/boletos" class="form-row" style="align-items:flex-end">
+      <div class="form-group" style="flex:2">
+        <label class="form-label">Buscar membro</label>
+        <input type="text" name="search" class="form-input" placeholder="Nome..." value="<%= filters.search || '' %>">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Mes</label>
+        <select name="month" class="form-select">
+          <% for (let m = 1; m <= 12; m++) { %>
+            <option value="<%= m %>" <%= parseInt(filters.month) === m ? 'selected' : '' %>><%= ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'][m-1] %></option>
+          <% } %>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Ano</label>
+        <select name="year" class="form-select">
+          <% for (let y = 2024; y <= 2027; y++) { %>
+            <option value="<%= y %>" <%= parseInt(filters.year) === y ? 'selected' : '' %>><%= y %></option>
+          <% } %>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Status</label>
+        <select name="status" class="form-select">
+          <option value="">Todos</option>
+          <option value="pago" <%= filters.status === 'pago' ? 'selected' : '' %>>Pago</option>
+          <option value="pendente" <%= filters.status === 'pendente' ? 'selected' : '' %>>Pendente</option>
+          <option value="atrasado" <%= filters.status === 'atrasado' ? 'selected' : '' %>>Atrasado</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <button type="submit" class="btn btn-secondary"><i data-lucide="search" style="width:16px;height:16px"></i> Filtrar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Table -->
+<div class="card">
+  <div class="card-body" style="padding:0">
+    <div class="table-container">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Membro</th>
+            <th>Referencia</th>
+            <th>Valor</th>
+            <th>Vencimento</th>
+            <th>Status</th>
+            <th>Boleto</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if (contributions.length === 0) { %>
+            <tr><td colspan="7" class="text-center text-muted" style="padding:var(--space-8)">Nenhuma contribuicao encontrada</td></tr>
+          <% } else { %>
+            <% contributions.forEach(c => { %>
+              <tr>
+                <td><strong><%= c.nickname || c.full_name %></strong></td>
+                <td><%= c.reference_month %>/<%= c.reference_year %></td>
+                <td>R$ <%= parseFloat(c.amount).toFixed(2) %></td>
+                <td class="text-muted"><%= c.due_date ? new Date(c.due_date).toLocaleDateString('pt-BR') : '—' %></td>
+                <td>
+                  <span class="badge badge-<%= c.payment_status === 'pago' ? 'success' : c.payment_status === 'pendente' ? 'warning' : c.payment_status === 'atrasado' ? 'danger' : 'muted' %>">
+                    <%= c.payment_status %>
+                  </span>
+                </td>
+                <td>
+                  <% if (c.asaas_boleto_url) { %>
+                    <a href="<%= c.asaas_boleto_url %>" target="_blank" class="btn btn-ghost btn-sm">
+                      <i data-lucide="external-link" style="width:14px;height:14px"></i>
+                    </a>
+                  <% } else { %>—<% } %>
+                </td>
+                <td>
+                  <a href="/boletos/<%= c.id %>" class="btn btn-ghost btn-sm">
+                    <i data-lucide="eye" style="width:16px;height:16px"></i>
+                  </a>
+                </td>
+              </tr>
+            <% }) %>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

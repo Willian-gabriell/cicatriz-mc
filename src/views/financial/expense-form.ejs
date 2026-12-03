@@ -1,0 +1,61 @@
+<div class="page-header">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:var(--space-3)">
+    <div>
+      <h1 class="page-title"><%= expense ? 'Editar' : 'Nova' %> Despesa</h1>
+      <p class="page-subtitle">Registre uma despesa do clube</p>
+    </div>
+    <a href="/financial/expenses" class="btn btn-secondary"><i data-lucide="arrow-left" style="width:16px;height:16px"></i> Voltar</a>
+  </div>
+</div>
+
+<div class="card" style="margin-top:var(--space-4);max-width:700px">
+  <div class="card-body">
+    <form method="POST" action="/financial/expenses<%= expense ? '/' + expense.id : '' %>">
+      <div class="form-group">
+        <label class="form-label">Descricao *</label>
+        <input type="text" name="description" class="form-input" required value="<%= expense ? expense.description : '' %>" placeholder="Ex: Combustivel para evento">
+      </div>
+
+      <div class="grid grid-2">
+        <div class="form-group">
+          <label class="form-label">Valor (R$) *</label>
+          <input type="text" name="amount" class="form-input money-mask" required value="<%= expense ? parseFloat(expense.amount).toFixed(2) : '' %>" placeholder="0,00">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Categoria *</label>
+          <select name="category" class="form-select" required>
+            <option value="">Selecione</option>
+            <option value="manutencao" <%= expense && expense.category === 'manutencao' ? 'selected' : '' %>>Manutencao</option>
+            <option value="evento" <%= expense && expense.category === 'evento' ? 'selected' : '' %>>Evento</option>
+            <option value="administrativo" <%= expense && expense.category === 'administrativo' ? 'selected' : '' %>>Administrativo</option>
+            <option value="marketing" <%= expense && expense.category === 'marketing' ? 'selected' : '' %>>Marketing</option>
+            <option value="equipamento" <%= expense && expense.category === 'equipamento' ? 'selected' : '' %>>Equipamento</option>
+            <option value="outros" <%= expense && expense.category === 'outros' ? 'selected' : '' %>>Outros</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Data da Despesa</label>
+        <input type="date" name="expense_date" class="form-input" value="<%= expense ? new Date(expense.expense_date || expense.created_at).toISOString().split('T')[0] : new Date().toISOString().split('T')[0] %>">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Observacoes</label>
+        <textarea name="notes" class="form-input" rows="3" placeholder="Detalhes adicionais..."><%= expense ? expense.notes || '' : '' %></textarea>
+      </div>
+
+      <% if (!expense) { %>
+      <div class="alert alert-info" style="margin:var(--space-3) 0;padding:var(--space-3);border-radius:var(--radius-md);background:rgba(59,130,246,.08);border:1px solid rgba(59,130,246,.2);font-size:var(--fs-sm);color:#93c5fd">
+        <i data-lucide="info" style="width:16px;height:16px;display:inline;vertical-align:middle"></i>
+        Despesas acima de R$ 500,00 precisam de aprovacao (Tesoureiro analisa, Diretor aprova). Abaixo desse valor, aprovacao automatica.
+      </div>
+      <% } %>
+
+      <div style="display:flex;gap:var(--space-2);justify-content:flex-end;margin-top:var(--space-4)">
+        <a href="/financial/expenses" class="btn btn-secondary">Cancelar</a>
+        <button type="submit" class="btn btn-primary"><%= expense ? 'Atualizar' : 'Registrar' %> Despesa</button>
+      </div>
+    </form>
+  </div>
+</div>

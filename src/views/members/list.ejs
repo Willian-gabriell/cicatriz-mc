@@ -1,0 +1,129 @@
+<div class="page-header" style="display:flex;justify-content:space-between;align-items:center;">
+  <div>
+    <h1 class="page-title">Membros</h1>
+    <p class="page-subtitle"><%= total %> membros cadastrados</p>
+  </div>
+  <a href="/members/new" class="btn btn-primary">
+    <i data-lucide="user-plus" style="width:18px;height:18px"></i>
+    Novo Membro
+  </a>
+</div>
+
+<!-- Filters -->
+<div class="card" style="margin-bottom:var(--space-4)">
+  <div class="card-body">
+    <form method="GET" action="/members" class="form-row" style="align-items:flex-end">
+      <div class="form-group" style="flex:2">
+        <label class="form-label">Buscar</label>
+        <input type="text" name="search" class="form-input" placeholder="Nome, apelido ou email..." value="<%= filters.search || '' %>">
+      </div>
+      <div class="form-group" style="flex:1">
+        <label class="form-label">Status</label>
+        <select name="status" class="form-select">
+          <option value="">Todos</option>
+          <option value="ativo" <%= filters.status === 'ativo' ? 'selected' : '' %>>Ativo</option>
+          <option value="interessado" <%= filters.status === 'interessado' ? 'selected' : '' %>>Interessado</option>
+          <option value="convidado" <%= filters.status === 'convidado' ? 'selected' : '' %>>Convidado</option>
+          <option value="prospect" <%= filters.status === 'prospect' ? 'selected' : '' %>>Prospect</option>
+          <option value="inativo" <%= filters.status === 'inativo' ? 'selected' : '' %>>Inativo</option>
+        </select>
+      </div>
+      <div class="form-group" style="flex:1">
+        <label class="form-label">Cargo</label>
+        <select name="role_id" class="form-select">
+          <option value="">Todos</option>
+          <% roles.forEach(r => { %>
+            <option value="<%= r.id %>" <%= filters.role_id == r.id ? 'selected' : '' %>><%= r.name %></option>
+          <% }) %>
+        </select>
+      </div>
+      <div class="form-group">
+        <button type="submit" class="btn btn-secondary">
+          <i data-lucide="search" style="width:16px;height:16px"></i>
+          Filtrar
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Pipeline Summary -->
+<div class="grid grid-4" style="margin-bottom:var(--space-4)">
+  <% const pipeline = ['interessado','convidado','prospect','ativo']; %>
+  <% const pipeLabels = { interessado: 'Interessados', convidado: 'Convidados', prospect: 'Prospects', ativo: 'Membros' }; %>
+  <% const pipeColors = { interessado: 'muted', convidado: 'info', prospect: 'warning', ativo: 'success' }; %>
+  <% pipeline.forEach(s => { %>
+    <a href="/members?status=<%= s %>" class="stat-card stat-card--<%= pipeColors[s] %>" style="text-decoration:none">
+      <div class="stat-card-info">
+        <div class="stat-card-value"><%= members.filter(m => m.status === s).length %></div>
+        <div class="stat-card-label"><%= pipeLabels[s] %></div>
+      </div>
+    </a>
+  <% }) %>
+</div>
+
+<!-- Members Table -->
+<div class="card">
+  <div class="card-body" style="padding:0">
+    <div class="table-container">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Membro</th>
+            <th>Cargo</th>
+            <th>Status</th>
+            <th>Telefone</th>
+            <th>Membro desde</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if (members.length === 0) { %>
+            <tr><td colspan="6" class="text-center text-muted" style="padding:var(--space-8)">Nenhum membro encontrado</td></tr>
+          <% } else { %>
+            <% members.forEach(m => { %>
+              <tr>
+                <td>
+                  <a href="/members/<%= m.id %>" style="display:flex;align-items:center;gap:var(--space-2);text-decoration:none;color:inherit">
+                    <% if (m.avatar_url) { %>
+                      <img src="<%= m.avatar_url %>" class="avatar avatar-sm" alt="">
+                    <% } else { %>
+                      <div class="avatar avatar-sm avatar-placeholder"><%= (m.nickname || m.full_name).charAt(0) %></div>
+                    <% } %>
+                    <div>
+                      <div style="font-weight:600"><%= m.nickname || m.full_name %></div>
+                      <div style="font-size:var(--fs-xs);color:var(--c-text-muted)"><%= m.email %></div>
+                    </div>
+                  </a>
+                </td>
+                <td><span class="badge badge-muted"><%= m.role_name || '—' %></span></td>
+                <td>
+                  <span class="badge badge-<%= m.status === 'ativo' ? 'success' : m.status === 'inativo' ? 'danger' : m.status === 'prospect' ? 'warning' : 'info' %>">
+                    <%= m.status %>
+                  </span>
+                </td>
+                <td class="text-muted"><%= m.phone || '—' %></td>
+                <td class="text-muted"><%= m.joined_at ? new Date(m.joined_at).toLocaleDateString('pt-BR') : '—' %></td>
+                <td>
+                  <a href="/members/<%= m.id %>" class="btn btn-ghost btn-sm">
+                    <i data-lucide="eye" style="width:16px;height:16px"></i>
+                  </a>
+                </td>
+              </tr>
+            <% }) %>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Pagination -->
+<% if (totalPages > 1) { %>
+  <div class="pagination" style="margin-top:var(--space-4)">
+    <% for (let p = 1; p <= totalPages; p++) { %>
+      <a href="/members?page=<%= p %>&status=<%= filters.status || '' %>&search=<%= filters.search || '' %>&role_id=<%= filters.role_id || '' %>"
+         class="pagination-item <%= p === page ? 'active' : '' %>"><%= p %></a>
+    <% } %>
+  </div>
+<% } %>
