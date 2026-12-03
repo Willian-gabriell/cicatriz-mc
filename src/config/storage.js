@@ -1,16 +1,33 @@
-const { S3Client, PutObjectCommand, DeleteObjectCommand, GetObjectCommand } = require('@aws-sdk/client-s3');
-const { getSignedUrl } = require('@aws-sdk/s3-request-presigner');
 const path = require('path');
 const { v4: uuidv4 } = require('uuid');
 
-const s3Client = new S3Client({
-  region: 'auto',
-  endpoint: `https://${process.env.R2_ACCOUNT_ID}.r2.cloudflarestorage.com`,
-  credentials: {
-    accessKeyId: process.env.R2_ACCESS_KEY_ID,
-    secretAccessKey: process.env.R2_SECRET_ACCESS_KEY,
-  },
-});
+let s3Client = null;
+let PutObjectCommand, DeleteObjectCommand, GetObjectCommand, getSignedUrl;
+
+try {
+  const s3 = require('@aws-sdk/client-s3');
+  const presigner = require('@aws-sdk/s3-request-presigner');
+  PutObjectCommand = s3.PutObjectCommand;
+  DeleteObjectCommand = s3.DeleteObjectCommand;
+  GetObjectCommand = s3.GetObjectCommand;
+  getSignedUrl = presigner.getSignedUrl;
+
+  if (process.env.R2_ACCOUNT_ID) {
+    s3Client = new s3.S3Client({
+      region: 'auto',
+      endpoint: `https://${process.env.R2_ACCOUNT_ID}.r2.cloudflarestorage.com`,
+      credentials: {
+        accessKeyId: process.env.R2_ACCESS_KEY_ID,
+        secretAccessKey: process.env.R2_SECRET_ACCESS_KEY,
+      },
+    });
+    console.log('[STORAGE] Cloudflare R2 configurado');
+  } else {
+    console.log('[STORAGE] R2 nao configurado, uploads desabilitados');
+  }
+} catch (err) {
+  console.log('[STORAGE] @aws-sdk nao disponivel, uploads desabilitados');
+}
 
 const BUCKET = process.env.R2_BUCKET_NAME || 'cicatriz-mc-media';
 
@@ -25,6 +42,9 @@ const FOLDERS = {
 };
 
 async function uploadFile(buffer, originalName, folder = 'general') {
+  if (!s3Client) {
+    throw new Error('Storage nao configurado. Configure o Cloudflare R2.');
+  }
   const ext = path.extname(originalName).toLowerCase();
   const key = `${FOLDERS[folder] || folder}/${uuidv4()}${ext}`;
 
@@ -45,6 +65,9 @@ async function uploadFile(buffer, originalName, folder = 'general') {
 }
 
 async function deleteFile(key) {
+  if (!s3Client) {
+    throw new Error('Storage nao configurado.');
+  }
   await s3Client.send(
     new DeleteObjectCommand({
       Bucket: BUCKET,
@@ -54,6 +77,9 @@ async function deleteFile(key) {
 }
 
 async function getPresignedUrl(key, expiresIn = 3600) {
+  if (!s3Client) {
+    throw new Error('Storage nao configurado.');
+  }
   const command = new GetObjectCommand({
     Bucket: BUCKET,
     Key: key,
