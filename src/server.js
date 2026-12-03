@@ -6,6 +6,7 @@ const pgSession = require('connect-pg-simple')(session);
 const helmet = require('helmet');
 const morgan = require('morgan');
 const { pool } = require('./config/database');
+const expressLayouts = require('express-ejs-layouts');
 const helpers = require('./utils/helpers');
 
 const app = express();
@@ -61,6 +62,9 @@ app.use(session({
 // ===== View Engine =====
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
+app.use(expressLayouts);
+app.set('layout', 'layouts/main');
+app.set('layout extractScripts', true);
 
 // ===== Global Template Helpers =====
 app.use((req, res, next) => {
