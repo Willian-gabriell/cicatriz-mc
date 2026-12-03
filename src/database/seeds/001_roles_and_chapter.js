@@ -84,12 +84,12 @@ async function seed() {
       const hashedPasswordRyuzaki = await bcrypt.hash('Motoclube 2', 12);
       await pool.query(
         `INSERT INTO members (chapter_id, role_id, email, password_hash, full_name, nickname, status, joined_at)
-         VALUES ($1, $2, 'ryuzaki@cicatrizmc.com.br', $3, 'Ryuzaki', 'Ryuzaki', 'membro', CURRENT_DATE)
+         VALUES ($1, $2, 'Ryanmano02@gmail.com', $3, 'Ryuzaki', 'Ryuzaki', 'membro', CURRENT_DATE)
          ON CONFLICT (email) DO NOTHING`,
         [chapter.id, conselhoRole.id, hashedPasswordRyuzaki]
       );
       console.log('[SEED] Usuario Ryuzaki criado');
-      console.log('[SEED] Login: ryuzaki@cicatrizmc.com.br / Motoclube 2');
+      console.log('[SEED] Login: Ryanmano02@gmail.com / Motoclube 2');
     }
 
     console.log('[SEED] Dados iniciais populados!');
