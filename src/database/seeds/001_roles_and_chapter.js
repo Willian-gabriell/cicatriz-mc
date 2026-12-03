@@ -76,6 +76,20 @@ async function seed() {
       );
       console.log('[SEED] Chapter Mae e admin criados');
       console.log('[SEED] Login: admin@cicatrizmc.com.br / cicatriz@2026');
+
+      // Criar usuario Ryuzaki
+      const { rows: [conselhoRole] } = await pool.query(
+        `SELECT id FROM roles WHERE slug = 'conselho_nacional'`
+      );
+      const hashedPasswordRyuzaki = await bcrypt.hash('Motoclube 2', 12);
+      await pool.query(
+        `INSERT INTO members (chapter_id, role_id, email, password_hash, full_name, nickname, status, joined_at)
+         VALUES ($1, $2, 'ryuzaki@cicatrizmc.com.br', $3, 'Ryuzaki', 'Ryuzaki', 'membro', CURRENT_DATE)
+         ON CONFLICT (email) DO NOTHING`,
+        [chapter.id, conselhoRole.id, hashedPasswordRyuzaki]
+      );
+      console.log('[SEED] Usuario Ryuzaki criado');
+      console.log('[SEED] Login: ryuzaki@cicatrizmc.com.br / Motoclube 2');
     }
 
     console.log('[SEED] Dados iniciais populados!');

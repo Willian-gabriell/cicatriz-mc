@@ -2,15 +2,15 @@ const bcrypt = require('bcryptjs');
 const { v4: uuidv4 } = require('uuid');
 const db = require('../../config/database');
 
-exports.authenticate = async (email, password) => {
+exports.authenticate = async (login, password) => {
   const { rows } = await db.query(
     `SELECT m.*, r.name as role_name, r.level as role_level, r.permissions as role_permissions,
             c.name as chapter_name, c.type as chapter_type
      FROM members m
      LEFT JOIN roles r ON m.role_id = r.id
      LEFT JOIN chapters c ON m.chapter_id = c.id
-     WHERE m.email = $1`,
-    [email]
+     WHERE m.email = $1 OR LOWER(m.nickname) = LOWER($1)`,
+    [login]
   );
 
   if (rows.length === 0) return null;
