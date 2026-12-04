@@ -23,7 +23,7 @@ router.get('/profile', membersController.profile);
 router.post('/profile', uploadImage.single('avatar'), membersController.updateProfile);
 
 // Quick avatar upload
-router.post('/members/profile/avatar', uploadImage.single('avatar'), membersController.updateAvatar);
+router.post('/profile/avatar', uploadImage.single('avatar'), membersController.updateAvatar);
 
 // View member
 router.get('/members/:id', requirePermission('members', 'view'), membersController.view);
