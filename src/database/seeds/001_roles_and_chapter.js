@@ -81,15 +81,21 @@ async function seed() {
       const { rows: [conselhoRole] } = await pool.query(
         `SELECT id FROM roles WHERE slug = 'conselho_nacional'`
       );
-      const hashedPasswordRyuzaki = await bcrypt.hash('Motoclube 2', 12);
+      const hashedPasswordRyuzaki = await bcrypt.hash('Cicatriz@2026', 12);
+      // Atualizar email para lowercase e forcar update da senha
+      await pool.query(
+        `UPDATE members SET email = 'ryanmano02@gmail.com', password_hash = $1
+         WHERE LOWER(email) = 'ryanmano02@gmail.com'`,
+        [hashedPasswordRyuzaki]
+      );
       await pool.query(
         `INSERT INTO members (chapter_id, role_id, email, password_hash, full_name, nickname, status, joined_at)
-         VALUES ($1, $2, 'Ryanmano02@gmail.com', $3, 'Ryuzaki', 'Ryuzaki', 'membro', CURRENT_DATE)
-         ON CONFLICT (email) DO NOTHING`,
+         VALUES ($1, $2, 'ryanmano02@gmail.com', $3, 'Ryuzaki', 'Ryuzaki', 'membro', CURRENT_DATE)
+         ON CONFLICT (email) DO UPDATE SET password_hash = $3`,
         [chapter.id, conselhoRole.id, hashedPasswordRyuzaki]
       );
-      console.log('[SEED] Usuario Ryuzaki criado');
-      console.log('[SEED] Login: Ryanmano02@gmail.com / Motoclube 2');
+      console.log('[SEED] Usuario Ryuzaki criado/atualizado');
+      console.log('[SEED] Login: ryanmano02@gmail.com / Cicatriz@2026');
     }
 
     console.log('[SEED] Dados iniciais populados!');
