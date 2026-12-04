@@ -1,10 +1,6 @@
 -- Add missing columns that the application expects
 
--- Events: add cover_url column
+-- Events: add cover_url, meeting_point, event_time columns
 ALTER TABLE events ADD COLUMN IF NOT EXISTS cover_url TEXT;
-
--- Posts: add media_url as TEXT if it doesn't exist (migration 001 already has it)
--- No action needed for posts
-
--- Ensure correct column types
--- (no-op if already correct from 001)
+ALTER TABLE events ADD COLUMN IF NOT EXISTS meeting_point VARCHAR(200);
+ALTER TABLE events ADD COLUMN IF NOT EXISTS event_time VARCHAR(10);

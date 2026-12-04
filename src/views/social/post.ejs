@@ -19,7 +19,7 @@
           <span class="post-time"><%= formatDateRelative(post.created_at) %></span>
         </div>
         <% if (post.author_id === member.id || member.role_level <= 2) { %>
-          <form method="POST" action="/social/<%= post.id %>/delete" data-confirm="Excluir esta publicacao?" style="margin-left:auto">
+          <form method="POST" action="/social/post/<%= post.id %>/delete" data-confirm="Excluir esta publicacao?" style="margin-left:auto">
             <button type="submit" class="btn btn-sm btn-danger"><i data-lucide="trash-2" style="width:14px;height:14px"></i></button>
           </form>
         <% } %>
@@ -60,7 +60,7 @@
     <div class="card-header"><h3>Comentarios</h3></div>
     <div class="card-body">
       <!-- New Comment -->
-      <form method="POST" action="/social/<%= post.id %>/comment" class="comment-form">
+      <form method="POST" action="/social/post/<%= post.id %>/comment" class="comment-form">
         <div class="avatar avatar-sm" style="background:var(--c-primary)"><%= (member.nickname || member.full_name || '?').charAt(0).toUpperCase() %></div>
         <input type="text" name="content" class="form-input" placeholder="Escreva um comentario..." required style="flex:1">
         <button type="submit" class="btn btn-primary btn-sm"><i data-lucide="send" style="width:14px;height:14px"></i></button>
@@ -97,7 +97,7 @@
 
 <script>
 function toggleLike(btn, postId) {
-  fetch('/social/' + postId + '/like', { method: 'POST', headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+  fetch('/social/post/' + postId + '/like', { method: 'POST', headers: { 'X-Requested-With': 'XMLHttpRequest' } })
   .then(r => r.json())
   .then(data => {
     const icon = btn.querySelector('[data-lucide]');

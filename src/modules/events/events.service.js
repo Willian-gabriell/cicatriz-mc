@@ -54,24 +54,43 @@ exports.getAttendees = async (eventId) => {
 };
 
 exports.create = async (data, coverFile) => {
+  let coverUrl = null;
+  if (coverFile) {
+    const buffer = await compressImage(coverFile.buffer);
+    coverUrl = await uploadFile(buffer, coverFile.originalname, 'events/covers', coverFile.mimetype);
+  }
+
   const { rows } = await db.query(
-    `INSERT INTO events (chapter_id, created_by, title, description, type, start_date, end_date, location_name, location_address, route_map_url)
-     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING *`,
+    `INSERT INTO events (chapter_id, created_by, title, description, type, start_date, end_date,
+      location_name, location_address, meeting_point, event_time, route_map_url, cover_url)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13) RETURNING *`,
     [data.chapter_id, data.created_by, data.title, data.description, data.type,
-     data.start_date || data.event_date, data.end_date || null, data.location_name || data.location || null,
-     data.location_address || null, data.route_map_url || data.route_description || null]
+     data.start_date, data.end_date || null, data.location_name || null,
+     data.location_address || null, data.meeting_point || null, data.event_time || null,
+     data.route_map_url || null, coverUrl]
   );
   return rows[0];
 };
 
 exports.update = async (id, data, coverFile) => {
+  let coverClause = '';
+  const params = [id, data.title, data.description, data.type, data.start_date,
+     data.end_date || null, data.location_name || null,
+     data.location_address || null, data.meeting_point || null, data.event_time || null,
+     data.route_map_url || null];
+
+  if (coverFile) {
+    const buffer = await compressImage(coverFile.buffer);
+    const coverUrl = await uploadFile(buffer, coverFile.originalname, 'events/covers', coverFile.mimetype);
+    coverClause = `, cover_url=$${params.length + 1}`;
+    params.push(coverUrl);
+  }
+
   const { rows } = await db.query(
     `UPDATE events SET title=$2, description=$3, type=$4, start_date=$5, end_date=$6,
-      location_name=$7, location_address=$8, route_map_url=$9
+      location_name=$7, location_address=$8, meeting_point=$9, event_time=$10, route_map_url=$11${coverClause}
      WHERE id = $1 RETURNING *`,
-    [id, data.title, data.description, data.type, data.start_date || data.event_date,
-     data.end_date || null, data.location_name || data.location || null,
-     data.location_address || null, data.route_map_url || data.route_description || null]
+    params
   );
   return rows[0];
 };

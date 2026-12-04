@@ -10,7 +10,7 @@
 
 <div class="card" style="margin-top:var(--space-4);max-width:800px">
   <div class="card-body">
-    <form method="POST" action="/events<%= event ? '/' + event.id : '' %>" enctype="multipart/form-data">
+    <form method="POST" action="/events<%= event ? '/' + event.id + '/edit' : '/new' %>" enctype="multipart/form-data">
       <div class="form-group">
         <label class="form-label">Titulo *</label>
         <input type="text" name="title" class="form-input" required value="<%= event ? event.title : '' %>" placeholder="Ex: Ride Serra da Mantiqueira">

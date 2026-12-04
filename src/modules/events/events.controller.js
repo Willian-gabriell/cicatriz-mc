@@ -45,7 +45,7 @@ exports.newForm = (req, res) => {
   res.render('events/form', {
     activePage: 'events',
     breadcrumbs: [{ label: 'Eventos', url: '/events' }, { label: 'Novo Evento' }],
-    editEvent: null
+    event: null
   });
 };
 
@@ -73,7 +73,7 @@ exports.editForm = async (req, res) => {
     res.render('events/form', {
       activePage: 'events',
       breadcrumbs: [{ label: 'Eventos', url: '/events' }, { label: 'Editar' }],
-      editEvent
+      event: editEvent
     });
   } catch (err) {
     console.error('Edit event form error:', err);
