@@ -9,7 +9,7 @@ exports.authenticate = async (login, password) => {
      FROM members m
      LEFT JOIN roles r ON m.role_id = r.id
      LEFT JOIN chapters c ON m.chapter_id = c.id
-     WHERE m.email = $1 OR LOWER(m.nickname) = LOWER($1)`,
+     WHERE LOWER(m.email) = LOWER($1) OR LOWER(m.nickname) = LOWER($1)`,
     [login]
   );
 
