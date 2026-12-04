@@ -20,7 +20,11 @@ async function saveAvatarLocal(buffer, originalname, mimetype) {
   const filename = crypto.randomUUID() + ext;
   const filepath = path.join(AVATARS_DIR, filename);
   fs.writeFileSync(filepath, buffer);
-  return '/uploads/avatars/' + filename;
+  const url = '/uploads/avatars/' + filename;
+  console.log('[AVATAR] Salvo localmente:', url, 'tamanho:', buffer.length, 'bytes');
+  // Verificar se o arquivo existe
+  console.log('[AVATAR] Arquivo existe?', fs.existsSync(filepath));
+  return url;
 }
 
 async function deleteAvatarLocal(avatarUrl) {
@@ -187,7 +191,9 @@ exports.getContributions = async (memberId, limit = 12) => {
 exports.updateAvatar = async (id, avatarFile, currentAvatarUrl) => {
   await removeAvatar(currentAvatarUrl);
   const avatarUrl = await uploadAvatar(avatarFile.buffer, avatarFile.originalname, avatarFile.mimetype);
-  await db.query('UPDATE members SET avatar_url = $2 WHERE id = $1', [id, avatarUrl]);
+  console.log('[AVATAR] updateAvatar - memberId:', id, 'nova URL:', avatarUrl);
+  const result = await db.query('UPDATE members SET avatar_url = $2 WHERE id = $1 RETURNING avatar_url', [id, avatarUrl]);
+  console.log('[AVATAR] DB atualizado:', result.rows[0]);
   return avatarUrl;
 };
 
