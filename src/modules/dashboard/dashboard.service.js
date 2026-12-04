@@ -4,8 +4,8 @@ exports.getStats = async (chapterId) => {
   const [membersRes, revenueRes, expensesRes, pendingRes, eventsRes] = await Promise.all([
     db.query(
       `SELECT
-        COUNT(*) FILTER (WHERE status != 'inativo') as total,
-        COUNT(*) FILTER (WHERE status = 'ativo') as active
+        COUNT(*) FILTER (WHERE is_active = true) as total,
+        COUNT(*) FILTER (WHERE is_active = true AND status = 'membro') as active
        FROM members WHERE chapter_id = $1`,
       [chapterId]
     ),
@@ -34,8 +34,8 @@ exports.getStats = async (chapterId) => {
     db.query(
       `SELECT COUNT(*) as total
        FROM events
-       WHERE chapter_id = $1 AND event_date >= NOW()
-         AND event_date <= NOW() + INTERVAL '30 days'`,
+       WHERE chapter_id = $1 AND start_date >= NOW()
+         AND start_date <= NOW() + INTERVAL '30 days'`,
       [chapterId]
     )
   ]);
@@ -65,10 +65,10 @@ exports.getRecentPayments = async (chapterId) => {
 exports.getUpcomingEvents = async (chapterId) => {
   const { rows } = await db.query(
     `SELECT e.*,
-       (SELECT COUNT(*) FROM event_attendance WHERE event_id = e.id AND status = 'confirmado') as confirmed
+       (SELECT COUNT(*) FROM event_attendance WHERE event_id = e.id AND confirmed = true) as confirmed
      FROM events e
-     WHERE e.chapter_id = $1 AND e.event_date >= NOW()
-     ORDER BY e.event_date ASC LIMIT 5`,
+     WHERE e.chapter_id = $1 AND e.start_date >= NOW()
+     ORDER BY e.start_date ASC LIMIT 5`,
     [chapterId]
   );
   return rows;
@@ -80,7 +80,7 @@ exports.getRecentPosts = async (chapterId) => {
        (SELECT COUNT(*) FROM post_likes WHERE post_id = p.id) as likes_count,
        (SELECT COUNT(*) FROM comments WHERE post_id = p.id) as comments_count
      FROM posts p
-     JOIN members m ON p.member_id = m.id
+     JOIN members m ON p.author_id = m.id
      WHERE p.chapter_id = $1
      ORDER BY p.created_at DESC LIMIT 5`,
     [chapterId]

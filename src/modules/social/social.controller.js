@@ -6,13 +6,13 @@ exports.timeline = async (req, res) => {
     const { page = 1 } = req.query;
     const result = await socialService.getTimeline(req.session.chapterId, { page: parseInt(page) });
 
-    // Check likes for current user + parse media_urls
+    // Check likes for current user + parse media_url
     for (const post of result.posts) {
       post.user_liked = await socialService.hasLiked(post.id, req.session.memberId);
-      if (post.media_urls && typeof post.media_urls === 'string') {
-        try { post.media_urls = JSON.parse(post.media_urls); } catch(e) { post.media_urls = []; }
+      if (post.media_url && typeof post.media_url === 'string') {
+        try { post.media_url = JSON.parse(post.media_url); } catch(e) { post.media_url = []; }
       }
-      if (!Array.isArray(post.media_urls)) post.media_urls = [];
+      if (!Array.isArray(post.media_url)) post.media_url = [];
     }
 
     res.render('social/timeline', {
@@ -54,10 +54,10 @@ exports.viewPost = async (req, res) => {
     if (!post) return res.redirect('/social');
 
     post.user_liked = await socialService.hasLiked(post.id, req.session.memberId);
-    if (post.media_urls && typeof post.media_urls === 'string') {
-      try { post.media_urls = JSON.parse(post.media_urls); } catch(e) { post.media_urls = []; }
+    if (post.media_url && typeof post.media_url === 'string') {
+      try { post.media_url = JSON.parse(post.media_url); } catch(e) { post.media_url = []; }
     }
-    if (!Array.isArray(post.media_urls)) post.media_urls = [];
+    if (!Array.isArray(post.media_url)) post.media_url = [];
     const comments = await socialService.getComments(post.id);
 
     res.render('social/post', {
@@ -107,7 +107,7 @@ exports.deletePost = async (req, res) => {
     if (!post) return res.redirect('/social');
 
     // Only author or admin can delete
-    const canDelete = post.member_id === req.session.memberId ||
+    const canDelete = post.author_id === req.session.memberId ||
       res.locals.member?.role_permissions?.all ||
       res.locals.member?.role_permissions?.social;
 

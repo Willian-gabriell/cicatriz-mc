@@ -28,7 +28,7 @@
         </div>
         <div class="form-group">
           <label class="form-label">Data *</label>
-          <input type="date" name="event_date" class="form-input" required value="<%= event ? new Date(event.event_date).toISOString().split('T')[0] : '' %>">
+          <input type="date" name="start_date" class="form-input" required value="<%= event ? new Date(event.start_date).toISOString().split('T')[0] : '' %>">
         </div>
       </div>
 
@@ -39,7 +39,7 @@
         </div>
         <div class="form-group">
           <label class="form-label">Local</label>
-          <input type="text" name="location" class="form-input" value="<%= event ? event.location || '' : '' %>" placeholder="Ex: Praca da Liberdade, BH">
+          <input type="text" name="location_name" class="form-input" value="<%= event ? event.location_name || '' : '' %>" placeholder="Ex: Praca da Liberdade, BH">
         </div>
       </div>
 

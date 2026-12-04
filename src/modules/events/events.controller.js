@@ -83,11 +83,7 @@ exports.editForm = async (req, res) => {
 
 exports.update = async (req, res) => {
   try {
-    const current = await eventsService.getById(req.params.id);
-    await eventsService.update(req.params.id, {
-      ...req.body,
-      current_cover_url: current?.cover_url
-    }, req.file);
+    await eventsService.update(req.params.id, req.body, req.file);
 
     await logAction(req.session.memberId, 'event_updated', 'events', req.params.id);
     res.redirect(`/events/${req.params.id}`);
@@ -99,8 +95,7 @@ exports.update = async (req, res) => {
 
 exports.toggleAttendance = async (req, res) => {
   try {
-    const { status = 'confirmado' } = req.body;
-    await eventsService.toggleAttendance(req.params.id, req.session.memberId, status);
+    await eventsService.toggleAttendance(req.params.id, req.session.memberId);
     res.redirect(`/events/${req.params.id}`);
   } catch (err) {
     console.error('Toggle attendance error:', err);

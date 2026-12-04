@@ -23,7 +23,7 @@
 <div class="events-grid" style="margin-top:var(--space-4)">
   <% if (events && events.length > 0) { %>
     <% events.forEach(event => { %>
-      <% const eventDate = new Date(event.event_date); %>
+      <% const eventDate = new Date(event.start_date); %>
       <% const isPast = eventDate < new Date(); %>
 
       <a href="/events/<%= event.id %>" class="event-card card card-hover<%= isPast ? ' event-past' : '' %>" style="text-decoration:none">
@@ -42,8 +42,8 @@
           <div class="event-details">
             <span class="badge badge-secondary" style="font-size:10px"><%= event.type %></span>
             <h3 class="event-title"><%= event.title %></h3>
-            <% if (event.location) { %>
-              <p class="event-location"><i data-lucide="map-pin" style="width:12px;height:12px"></i> <%= event.location %></p>
+            <% if (event.location_name) { %>
+              <p class="event-location"><i data-lucide="map-pin" style="width:12px;height:12px"></i> <%= event.location_name %></p>
             <% } %>
             <p class="event-attendees"><i data-lucide="users" style="width:12px;height:12px"></i> <%= event.attendees_count || 0 %> confirmados</p>
           </div>

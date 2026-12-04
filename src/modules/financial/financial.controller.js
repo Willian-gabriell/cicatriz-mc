@@ -75,7 +75,7 @@ exports.createExpense = async (req, res) => {
 
     const expense = await financialService.createExpense({
       chapter_id: req.session.chapterId,
-      requested_by: req.session.memberId,
+      created_by: req.session.memberId,
       ...req.body,
       approval_threshold: 500
     }, receiptFile);
@@ -136,7 +136,7 @@ exports.approveExpense = async (req, res) => {
 
 exports.rejectExpense = async (req, res) => {
   try {
-    await financialService.rejectExpense(req.params.id, req.session.memberId, req.body.reason);
+    await financialService.rejectExpense(req.params.id, req.session.memberId, req.body.rejected_reason || req.body.reason);
     await logAction(req.session.memberId, 'expense_rejected', 'expenses', req.params.id);
     res.redirect(`/financial/expenses/${req.params.id}`);
   } catch (err) {

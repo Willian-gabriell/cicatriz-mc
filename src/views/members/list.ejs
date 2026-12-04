@@ -21,10 +21,11 @@
         <label class="form-label">Status</label>
         <select name="status" class="form-select">
           <option value="">Todos</option>
-          <option value="ativo" <%= filters.status === 'ativo' ? 'selected' : '' %>>Ativo</option>
+          <option value="membro" <%= filters.status === 'membro' ? 'selected' : '' %>>Membro</option>
           <option value="interessado" <%= filters.status === 'interessado' ? 'selected' : '' %>>Interessado</option>
           <option value="convidado" <%= filters.status === 'convidado' ? 'selected' : '' %>>Convidado</option>
           <option value="prospect" <%= filters.status === 'prospect' ? 'selected' : '' %>>Prospect</option>
+          <option value="suspenso" <%= filters.status === 'suspenso' ? 'selected' : '' %>>Suspenso</option>
           <option value="inativo" <%= filters.status === 'inativo' ? 'selected' : '' %>>Inativo</option>
         </select>
       </div>

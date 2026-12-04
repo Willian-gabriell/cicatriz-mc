@@ -18,7 +18,7 @@
           <strong><%= post.nickname || post.full_name %></strong>
           <span class="post-time"><%= formatDateRelative(post.created_at) %></span>
         </div>
-        <% if (post.member_id === member.id || member.role_level <= 2) { %>
+        <% if (post.author_id === member.id || member.role_level <= 2) { %>
           <form method="POST" action="/social/<%= post.id %>/delete" data-confirm="Excluir esta publicacao?" style="margin-left:auto">
             <button type="submit" class="btn btn-sm btn-danger"><i data-lucide="trash-2" style="width:14px;height:14px"></i></button>
           </form>
@@ -27,9 +27,9 @@
 
       <div class="post-content"><p><%= post.content %></p></div>
 
-      <% if (post.media_urls && post.media_urls.length > 0) { %>
-        <div class="post-media<%= post.media_urls.length > 1 ? ' media-grid' : '' %>">
-          <% post.media_urls.forEach(media => { %>
+      <% if (post.media_url && post.media_url.length > 0) { %>
+        <div class="post-media<%= post.media_url.length > 1 ? ' media-grid' : '' %>">
+          <% post.media_url.forEach(media => { %>
             <% const mediaUrl = typeof media === 'string' ? media : (media.url || ''); %>
             <% const mediaType = typeof media === 'object' ? media.type : post.type; %>
             <% if (mediaType === 'video') { %>

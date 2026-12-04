@@ -11,13 +11,13 @@ exports.getOverview = async (chapterId) => {
     db.query(
       `SELECT COALESCE(SUM(amount), 0) as total FROM cash_flow
        WHERE chapter_id = $1 AND type = 'entrada'
-         AND date_part('month', reference_date) = $2 AND date_part('year', reference_date) = $3`,
+         AND date_part('month', date) = $2 AND date_part('year', date) = $3`,
       [chapterId, month, year]
     ),
     db.query(
       `SELECT COALESCE(SUM(amount), 0) as total FROM cash_flow
        WHERE chapter_id = $1 AND type = 'saida'
-         AND date_part('month', reference_date) = $2 AND date_part('year', reference_date) = $3`,
+         AND date_part('month', date) = $2 AND date_part('year', date) = $3`,
       [chapterId, month, year]
     ),
     db.query(
@@ -30,12 +30,12 @@ exports.getOverview = async (chapterId) => {
     // Last 6 months
     db.query(
       `SELECT
-        date_part('month', reference_date) as month,
-        date_part('year', reference_date) as year,
+        date_part('month', date) as month,
+        date_part('year', date) as year,
         COALESCE(SUM(CASE WHEN type = 'entrada' THEN amount ELSE 0 END), 0) as revenue,
         COALESCE(SUM(CASE WHEN type = 'saida' THEN amount ELSE 0 END), 0) as expenses
        FROM cash_flow
-       WHERE chapter_id = $1 AND reference_date >= NOW() - INTERVAL '6 months'
+       WHERE chapter_id = $1 AND date >= NOW() - INTERVAL '6 months'
        GROUP BY year, month
        ORDER BY year, month`,
       [chapterId]
@@ -57,8 +57,8 @@ exports.getCashflow = async (chapterId, { page = 1, limit = 30, type, month, yea
   let idx = 2;
 
   if (type) { where += ` AND type = $${idx++}`; params.push(type); }
-  if (month) { where += ` AND date_part('month', reference_date) = $${idx++}`; params.push(parseInt(month)); }
-  if (year) { where += ` AND date_part('year', reference_date) = $${idx++}`; params.push(parseInt(year)); }
+  if (month) { where += ` AND date_part('month', date) = $${idx++}`; params.push(parseInt(month)); }
+  if (year) { where += ` AND date_part('year', date) = $${idx++}`; params.push(parseInt(year)); }
 
   const countRes = await db.query(`SELECT COUNT(*) FROM cash_flow ${where}`, params);
   const total = parseInt(countRes.rows[0].count);
@@ -67,9 +67,9 @@ exports.getCashflow = async (chapterId, { page = 1, limit = 30, type, month, yea
   const { rows } = await db.query(
     `SELECT cf.*, m.full_name, m.nickname
      FROM cash_flow cf
-     LEFT JOIN members m ON cf.member_id = m.id
+     LEFT JOIN members m ON cf.created_by = m.id
      ${where}
-     ORDER BY cf.reference_date DESC
+     ORDER BY cf.date DESC
      LIMIT $${idx++} OFFSET $${idx++}`,
     [...params, limit, offset]
   );
@@ -93,7 +93,7 @@ exports.listExpenses = async (chapterId, { page = 1, limit = 20, status, categor
   const { rows } = await db.query(
     `SELECT e.*, m.full_name as requester_name, m.nickname as requester_nickname
      FROM expenses e
-     JOIN members m ON e.requested_by = m.id
+     JOIN members m ON e.created_by = m.id
      ${where}
      ORDER BY e.created_at DESC
      LIMIT $${idx++} OFFSET $${idx++}`,
@@ -107,12 +107,12 @@ exports.getExpenseById = async (id) => {
   const { rows } = await db.query(
     `SELECT e.*,
        req.full_name as requester_name, req.nickname as requester_nickname,
-       ana.full_name as analyzer_name,
-       apr.full_name as approver_name
+       t.full_name as treasure_name,
+       d.full_name as director_name
      FROM expenses e
-     JOIN members req ON e.requested_by = req.id
-     LEFT JOIN members ana ON e.analyzed_by = ana.id
-     LEFT JOIN members apr ON e.approved_by = apr.id
+     JOIN members req ON e.created_by = req.id
+     LEFT JOIN members t ON e.approved_by_treasure = t.id
+     LEFT JOIN members d ON e.approved_by_director = d.id
      WHERE e.id = $1`,
     [id]
   );
@@ -126,9 +126,9 @@ exports.createExpense = async (data, receiptFile) => {
   }
 
   const { rows } = await db.query(
-    `INSERT INTO expenses (chapter_id, requested_by, description, amount, category, receipt_url, status)
+    `INSERT INTO expenses (chapter_id, created_by, description, amount, category, receipt_url, status)
      VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING *`,
-    [data.chapter_id, data.requested_by, data.description, data.amount, data.category, receiptUrl,
+    [data.chapter_id, data.created_by || data.requested_by, data.description, data.amount, data.category, receiptUrl,
      parseFloat(data.amount) > (data.approval_threshold || 500) ? 'pendente' : 'aprovada']
   );
 
@@ -137,19 +137,19 @@ exports.createExpense = async (data, receiptFile) => {
   // If auto-approved (below threshold), add to cash flow
   if (expense.status === 'aprovada') {
     await db.query(
-      `INSERT INTO cash_flow (chapter_id, type, category, description, amount, reference_date, member_id)
-       VALUES ($1, 'saida', $2, $3, $4, NOW(), $5)`,
-      [data.chapter_id, data.category, data.description, data.amount, data.requested_by]
+      `INSERT INTO cash_flow (chapter_id, type, category, description, amount, date, created_by)
+       VALUES ($1, 'saida', $2, $3, $4, CURRENT_DATE, $5)`,
+      [data.chapter_id, data.category, data.description, data.amount, data.created_by || data.requested_by]
     );
   }
 
   return expense;
 };
 
-exports.analyzeExpense = async (id, analyzerId, notes) => {
+exports.analyzeExpense = async (id, treasureId, notes) => {
   await db.query(
-    `UPDATE expenses SET analyzed_by = $2, analysis_notes = $3, analyzed_at = NOW(), status = 'em_analise' WHERE id = $1`,
-    [id, analyzerId, notes]
+    `UPDATE expenses SET approved_by_treasure = $2, notes = $3, status = 'em_analise', updated_at = NOW() WHERE id = $1`,
+    [id, treasureId, notes]
   );
 };
 
@@ -158,21 +158,21 @@ exports.approveExpense = async (id, approverId) => {
   if (!expense) return;
 
   await db.query(
-    `UPDATE expenses SET approved_by = $2, approved_at = NOW(), status = 'aprovada' WHERE id = $1`,
+    `UPDATE expenses SET approved_by_director = $2, paid_at = CURRENT_DATE, status = 'aprovada', updated_at = NOW() WHERE id = $1`,
     [id, approverId]
   );
 
   // Add to cash flow
   await db.query(
-    `INSERT INTO cash_flow (chapter_id, type, category, description, amount, reference_date, member_id)
-     VALUES ($1, 'saida', $2, $3, $4, NOW(), $5)`,
-    [expense.chapter_id, expense.category, expense.description, expense.amount, expense.requested_by]
+    `INSERT INTO cash_flow (chapter_id, type, category, description, amount, date, created_by)
+     VALUES ($1, 'saida', $2, $3, $4, CURRENT_DATE, $5)`,
+    [expense.chapter_id, expense.category, expense.description, expense.amount, expense.created_by]
   );
 };
 
 exports.rejectExpense = async (id, approverId, reason) => {
   await db.query(
-    `UPDATE expenses SET approved_by = $2, approved_at = NOW(), status = 'rejeitada', rejection_reason = $3 WHERE id = $1`,
+    `UPDATE expenses SET approved_by_director = $2, status = 'rejeitada', rejected_reason = $3, updated_at = NOW() WHERE id = $1`,
     [id, approverId, reason]
   );
 };

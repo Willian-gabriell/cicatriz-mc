@@ -90,10 +90,10 @@ exports.createPoll = async (req, res) => {
   try {
     const poll = await commService.createPoll({
       chapter_id: req.session.chapterId,
-      member_id: req.session.memberId,
+      author_id: req.session.memberId,
       question: req.body.question,
       options: req.body.options || [],
-      expires_at: req.body.expires_at || null
+      ends_at: req.body.ends_at || req.body.expires_at || null
     });
 
     await logAction(req.session.memberId, 'poll_created', 'polls', poll.id);

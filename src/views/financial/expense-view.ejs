@@ -33,14 +33,14 @@
 
   <!-- Approval -->
   <div>
-    <% if (expense.approval_status === 'pendente' && member.permissions && member.permissions.manage_treasury) { %>
+    <% if (expense.status === 'pendente' && member.permissions && member.permissions.manage_treasury) { %>
     <div class="card" style="margin-bottom:var(--space-4)">
       <div class="card-header"><h3>Analise do Tesoureiro</h3></div>
       <div class="card-body">
         <form method="POST" action="/financial/expenses/<%= expense.id %>/analyze">
           <div class="form-group">
             <label class="form-label">Parecer</label>
-            <textarea name="analysis_notes" class="form-input" rows="3" placeholder="Parecer sobre a despesa..."></textarea>
+            <textarea name="notes" class="form-input" rows="3" placeholder="Parecer sobre a despesa..."></textarea>
           </div>
           <button type="submit" class="btn btn-primary btn-block">Enviar para Aprovacao</button>
         </form>
@@ -48,20 +48,20 @@
     </div>
     <% } %>
 
-    <% if (expense.approval_status === 'em_analise' && member.role_level <= 2) { %>
+    <% if (expense.status === 'em_analise' && member.role_level <= 2) { %>
     <div class="card" style="margin-bottom:var(--space-4)">
       <div class="card-header"><h3>Aprovacao do Diretor</h3></div>
       <div class="card-body">
         <div class="form-group">
           <label class="form-label">Parecer do Tesoureiro</label>
-          <p style="color:var(--c-text-secondary);font-size:var(--fs-sm)"><%= expense.analysis_notes || 'Sem parecer' %></p>
+          <p style="color:var(--c-text-secondary);font-size:var(--fs-sm)"><%= expense.notes || 'Sem parecer' %></p>
         </div>
         <div style="display:flex;gap:var(--space-2)">
           <form method="POST" action="/financial/expenses/<%= expense.id %>/approve" style="flex:1">
             <button type="submit" class="btn btn-primary btn-block" data-confirm="Aprovar esta despesa?">Aprovar</button>
           </form>
           <form method="POST" action="/financial/expenses/<%= expense.id %>/reject" style="flex:1">
-            <input type="hidden" name="rejection_reason" value="Rejeitada pelo diretor">
+            <input type="hidden" name="rejected_reason" value="Rejeitada pelo diretor">
             <button type="submit" class="btn btn-danger btn-block" data-confirm="Rejeitar esta despesa?">Rejeitar</button>
           </form>
         </div>
@@ -81,31 +81,31 @@
               <span class="timeline-date"><%= new Date(expense.created_at).toLocaleDateString('pt-BR') %></span>
             </div>
           </div>
-          <% if (expense.analyzed_at) { %>
+          <% if (expense.approved_by_treasure) { %>
           <div class="timeline-item">
             <div class="timeline-dot dot-yellow"></div>
             <div class="timeline-content">
               <strong>Analisada pelo Tesoureiro</strong>
-              <span class="timeline-date"><%= new Date(expense.analyzed_at).toLocaleDateString('pt-BR') %></span>
+              <span class="timeline-date"><%= expense.treasure_name || '' %></span>
             </div>
           </div>
           <% } %>
-          <% if (expense.approved_at) { %>
+          <% if (expense.status === 'aprovada' && expense.paid_at) { %>
           <div class="timeline-item">
             <div class="timeline-dot dot-green"></div>
             <div class="timeline-content">
               <strong>Aprovada</strong>
-              <span class="timeline-date"><%= new Date(expense.approved_at).toLocaleDateString('pt-BR') %></span>
+              <span class="timeline-date"><%= new Date(expense.paid_at).toLocaleDateString('pt-BR') %></span>
             </div>
           </div>
           <% } %>
-          <% if (expense.rejected_at) { %>
+          <% if (expense.status === 'rejeitada') { %>
           <div class="timeline-item">
             <div class="timeline-dot dot-red"></div>
             <div class="timeline-content">
               <strong>Rejeitada</strong>
-              <% if (expense.rejection_reason) { %><p style="font-size:var(--fs-sm);color:var(--c-text-muted)"><%= expense.rejection_reason %></p><% } %>
-              <span class="timeline-date"><%= new Date(expense.rejected_at).toLocaleDateString('pt-BR') %></span>
+              <% if (expense.rejected_reason) { %><p style="font-size:var(--fs-sm);color:var(--c-text-muted)"><%= expense.rejected_reason %></p><% } %>
+              <span class="timeline-date"><%= new Date(expense.updated_at).toLocaleDateString('pt-BR') %></span>
             </div>
           </div>
           <% } %>

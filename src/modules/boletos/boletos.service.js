@@ -152,7 +152,7 @@ exports.confirmPayment = async (asaasPaymentId, paymentData) => {
 
   // Record in cash flow
   await db.query(
-    `INSERT INTO cash_flow (chapter_id, type, category, description, amount, reference_date, member_id)
+    `INSERT INTO cash_flow (chapter_id, type, category, description, amount, date, created_by)
      VALUES ($1, 'entrada', 'contribuicao', $2, $3, $4, $5)`,
     [
       contribution.chapter_id,
@@ -175,8 +175,8 @@ exports.manualConfirm = async (id) => {
   const contribution = await exports.getById(id);
   if (contribution) {
     await db.query(
-      `INSERT INTO cash_flow (chapter_id, type, category, description, amount, reference_date, member_id)
-       VALUES ($1, 'entrada', 'contribuicao', $2, $3, NOW(), $4)`,
+      `INSERT INTO cash_flow (chapter_id, type, category, description, amount, date, created_by)
+       VALUES ($1, 'entrada', 'contribuicao', $2, $3, CURRENT_DATE, $4)`,
       [contribution.chapter_id, `Contribuicao ${contribution.reference_month}/${contribution.reference_year} (manual)`, contribution.amount, contribution.member_id]
     );
   }

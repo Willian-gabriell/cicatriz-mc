@@ -10,7 +10,7 @@ exports.listCommunications = async (chapterId, { page = 1, limit = 20 }) => {
     `SELECT c.*, m.full_name, m.nickname, m.avatar_url,
        (SELECT COUNT(*) FROM communication_reads cr WHERE cr.communication_id = c.id) as read_count
      FROM communications c
-     JOIN members m ON c.member_id = m.id
+     JOIN members m ON c.author_id = m.id
      WHERE c.chapter_id = $1
      ORDER BY c.priority DESC, c.created_at DESC
      LIMIT $2 OFFSET $3`,
@@ -24,7 +24,7 @@ exports.getById = async (id) => {
   const { rows } = await db.query(
     `SELECT c.*, m.full_name, m.nickname, m.avatar_url
      FROM communications c
-     JOIN members m ON c.member_id = m.id
+     JOIN members m ON c.author_id = m.id
      WHERE c.id = $1`,
     [id]
   );
@@ -33,9 +33,9 @@ exports.getById = async (id) => {
 
 exports.create = async (data) => {
   const { rows } = await db.query(
-    `INSERT INTO communications (chapter_id, member_id, title, content, type, priority)
+    `INSERT INTO communications (chapter_id, author_id, title, content, type, priority)
      VALUES ($1, $2, $3, $4, $5, $6) RETURNING *`,
-    [data.chapter_id, data.member_id, data.title, data.content, data.type || 'comunicado', data.priority || 'normal']
+    [data.chapter_id, data.author_id || data.member_id, data.title, data.content, data.type || 'comunicado', data.priority || 'normal']
   );
   return rows[0];
 };
@@ -60,18 +60,10 @@ exports.hasRead = async (communicationId, memberId) => {
 exports.listPolls = async (chapterId) => {
   const { rows } = await db.query(
     `SELECT p.*, m.full_name, m.nickname,
-       (SELECT COUNT(DISTINCT member_id) FROM poll_votes WHERE poll_id = p.id) as total_votes,
-       json_agg(json_build_object(
-         'option', pv.option_text,
-         'votes', (SELECT COUNT(*) FROM poll_votes WHERE poll_id = p.id AND option_index = pv.option_index)
-       )) as options_data
+       (SELECT COUNT(DISTINCT member_id) FROM poll_votes WHERE poll_id = p.id) as total_votes
      FROM polls p
-     JOIN members m ON p.member_id = m.id
-     LEFT JOIN LATERAL (
-       SELECT unnest(p.options) as option_text, generate_series(0, array_length(p.options, 1) - 1) as option_index
-     ) pv ON true
+     JOIN members m ON p.author_id = m.id
      WHERE p.chapter_id = $1
-     GROUP BY p.id, m.full_name, m.nickname
      ORDER BY p.created_at DESC`,
     [chapterId]
   );
@@ -82,7 +74,7 @@ exports.getPollById = async (id) => {
   const { rows } = await db.query(
     `SELECT p.*, m.full_name, m.nickname
      FROM polls p
-     JOIN members m ON p.member_id = m.id
+     JOIN members m ON p.author_id = m.id
      WHERE p.id = $1`,
     [id]
   );
@@ -92,9 +84,9 @@ exports.getPollById = async (id) => {
 exports.createPoll = async (data) => {
   const options = data.options.filter(o => o.trim() !== '');
   const { rows } = await db.query(
-    `INSERT INTO polls (chapter_id, member_id, question, options, expires_at)
+    `INSERT INTO polls (chapter_id, author_id, question, options, ends_at)
      VALUES ($1, $2, $3, $4, $5) RETURNING *`,
-    [data.chapter_id, data.member_id, data.question, options, data.expires_at || null]
+    [data.chapter_id, data.author_id || data.member_id, data.question, JSON.stringify(options), data.ends_at || data.expires_at || null]
   );
   return rows[0];
 };

@@ -124,8 +124,8 @@
         <% upcomingEvents.forEach(evt => { %>
           <a href="/events/<%= evt.id %>" class="event-item">
             <div class="event-date-badge">
-              <span class="event-day"><%= new Date(evt.event_date).getDate() %></span>
-              <span class="event-month"><%= ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'][new Date(evt.event_date).getMonth()] %></span>
+              <span class="event-day"><%= new Date(evt.start_date).getDate() %></span>
+              <span class="event-month"><%= ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'][new Date(evt.start_date).getMonth()] %></span>
             </div>
             <div class="event-info">
               <div class="event-name"><%= evt.title %></div>

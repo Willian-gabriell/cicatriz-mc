@@ -31,14 +31,13 @@
           <div class="meta-item">
             <i data-lucide="calendar" style="width:18px;height:18px;color:var(--c-primary)"></i>
             <div>
-              <strong><%= new Date(event.event_date).toLocaleDateString('pt-BR', { weekday:'long', day:'numeric', month:'long', year:'numeric' }) %></strong>
-              <% if (event.event_time) { %><span style="color:var(--c-text-muted);font-size:var(--fs-sm)"><%= event.event_time %></span><% } %>
+              <strong><%= new Date(event.start_date).toLocaleDateString('pt-BR', { weekday:'long', day:'numeric', month:'long', year:'numeric' }) %></strong>
             </div>
           </div>
-          <% if (event.location) { %>
+          <% if (event.location_name) { %>
           <div class="meta-item">
             <i data-lucide="map-pin" style="width:18px;height:18px;color:var(--c-primary)"></i>
-            <span><%= event.location %></span>
+            <span><%= event.location_name %></span>
           </div>
           <% } %>
           <% if (event.meeting_point) { %>
@@ -64,7 +63,7 @@
     <!-- RSVP -->
     <div class="card" style="margin-bottom:var(--space-4)">
       <div class="card-body" style="text-align:center">
-        <% const userAttending = attendees && attendees.find(a => a.member_id === member.id && a.status === 'confirmado'); %>
+        <% const userAttending = attendees && attendees.find(a => a.member_id === member.id && a.confirmed); %>
         <form method="POST" action="/events/<%= event.id %>/attend">
           <button type="submit" class="btn btn-block <%= userAttending ? 'btn-danger' : 'btn-primary' %>" style="padding:var(--space-3)">
             <i data-lucide="<%= userAttending ? 'x' : 'check' %>" style="width:18px;height:18px"></i>
@@ -77,12 +76,12 @@
     <!-- Attendees -->
     <div class="card">
       <div class="card-header">
-        <h3>Confirmados (<%= attendees ? attendees.filter(a => a.status === 'confirmado').length : 0 %>)</h3>
+        <h3>Confirmados (<%= attendees ? attendees.filter(a => a.confirmed).length : 0 %>)</h3>
       </div>
       <div class="card-body">
         <% if (attendees && attendees.length > 0) { %>
           <div class="attendees-list">
-            <% attendees.filter(a => a.status === 'confirmado').forEach(att => { %>
+            <% attendees.filter(a => a.confirmed).forEach(att => { %>
               <div class="attendee-item">
                 <div class="avatar avatar-sm" style="background:var(--c-primary)">
                   <% if (att.avatar_url) { %>
@@ -110,7 +109,7 @@
             <div style="display:flex;gap:var(--space-2)">
               <select name="member_id" class="form-select" style="flex:1;font-size:var(--fs-sm)">
                 <option value="">Check-in membro...</option>
-                <% if (attendees) { attendees.filter(a => a.status === 'confirmado' && !a.checked_in).forEach(att => { %>
+                <% if (attendees) { attendees.filter(a => a.confirmed && !a.checked_in).forEach(att => { %>
                   <option value="<%= att.member_id %>"><%= att.nickname || att.full_name %></option>
                 <% }); } %>
               </select>

@@ -13,7 +13,7 @@ exports.getTimeline = async (chapterId, { page = 1, limit = 15 }) => {
        (SELECT COUNT(*) FROM post_likes WHERE post_id = p.id) as likes_count,
        (SELECT COUNT(*) FROM comments WHERE post_id = p.id) as comments_count
      FROM posts p
-     JOIN members m ON p.member_id = m.id
+     JOIN members m ON p.author_id = m.id
      LEFT JOIN roles r ON m.role_id = r.id
      WHERE p.chapter_id = $1
      ORDER BY p.is_pinned DESC, p.created_at DESC
@@ -29,7 +29,7 @@ exports.getPostById = async (id) => {
     `SELECT p.*, m.full_name, m.nickname, m.avatar_url, r.name as role_name,
        (SELECT COUNT(*) FROM post_likes WHERE post_id = p.id) as likes_count
      FROM posts p
-     JOIN members m ON p.member_id = m.id
+     JOIN members m ON p.author_id = m.id
      LEFT JOIN roles r ON m.role_id = r.id
      WHERE p.id = $1`,
     [id]
@@ -41,7 +41,7 @@ exports.getComments = async (postId) => {
   const { rows } = await db.query(
     `SELECT c.*, m.full_name, m.nickname, m.avatar_url
      FROM comments c
-     JOIN members m ON c.member_id = m.id
+     JOIN members m ON c.author_id = m.id
      WHERE c.post_id = $1
      ORDER BY c.created_at ASC`,
     [postId]
@@ -71,7 +71,7 @@ exports.createPost = async (chapterId, memberId, content, type, mediaFiles) => {
     : mediaUrls.length > 0 ? 'foto' : 'texto';
 
   const { rows } = await db.query(
-    `INSERT INTO posts (chapter_id, member_id, content, type, media_urls)
+    `INSERT INTO posts (chapter_id, author_id, content, type, media_url)
      VALUES ($1, $2, $3, $4, $5) RETURNING *`,
     [chapterId, memberId, content, postType, JSON.stringify(mediaUrls)]
   );
@@ -104,7 +104,7 @@ exports.hasLiked = async (postId, memberId) => {
 
 exports.addComment = async (postId, memberId, content) => {
   const { rows } = await db.query(
-    'INSERT INTO comments (post_id, member_id, content) VALUES ($1, $2, $3) RETURNING *',
+    'INSERT INTO comments (post_id, author_id, content) VALUES ($1, $2, $3) RETURNING *',
     [postId, memberId, content]
   );
   return rows[0];
@@ -115,8 +115,8 @@ exports.deletePost = async (id) => {
   if (!post) return;
 
   // Delete media from R2
-  if (post.media_urls) {
-    const urls = typeof post.media_urls === 'string' ? JSON.parse(post.media_urls) : post.media_urls;
+  if (post.media_url) {
+    const urls = typeof post.media_url === 'string' ? JSON.parse(post.media_url) : post.media_url;
     for (const media of urls) {
       try { await deleteFile(media.url); } catch (e) { /* ignore */ }
     }
