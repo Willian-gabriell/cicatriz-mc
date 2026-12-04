@@ -31,7 +31,16 @@
   </div>
 
   <!-- Toast Container -->
-  <div class="toast-container" id="toastContainer"></div>
+  <div class="toast-container" id="toastContainer">
+    <% if (typeof toast !== 'undefined' && toast) { %>
+      <div class="toast toast-<%= toast.type || 'success' %> show">
+        <span><%= toast.message %></span>
+        <button onclick="dismissToast(this.parentElement)" style="background:none;border:none;color:inherit;cursor:pointer;padding:0;margin-left:var(--space-2)">
+          <i data-lucide="x" style="width:16px;height:16px"></i>
+        </button>
+      </div>
+    <% } %>
+  </div>
 
   <!-- Modal Backdrop -->
   <div class="modal-backdrop" id="modalBackdrop"></div>
