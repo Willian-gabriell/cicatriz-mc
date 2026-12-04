@@ -6,8 +6,8 @@ router.use(requireAuth, loadMember);
 
 router.get('/', requireLevel(2), (req, res) => {
   res.render('settings/index', {
-    title: 'Configuracoes',
-    member: req.member
+    activePage: 'settings',
+    breadcrumbs: [{ label: 'Configuracoes' }]
   });
 });
 

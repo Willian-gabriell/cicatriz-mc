@@ -6,9 +6,13 @@ exports.timeline = async (req, res) => {
     const { page = 1 } = req.query;
     const result = await socialService.getTimeline(req.session.chapterId, { page: parseInt(page) });
 
-    // Check likes for current user
+    // Check likes for current user + parse media_urls
     for (const post of result.posts) {
-      post.userLiked = await socialService.hasLiked(post.id, req.session.memberId);
+      post.user_liked = await socialService.hasLiked(post.id, req.session.memberId);
+      if (post.media_urls && typeof post.media_urls === 'string') {
+        try { post.media_urls = JSON.parse(post.media_urls); } catch(e) { post.media_urls = []; }
+      }
+      if (!Array.isArray(post.media_urls)) post.media_urls = [];
     }
 
     res.render('social/timeline', {
@@ -49,7 +53,11 @@ exports.viewPost = async (req, res) => {
     const post = await socialService.getPostById(req.params.id);
     if (!post) return res.redirect('/social');
 
-    post.userLiked = await socialService.hasLiked(post.id, req.session.memberId);
+    post.user_liked = await socialService.hasLiked(post.id, req.session.memberId);
+    if (post.media_urls && typeof post.media_urls === 'string') {
+      try { post.media_urls = JSON.parse(post.media_urls); } catch(e) { post.media_urls = []; }
+    }
+    if (!Array.isArray(post.media_urls)) post.media_urls = [];
     const comments = await socialService.getComments(post.id);
 
     res.render('social/post', {
@@ -71,7 +79,7 @@ exports.toggleLike = async (req, res) => {
     if (req.headers['x-requested-with'] === 'XMLHttpRequest') {
       const post = await socialService.getPostById(req.params.id);
       const liked = await socialService.hasLiked(req.params.id, req.session.memberId);
-      return res.json({ likes: post.likes_count, liked });
+      return res.json({ likes_count: post.likes_count, liked });
     }
     res.redirect('back');
   } catch (err) {

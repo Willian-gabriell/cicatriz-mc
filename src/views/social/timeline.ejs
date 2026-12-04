@@ -28,10 +28,10 @@
             </div>
             <div class="post-author-info">
               <strong><%= post.nickname || post.full_name %></strong>
-              <span class="post-time"><%= memberTime(post.created_at) %></span>
+              <span class="post-time"><%= formatDateRelative(post.created_at) %></span>
             </div>
-            <% if (post.type !== 'text') { %>
-              <span class="badge badge-secondary" style="margin-left:auto"><%= post.type === 'photo' ? 'Foto' : post.type === 'video' ? 'Video' : 'Midia' %></span>
+            <% if (post.type !== 'texto') { %>
+              <span class="badge badge-secondary" style="margin-left:auto"><%= post.type === 'foto' ? 'Foto' : post.type === 'video' ? 'Video' : 'Midia' %></span>
             <% } %>
           </div>
 
@@ -43,11 +43,13 @@
           <!-- Media -->
           <% if (post.media_urls && post.media_urls.length > 0) { %>
             <div class="post-media<%= post.media_urls.length > 1 ? ' media-grid' : '' %>">
-              <% post.media_urls.forEach((url, i) => { %>
-                <% if (post.type === 'video') { %>
-                  <video src="<%= url %>" controls preload="metadata" class="post-media-item"></video>
+              <% post.media_urls.forEach((media, i) => { %>
+                <% const mediaUrl = typeof media === 'string' ? media : (media.url || ''); %>
+                <% const mediaType = typeof media === 'object' ? media.type : post.type; %>
+                <% if (mediaType === 'video') { %>
+                  <video src="<%= mediaUrl %>" controls preload="metadata" class="post-media-item"></video>
                 <% } else { %>
-                  <img src="<%= url %>" alt="" class="post-media-item" loading="lazy">
+                  <img src="<%= mediaUrl %>" alt="" class="post-media-item" loading="lazy">
                 <% } %>
               <% }) %>
             </div>

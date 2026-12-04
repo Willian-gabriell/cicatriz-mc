@@ -71,7 +71,7 @@ exports.generateBoletos = async (chapterId, month, year, amount, dueDate) => {
     `SELECT m.*, r.name as role_name
      FROM members m
      LEFT JOIN roles r ON m.role_id = r.id
-     WHERE m.chapter_id = $1 AND m.status = 'ativo'`,
+     WHERE m.chapter_id = $1 AND m.is_active = true`,
     [chapterId]
   );
 

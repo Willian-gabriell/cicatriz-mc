@@ -24,9 +24,9 @@ router.get('/', requireLevel(2), async (req, res) => {
     `, [limit, offset]);
 
     res.render('audit/index', {
-      title: 'Auditoria',
+      activePage: 'audit',
+      breadcrumbs: [{ label: 'Auditoria' }],
       logs: logsResult.rows,
-      member: req.member,
       pagination: {
         page,
         totalPages: Math.ceil(total / limit),
@@ -35,7 +35,6 @@ router.get('/', requireLevel(2), async (req, res) => {
     });
   } catch (error) {
     console.error('Audit error:', error);
-    req.flash('error', 'Erro ao carregar auditoria');
     res.redirect('/dashboard');
   }
 });

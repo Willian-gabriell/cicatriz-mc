@@ -16,7 +16,7 @@ exports.getTimeline = async (chapterId, { page = 1, limit = 15 }) => {
      JOIN members m ON p.member_id = m.id
      LEFT JOIN roles r ON m.role_id = r.id
      WHERE p.chapter_id = $1
-     ORDER BY p.pinned DESC, p.created_at DESC
+     ORDER BY p.is_pinned DESC, p.created_at DESC
      LIMIT $2 OFFSET $3`,
     [chapterId, limit, offset]
   );
