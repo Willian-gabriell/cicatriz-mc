@@ -56,8 +56,13 @@ exports.getAttendees = async (eventId) => {
 exports.create = async (data, coverFile) => {
   let coverUrl = null;
   if (coverFile) {
-    const buffer = await compressImage(coverFile.buffer);
-    coverUrl = await uploadFile(buffer, coverFile.originalname, 'events/covers', coverFile.mimetype);
+    try {
+      const buffer = await compressImage(coverFile.buffer);
+      const result = await uploadFile(buffer, coverFile.originalname, 'events/covers', coverFile.mimetype);
+      coverUrl = typeof result === 'object' ? result.url : result;
+    } catch (err) {
+      console.warn('[EVENTS] Upload de capa ignorado (R2 nao configurado):', err.message);
+    }
   }
 
   const { rows } = await db.query(
@@ -80,10 +85,15 @@ exports.update = async (id, data, coverFile) => {
      data.route_map_url || null];
 
   if (coverFile) {
-    const buffer = await compressImage(coverFile.buffer);
-    const coverUrl = await uploadFile(buffer, coverFile.originalname, 'events/covers', coverFile.mimetype);
-    coverClause = `, cover_url=$${params.length + 1}`;
-    params.push(coverUrl);
+    try {
+      const buffer = await compressImage(coverFile.buffer);
+      const result = await uploadFile(buffer, coverFile.originalname, 'events/covers', coverFile.mimetype);
+      const coverUrl = typeof result === 'object' ? result.url : result;
+      coverClause = `, cover_url=$${params.length + 1}`;
+      params.push(coverUrl);
+    } catch (err) {
+      console.warn('[EVENTS] Upload de capa ignorado (R2 nao configurado):', err.message);
+    }
   }
 
   const { rows } = await db.query(

@@ -62,8 +62,13 @@ exports.createPost = async (chapterId, memberId, content, type, mediaFiles) => {
         buffer = await compressImage(buffer);
       }
 
-      const url = await uploadFile(buffer, file.originalname, folder, file.mimetype);
-      mediaUrls.push({ url, type: isVideo ? 'video' : 'photo', mime: file.mimetype });
+      try {
+        const result = await uploadFile(buffer, file.originalname, folder, file.mimetype);
+        const fileUrl = typeof result === 'object' ? result.url : result;
+        mediaUrls.push({ url: fileUrl, type: isVideo ? 'video' : 'photo', mime: file.mimetype });
+      } catch (err) {
+        console.warn('[SOCIAL] Upload de midia ignorado (R2 nao configurado):', err.message);
+      }
     }
   }
 
