@@ -197,7 +197,7 @@ exports.updateProfile = async (req, res) => {
     res.redirect('/profile');
   } catch (err) {
     console.error('Profile update error:', err);
-    req.session.toast = { type: 'error', message: 'Erro: ' + (err.message || 'Erro ao atualizar perfil.') };
+    req.session.toast = { type: 'error', message: 'Erro ao atualizar perfil.' };
     res.redirect('/profile');
   }
 };

@@ -208,13 +208,14 @@ exports.updateProfile = async (id, data, avatarFile) => {
     `UPDATE members SET
       nickname = $2, phone = $3, avatar_url = $4,
       motorcycle_brand = $5, motorcycle_model = $6, motorcycle_year = $7, motorcycle_plate = $8,
-      emergency_contact_name = $9, emergency_contact_phone = $10, blood_type = $11
+      emergency_name = $9, emergency_phone = $10, blood_type = $11
      WHERE id = $1 RETURNING *`,
     [
-      id, data.nickname || null, data.phone, avatarUrl,
+      id, data.nickname || null, data.phone || null, avatarUrl,
       data.motorcycle_brand || null, data.motorcycle_model || null,
       data.motorcycle_year || null, data.motorcycle_plate || null,
-      data.emergency_contact_name || null, data.emergency_contact_phone || null,
+      data.emergency_name || data.emergency_contact_name || null,
+      data.emergency_phone || data.emergency_contact_phone || null,
       data.blood_type || null
     ]
   );
