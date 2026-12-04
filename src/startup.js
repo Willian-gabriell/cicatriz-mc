@@ -143,10 +143,58 @@ async function runSeeds() {
   }
 }
 
+async function fixUsers() {
+  console.log('[STARTUP] Verificando usuarios...');
+  try {
+    // Garantir que Ryuzaki existe e senha esta correta
+    const newHash = await bcrypt.hash('Cicatriz@2026', 12);
+
+    // Primeiro tenta atualizar (caso ja exista com email maiusculo ou minusculo)
+    const { rowCount } = await pool.query(
+      `UPDATE members SET email = 'ryanmano02@gmail.com', password_hash = $1
+       WHERE LOWER(email) = 'ryanmano02@gmail.com'`,
+      [newHash]
+    );
+
+    if (rowCount > 0) {
+      console.log('[STARTUP] Ryuzaki senha atualizada');
+    } else {
+      // Se nao existe, criar
+      const { rows: [conselhoRole] } = await pool.query(
+        `SELECT id FROM roles WHERE slug = 'conselho_nacional'`
+      );
+      const { rows: [chapter] } = await pool.query(
+        `SELECT id FROM chapters WHERE type = 'mae' LIMIT 1`
+      );
+      if (conselhoRole && chapter) {
+        await pool.query(
+          `INSERT INTO members (chapter_id, role_id, email, password_hash, full_name, nickname, status, joined_at)
+           VALUES ($1, $2, 'ryanmano02@gmail.com', $3, 'Ryuzaki', 'Ryuzaki', 'membro', CURRENT_DATE)
+           ON CONFLICT (email) DO UPDATE SET password_hash = $3`,
+          [chapter.id, conselhoRole.id, newHash]
+        );
+        console.log('[STARTUP] Ryuzaki criado');
+      }
+    }
+
+    // Garantir admin tambem
+    const adminHash = await bcrypt.hash('cicatriz@2026', 12);
+    await pool.query(
+      `UPDATE members SET password_hash = $1
+       WHERE LOWER(email) = 'admin@cicatrizmc.com.br'`,
+      [adminHash]
+    );
+    console.log('[STARTUP] Usuarios verificados');
+  } catch (error) {
+    console.error('[STARTUP] Erro ao verificar usuarios:', error.message);
+  }
+}
+
 async function startup() {
   try {
     await runMigrations();
     await runSeeds();
+    await fixUsers();
     console.log('[STARTUP] Banco pronto, iniciando servidor...');
 
     // Importar e iniciar o servidor
