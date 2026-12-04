@@ -34,7 +34,7 @@ router.post('/webhooks/asaas', async (req, res) => {
         if (payment) {
           const db = require('../../config/database');
           await db.query(
-            `UPDATE contributions SET payment_status = 'atrasado' WHERE asaas_payment_id = $1`,
+            `UPDATE contributions SET status = 'atrasado' WHERE asaas_payment_id = $1`,
             [payment.id]
           );
           console.log(`Payment overdue: ${payment.id}`);
@@ -46,7 +46,7 @@ router.post('/webhooks/asaas', async (req, res) => {
         if (payment) {
           const db = require('../../config/database');
           await db.query(
-            `UPDATE contributions SET payment_status = 'cancelado' WHERE asaas_payment_id = $1`,
+            `UPDATE contributions SET status = 'cancelado' WHERE asaas_payment_id = $1`,
             [payment.id]
           );
           console.log(`Payment cancelled/refunded: ${payment.id}`);

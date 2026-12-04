@@ -32,7 +32,7 @@ exports.view = async (req, res) => {
 
     res.render('boletos/view', {
       activePage: 'boletos',
-      breadcrumbs: [{ label: 'Boletos', url: '/boletos' }, { label: `${contribution.reference_month}/${contribution.reference_year}` }],
+      breadcrumbs: [{ label: 'Boletos', url: '/boletos' }, { label: contribution.reference_month }],
       contribution
     });
   } catch (err) {

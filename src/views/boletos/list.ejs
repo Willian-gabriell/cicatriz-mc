@@ -100,12 +100,12 @@
             <% contributions.forEach(c => { %>
               <tr>
                 <td><strong><%= c.nickname || c.full_name %></strong></td>
-                <td><%= c.reference_month %>/<%= c.reference_year %></td>
+                <td><%= c.reference_month %></td>
                 <td>R$ <%= parseFloat(c.amount).toFixed(2) %></td>
                 <td class="text-muted"><%= c.due_date ? new Date(c.due_date).toLocaleDateString('pt-BR') : '—' %></td>
                 <td>
-                  <span class="badge badge-<%= c.payment_status === 'pago' ? 'success' : c.payment_status === 'pendente' ? 'warning' : c.payment_status === 'atrasado' ? 'danger' : 'muted' %>">
-                    <%= c.payment_status %>
+                  <span class="badge badge-<%= c.status === 'pago' ? 'success' : c.status === 'pendente' ? 'warning' : c.status === 'atrasado' ? 'danger' : 'muted' %>">
+                    <%= c.status %>
                   </span>
                 </td>
                 <td>

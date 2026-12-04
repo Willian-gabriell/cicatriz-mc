@@ -91,11 +91,11 @@
                       <span><%= p.nickname || p.full_name %></span>
                     </div>
                   </td>
-                  <td><%= p.reference_month %>/<%= p.reference_year %></td>
+                  <td><%= p.reference_month %></td>
                   <td><strong><%= typeof formatMoney !== 'undefined' ? formatMoney(p.amount) : 'R$ ' + parseFloat(p.amount).toFixed(2) %></strong></td>
                   <td>
-                    <span class="badge badge-<%= p.payment_status === 'pago' ? 'success' : p.payment_status === 'pendente' ? 'warning' : p.payment_status === 'atrasado' ? 'danger' : 'muted' %>">
-                      <%= p.payment_status %>
+                    <span class="badge badge-<%= p.status === 'pago' ? 'success' : p.status === 'pendente' ? 'warning' : p.status === 'atrasado' ? 'danger' : 'muted' %>">
+                      <%= p.status %>
                     </span>
                   </td>
                   <td class="text-muted"><%= typeof formatDate !== 'undefined' ? formatDate(p.created_at) : new Date(p.created_at).toLocaleDateString('pt-BR') %></td>

@@ -26,7 +26,7 @@ async function getHierarchyData() {
     SELECT c.*,
       (SELECT COUNT(*) FROM members m WHERE m.chapter_id = c.id AND m.is_active = true) as member_count
     FROM chapters c
-    ORDER BY c.level ASC
+    ORDER BY c.type ASC
   `);
 
   return {

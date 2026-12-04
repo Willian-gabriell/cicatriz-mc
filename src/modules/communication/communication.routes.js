@@ -9,12 +9,14 @@ router.use(requireAuth, loadMember);
 router.get('/communication', commController.list);
 router.get('/communication/new', requirePermission('communication', 'create'), commController.newForm);
 router.post('/communication/new', requirePermission('communication', 'create'), commController.create);
-router.get('/communication/:id', commController.view);
 
-// Polls
+// Polls (MUST be before :id route)
 router.get('/communication/polls', commController.polls);
 router.get('/communication/polls/new', requirePermission('communication', 'create'), commController.newPoll);
 router.post('/communication/polls/new', requirePermission('communication', 'create'), commController.createPoll);
 router.post('/communication/polls/:id/vote', commController.vote);
+
+// View single communication (after named routes)
+router.get('/communication/:id', commController.view);
 
 module.exports = router;

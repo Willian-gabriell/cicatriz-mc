@@ -28,9 +28,12 @@ exports.list = async (chapterId, { page = 1, limit = 20, status, month, year, se
   const params = [chapterId];
   let idx = 2;
 
-  if (status) { where += ` AND c.payment_status = $${idx++}`; params.push(status); }
-  if (month) { where += ` AND c.reference_month = $${idx++}`; params.push(parseInt(month)); }
-  if (year) { where += ` AND c.reference_year = $${idx++}`; params.push(parseInt(year)); }
+  if (status) { where += ` AND c.status = $${idx++}`; params.push(status); }
+  if (month && year) {
+    const refMonth = `${year}-${String(month).padStart(2,'0')}`;
+    where += ` AND c.reference_month = $${idx++}`;
+    params.push(refMonth);
+  }
   if (search) {
     where += ` AND (m.full_name ILIKE $${idx} OR m.nickname ILIKE $${idx})`;
     params.push(`%${search}%`); idx++;
@@ -45,7 +48,7 @@ exports.list = async (chapterId, { page = 1, limit = 20, status, month, year, se
      FROM contributions c
      JOIN members m ON c.member_id = m.id
      ${where}
-     ORDER BY c.reference_year DESC, c.reference_month DESC, m.full_name ASC
+     ORDER BY c.reference_month DESC, m.full_name ASC
      LIMIT $${idx++} OFFSET $${idx++}`,
     [...params, limit, offset]
   );
@@ -79,9 +82,10 @@ exports.generateBoletos = async (chapterId, month, year, amount, dueDate) => {
 
   for (const member of members) {
     // Check if contribution already exists
+    const refMonth = `${year}-${String(month).padStart(2,'0')}`;
     const existing = await db.query(
-      'SELECT id FROM contributions WHERE member_id = $1 AND reference_month = $2 AND reference_year = $3',
-      [member.id, month, year]
+      'SELECT id FROM contributions WHERE member_id = $1 AND reference_month = $2',
+      [member.id, refMonth]
     );
     if (existing.rows.length > 0) {
       results.skipped++;
@@ -105,11 +109,11 @@ exports.generateBoletos = async (chapterId, month, year, amount, dueDate) => {
       // Save contribution
       await db.query(
         `INSERT INTO contributions (
-          chapter_id, member_id, reference_month, reference_year, amount, due_date,
-          payment_status, asaas_payment_id, asaas_boleto_url, asaas_pix_code
-        ) VALUES ($1,$2,$3,$4,$5,$6,'pendente',$7,$8,$9)`,
+          chapter_id, member_id, reference_month, amount, due_date,
+          status, asaas_payment_id, asaas_boleto_url, asaas_pix_qrcode
+        ) VALUES ($1,$2,$3,$4,$5,'pendente',$6,$7,$8)`,
         [
-          chapterId, member.id, month, year, amount, dueDate,
+          chapterId, member.id, refMonth, amount, dueDate,
           payment.id, payment.bankSlipUrl || null, payment.pixQrCodeUrl || null
         ]
       );
@@ -137,7 +141,7 @@ exports.confirmPayment = async (asaasPaymentId, paymentData) => {
 
   await db.query(
     `UPDATE contributions SET
-      payment_status = 'pago',
+      status = 'pago',
       paid_at = $2,
       payment_method = $3,
       asaas_invoice_url = $4
@@ -156,7 +160,7 @@ exports.confirmPayment = async (asaasPaymentId, paymentData) => {
      VALUES ($1, 'entrada', 'contribuicao', $2, $3, $4, $5)`,
     [
       contribution.chapter_id,
-      `Contribuicao ${contribution.reference_month}/${contribution.reference_year}`,
+      `Contribuicao ${contribution.reference_month}`,
       contribution.amount,
       paymentData.paymentDate || new Date(),
       contribution.member_id
@@ -168,7 +172,7 @@ exports.confirmPayment = async (asaasPaymentId, paymentData) => {
 
 exports.manualConfirm = async (id) => {
   await db.query(
-    `UPDATE contributions SET payment_status = 'pago', paid_at = NOW(), payment_method = 'manual' WHERE id = $1`,
+    `UPDATE contributions SET status = 'pago', paid_at = NOW(), payment_method = 'manual' WHERE id = $1`,
     [id]
   );
 
@@ -177,7 +181,7 @@ exports.manualConfirm = async (id) => {
     await db.query(
       `INSERT INTO cash_flow (chapter_id, type, category, description, amount, date, created_by)
        VALUES ($1, 'entrada', 'contribuicao', $2, $3, CURRENT_DATE, $4)`,
-      [contribution.chapter_id, `Contribuicao ${contribution.reference_month}/${contribution.reference_year} (manual)`, contribution.amount, contribution.member_id]
+      [contribution.chapter_id, `Contribuicao ${contribution.reference_month} (manual)`, contribution.amount, contribution.member_id]
     );
   }
 };
@@ -195,22 +199,23 @@ exports.cancelPayment = async (id) => {
     }
   }
 
-  await db.query(`UPDATE contributions SET payment_status = 'cancelado' WHERE id = $1`, [id]);
+  await db.query(`UPDATE contributions SET status = 'cancelado' WHERE id = $1`, [id]);
 };
 
 // ===== Stats =====
 exports.getStats = async (chapterId, month, year) => {
+  const refMonth = `${year}-${String(month).padStart(2,'0')}`;
   const { rows } = await db.query(
     `SELECT
       COUNT(*) as total,
-      COUNT(*) FILTER (WHERE payment_status = 'pago') as paid,
-      COUNT(*) FILTER (WHERE payment_status = 'pendente') as pending,
-      COUNT(*) FILTER (WHERE payment_status = 'atrasado') as overdue,
-      COALESCE(SUM(amount) FILTER (WHERE payment_status = 'pago'), 0) as total_paid,
-      COALESCE(SUM(amount) FILTER (WHERE payment_status = 'pendente'), 0) as total_pending
+      COUNT(*) FILTER (WHERE status = 'pago') as paid,
+      COUNT(*) FILTER (WHERE status = 'pendente') as pending,
+      COUNT(*) FILTER (WHERE status = 'atrasado') as overdue,
+      COALESCE(SUM(amount) FILTER (WHERE status = 'pago'), 0) as total_paid,
+      COALESCE(SUM(amount) FILTER (WHERE status = 'pendente'), 0) as total_pending
      FROM contributions
-     WHERE chapter_id = $1 AND reference_month = $2 AND reference_year = $3`,
-    [chapterId, month, year]
+     WHERE chapter_id = $1 AND reference_month = $2`,
+    [chapterId, refMonth]
   );
   return rows[0];
 };

@@ -125,9 +125,9 @@
           <% } else { %>
             <% contributions.forEach(c => { %>
               <tr>
-                <td><%= c.reference_month %>/<%= c.reference_year %></td>
+                <td><%= c.reference_month %></td>
                 <td><strong>R$ <%= parseFloat(c.amount).toFixed(2) %></strong></td>
-                <td><span class="badge badge-<%= c.payment_status === 'pago' ? 'success' : c.payment_status === 'pendente' ? 'warning' : 'danger' %>"><%= c.payment_status %></span></td>
+                <td><span class="badge badge-<%= c.status === 'pago' ? 'success' : c.status === 'pendente' ? 'warning' : 'danger' %>"><%= c.status %></span></td>
                 <td class="text-muted"><%= c.due_date ? new Date(c.due_date).toLocaleDateString('pt-BR') : '—' %></td>
                 <td class="text-muted"><%= c.paid_at ? new Date(c.paid_at).toLocaleDateString('pt-BR') : '—' %></td>
               </tr>

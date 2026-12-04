@@ -10,7 +10,7 @@
     <div class="chapters-grid">
       <% chapters.forEach(ch => { %>
         <div class="chapter-card">
-          <div class="chapter-level"><%= ch.level === 'nacional' ? 'Conselho Superior Nacional' : ch.level === 'mae' ? 'Chapter Mae' : 'Chapter Local' %></div>
+          <div class="chapter-level"><%= ch.type === 'mae' ? 'Chapter Mae' : 'Chapter Local' %></div>
           <h3><%= ch.name %></h3>
           <% if (ch.city) { %><p class="chapter-location"><i data-lucide="map-pin" style="width:12px;height:12px"></i> <%= ch.city %><%= ch.state ? ', ' + ch.state : '' %></p><% } %>
           <span class="chapter-count"><%= ch.member_count %> membros</span>

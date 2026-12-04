@@ -12,7 +12,7 @@ exports.getStats = async (chapterId) => {
     db.query(
       `SELECT COALESCE(SUM(amount), 0) as total
        FROM contributions
-       WHERE chapter_id = $1 AND payment_status = 'pago'
+       WHERE chapter_id = $1 AND status = 'pago'
          AND date_part('month', paid_at) = date_part('month', NOW())
          AND date_part('year', paid_at) = date_part('year', NOW())`,
       [chapterId]
@@ -28,7 +28,7 @@ exports.getStats = async (chapterId) => {
     db.query(
       `SELECT COUNT(*) as total
        FROM contributions
-       WHERE chapter_id = $1 AND payment_status = 'pendente'`,
+       WHERE chapter_id = $1 AND status = 'pendente'`,
       [chapterId]
     ),
     db.query(

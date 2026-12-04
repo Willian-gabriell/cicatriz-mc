@@ -134,7 +134,7 @@ exports.getRoles = async () => {
 
 exports.getContributions = async (memberId, limit = 12) => {
   const { rows } = await db.query(
-    `SELECT * FROM contributions WHERE member_id = $1 ORDER BY reference_year DESC, reference_month DESC LIMIT $2`,
+    `SELECT * FROM contributions WHERE member_id = $1 ORDER BY reference_month DESC LIMIT $2`,
     [memberId, limit]
   );
   return rows;
