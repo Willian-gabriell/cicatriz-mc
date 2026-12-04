@@ -9,7 +9,7 @@ exports.getTimeline = async (chapterId, { page = 1, limit = 15 }) => {
   const total = parseInt(countRes.rows[0].count);
 
   const { rows: posts } = await db.query(
-    `SELECT p.*, m.full_name, m.nickname, m.avatar_url, r.name as role_name,
+    `SELECT p.*, m.full_name, m.nickname, m.avatar_url, r.name as role_name, r.level as author_role_level,
        (SELECT COUNT(*) FROM post_likes WHERE post_id = p.id) as likes_count,
        (SELECT COUNT(*) FROM comments WHERE post_id = p.id) as comments_count
      FROM posts p
@@ -113,6 +113,15 @@ exports.addComment = async (postId, memberId, content) => {
     [postId, memberId, content]
   );
   return rows[0];
+};
+
+exports.getCommentById = async (id) => {
+  const { rows } = await db.query('SELECT * FROM comments WHERE id = $1', [id]);
+  return rows[0] || null;
+};
+
+exports.deleteComment = async (id) => {
+  await db.query('DELETE FROM comments WHERE id = $1', [id]);
 };
 
 exports.deletePost = async (id) => {

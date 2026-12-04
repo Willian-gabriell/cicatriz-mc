@@ -7,18 +7,24 @@
   <!-- Profile Card -->
   <div class="card">
     <div class="card-body" style="text-align:center;padding:var(--space-6)">
-      <div class="avatar avatar-xl" style="margin:0 auto var(--space-3);background:var(--c-primary);width:100px;height:100px;font-size:var(--fs-3xl)">
-        <% if (member.avatar_url) { %>
-          <img src="<%= member.avatar_url %>" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%">
+      <div class="avatar avatar-xl" style="margin:0 auto var(--space-3);background:var(--c-primary);width:100px;height:100px;font-size:var(--fs-3xl);position:relative;overflow:visible">
+        <% if (viewMember.avatar_url) { %>
+          <img src="<%= viewMember.avatar_url %>" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%">
         <% } else { %>
-          <%= (member.nickname || member.full_name || '?').charAt(0).toUpperCase() %>
+          <%= (viewMember.nickname || viewMember.full_name || '?').charAt(0).toUpperCase() %>
         <% } %>
+        <label for="avatar-quick-upload" style="position:absolute;bottom:-4px;right:-4px;width:32px;height:32px;background:var(--c-primary);border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;border:2px solid var(--c-bg);font-size:14px" title="Alterar foto">
+          <i class="fas fa-camera" style="color:#fff;font-size:12px"></i>
+        </label>
       </div>
-      <h2 style="margin:0"><%= member.nickname || member.full_name %></h2>
-      <p style="color:var(--c-text-muted)"><%= member.role_name %></p>
-      <span class="badge badge-<%= member.status === 'ativo' ? 'success' : 'warning' %>" style="margin-top:var(--space-1)"><%= member.status %></span>
+      <form id="avatar-quick-form" method="POST" action="/members/profile/avatar" enctype="multipart/form-data" style="display:none">
+        <input type="file" id="avatar-quick-upload" name="avatar" accept="image/jpeg,image/png,image/webp" onchange="this.form.submit()">
+      </form>
+      <h2 style="margin:0"><%= viewMember.nickname || viewMember.full_name %></h2>
+      <p style="color:var(--c-text-muted)"><%= viewMember.role_name %></p>
+      <span class="badge badge-<%= viewMember.status === 'membro' ? 'success' : 'warning' %>" style="margin-top:var(--space-1)"><%= viewMember.status %></span>
       <div style="margin-top:var(--space-4);font-size:var(--fs-sm);color:var(--c-text-muted)">
-        Membro desde <%= new Date(member.created_at).toLocaleDateString('pt-BR', { month:'long', year:'numeric' }) %>
+        Membro desde <%= new Date(viewMember.created_at).toLocaleDateString('pt-BR', { month:'long', year:'numeric' }) %>
       </div>
     </div>
   </div>
@@ -30,17 +36,17 @@
       <form method="POST" action="/members/profile" enctype="multipart/form-data">
         <div class="form-group">
           <label class="form-label">Nome Completo</label>
-          <input type="text" class="form-input" value="<%= member.full_name %>" disabled>
+          <input type="text" class="form-input" value="<%= viewMember.full_name %>" disabled>
         </div>
 
         <div class="form-group">
           <label class="form-label">Apelido</label>
-          <input type="text" name="nickname" class="form-input" value="<%= member.nickname || '' %>">
+          <input type="text" name="nickname" class="form-input" value="<%= viewMember.nickname || '' %>">
         </div>
 
         <div class="form-group">
           <label class="form-label">Telefone</label>
-          <input type="text" name="phone" class="form-input phone-mask" value="<%= member.phone || '' %>">
+          <input type="text" name="phone" class="form-input phone-mask" value="<%= viewMember.phone || '' %>">
         </div>
 
         <div class="form-group">
@@ -48,14 +54,17 @@
           <select name="blood_type" class="form-select">
             <option value="">Selecione</option>
             <% ['A+','A-','B+','B-','AB+','AB-','O+','O-'].forEach(bt => { %>
-              <option value="<%= bt %>" <%= member.blood_type === bt ? 'selected' : '' %>><%= bt %></option>
+              <option value="<%= bt %>" <%= viewMember.blood_type === bt ? 'selected' : '' %>><%= bt %></option>
             <% }) %>
           </select>
         </div>
 
         <div class="form-group">
-          <label class="form-label">Foto</label>
+          <label class="form-label">Foto de Perfil</label>
           <input type="file" name="avatar" class="form-input" accept="image/jpeg,image/png,image/webp">
+          <% if (viewMember.avatar_url) { %>
+            <small style="color:var(--c-text-muted);margin-top:4px;display:block">Foto atual definida. Envie uma nova para substituir.</small>
+          <% } %>
         </div>
 
         <hr style="border-color:var(--c-border);margin:var(--space-4) 0">
@@ -64,16 +73,16 @@
         <div class="grid grid-2">
           <div class="form-group">
             <label class="form-label">Marca/Modelo</label>
-            <input type="text" name="motorcycle_model" class="form-input" value="<%= member.motorcycle_model || '' %>" placeholder="Ex: Harley Fat Bob">
+            <input type="text" name="motorcycle_model" class="form-input" value="<%= viewMember.motorcycle_model || '' %>" placeholder="Ex: Harley Fat Bob">
           </div>
           <div class="form-group">
             <label class="form-label">Ano</label>
-            <input type="text" name="motorcycle_year" class="form-input" value="<%= member.motorcycle_year || '' %>" placeholder="2024">
+            <input type="text" name="motorcycle_year" class="form-input" value="<%= viewMember.motorcycle_year || '' %>" placeholder="2024">
           </div>
         </div>
         <div class="form-group">
           <label class="form-label">Placa</label>
-          <input type="text" name="motorcycle_plate" class="form-input" value="<%= member.motorcycle_plate || '' %>" placeholder="ABC-1234" style="text-transform:uppercase">
+          <input type="text" name="motorcycle_plate" class="form-input" value="<%= viewMember.motorcycle_plate || '' %>" placeholder="ABC-1234" style="text-transform:uppercase">
         </div>
 
         <hr style="border-color:var(--c-border);margin:var(--space-4) 0">
@@ -82,11 +91,11 @@
         <div class="grid grid-2">
           <div class="form-group">
             <label class="form-label">Nome</label>
-            <input type="text" name="emergency_contact_name" class="form-input" value="<%= member.emergency_contact_name || '' %>">
+            <input type="text" name="emergency_contact_name" class="form-input" value="<%= viewMember.emergency_contact_name || '' %>">
           </div>
           <div class="form-group">
             <label class="form-label">Telefone</label>
-            <input type="text" name="emergency_contact_phone" class="form-input phone-mask" value="<%= member.emergency_contact_phone || '' %>">
+            <input type="text" name="emergency_contact_phone" class="form-input phone-mask" value="<%= viewMember.emergency_contact_phone || '' %>">
           </div>
         </div>
 

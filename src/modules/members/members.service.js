@@ -1,6 +1,52 @@
 const bcrypt = require('bcryptjs');
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
 const db = require('../../config/database');
 const { uploadFile, deleteFile } = require('../../config/storage');
+
+// Local avatar storage fallback when R2 is not configured
+const AVATARS_DIR = path.join(__dirname, '../../../public/uploads/avatars');
+
+function ensureAvatarsDir() {
+  if (!fs.existsSync(AVATARS_DIR)) {
+    fs.mkdirSync(AVATARS_DIR, { recursive: true });
+  }
+}
+
+async function saveAvatarLocal(buffer, originalname, mimetype) {
+  ensureAvatarsDir();
+  const ext = path.extname(originalname) || '.jpg';
+  const filename = crypto.randomUUID() + ext;
+  const filepath = path.join(AVATARS_DIR, filename);
+  fs.writeFileSync(filepath, buffer);
+  return '/uploads/avatars/' + filename;
+}
+
+async function deleteAvatarLocal(avatarUrl) {
+  if (!avatarUrl || !avatarUrl.startsWith('/uploads/avatars/')) return;
+  const filepath = path.join(__dirname, '../../../public', avatarUrl);
+  try { fs.unlinkSync(filepath); } catch (e) { /* ignore */ }
+}
+
+async function uploadAvatar(buffer, originalname, mimetype) {
+  try {
+    const result = await uploadFile(buffer, originalname, 'avatars', mimetype);
+    return typeof result === 'object' ? result.url : result;
+  } catch (err) {
+    console.warn('[MEMBERS] R2 nao configurado, salvando avatar localmente:', err.message);
+    return saveAvatarLocal(buffer, originalname, mimetype);
+  }
+}
+
+async function removeAvatar(avatarUrl) {
+  if (!avatarUrl) return;
+  if (avatarUrl.startsWith('/uploads/avatars/')) {
+    deleteAvatarLocal(avatarUrl);
+  } else {
+    try { await deleteFile(avatarUrl); } catch (e) { /* ignore */ }
+  }
+}
 
 exports.list = async (chapterId, { page = 1, limit = 20, status, search, role_id }) => {
   let where = 'WHERE m.chapter_id = $1';
@@ -61,7 +107,7 @@ exports.create = async (data, avatarFile) => {
 
   let avatarUrl = null;
   if (avatarFile) {
-    avatarUrl = await uploadFile(avatarFile.buffer, avatarFile.originalname, 'avatars', avatarFile.mimetype);
+    avatarUrl = await uploadAvatar(avatarFile.buffer, avatarFile.originalname, avatarFile.mimetype);
   }
 
   const { rows } = await db.query(
@@ -89,10 +135,8 @@ exports.update = async (id, data, avatarFile) => {
   let avatarUrl = data.current_avatar_url;
   if (avatarFile) {
     // Delete old avatar if exists
-    if (avatarUrl) {
-      try { await deleteFile(avatarUrl); } catch (e) { /* ignore */ }
-    }
-    avatarUrl = await uploadFile(avatarFile.buffer, avatarFile.originalname, 'avatars', avatarFile.mimetype);
+    await removeAvatar(avatarUrl);
+    avatarUrl = await uploadAvatar(avatarFile.buffer, avatarFile.originalname, avatarFile.mimetype);
   }
 
   const { rows } = await db.query(
@@ -122,7 +166,7 @@ exports.changeStatus = async (id, status) => {
 exports.remove = async (id) => {
   const member = await exports.getById(id);
   if (member && member.avatar_url) {
-    try { await deleteFile(member.avatar_url); } catch (e) { /* ignore */ }
+    await removeAvatar(member.avatar_url);
   }
   await db.query('DELETE FROM members WHERE id = $1', [id]);
 };
@@ -140,13 +184,18 @@ exports.getContributions = async (memberId, limit = 12) => {
   return rows;
 };
 
+exports.updateAvatar = async (id, avatarFile, currentAvatarUrl) => {
+  await removeAvatar(currentAvatarUrl);
+  const avatarUrl = await uploadAvatar(avatarFile.buffer, avatarFile.originalname, avatarFile.mimetype);
+  await db.query('UPDATE members SET avatar_url = $2 WHERE id = $1', [id, avatarUrl]);
+  return avatarUrl;
+};
+
 exports.updateProfile = async (id, data, avatarFile) => {
   let avatarUrl = data.current_avatar_url;
   if (avatarFile) {
-    if (avatarUrl) {
-      try { await deleteFile(avatarUrl); } catch (e) { /* ignore */ }
-    }
-    avatarUrl = await uploadFile(avatarFile.buffer, avatarFile.originalname, 'avatars', avatarFile.mimetype);
+    await removeAvatar(avatarUrl);
+    avatarUrl = await uploadAvatar(avatarFile.buffer, avatarFile.originalname, avatarFile.mimetype);
   }
 
   const { rows } = await db.query(

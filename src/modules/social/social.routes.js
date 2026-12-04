@@ -25,4 +25,7 @@ router.post('/social/post/:id/comment', socialController.addComment);
 // Delete post
 router.post('/social/post/:id/delete', socialController.deletePost);
 
+// Delete comment
+router.post('/social/comment/:commentId/delete', socialController.deleteComment);
+
 module.exports = router;

@@ -106,18 +106,47 @@ exports.deletePost = async (req, res) => {
     const post = await socialService.getPostById(req.params.id);
     if (!post) return res.redirect('/social');
 
-    // Only author or admin can delete
-    const canDelete = post.author_id === req.session.memberId ||
-      res.locals.member?.role_permissions?.all ||
-      res.locals.member?.role_permissions?.social;
+    const isAuthor = post.author_id === req.session.memberId;
+    const myLevel = res.locals.member?.role_level || 999;
+    const hasAllPerms = res.locals.member?.role_permissions?.all === true;
+    // Can delete: author of the post, OR someone with higher hierarchy (lower level number, up to Sergeant of Arms level 40)
+    const canDelete = isAuthor || hasAllPerms || (myLevel <= 40);
 
-    if (!canDelete) return res.redirect('/social');
+    if (!canDelete) {
+      req.session.toast = { type: 'error', message: 'Voce nao tem permissao para excluir esta publicacao.' };
+      return res.redirect('/social');
+    }
 
     await socialService.deletePost(req.params.id);
     await logAction(req.session.memberId, 'post_deleted', 'posts', req.params.id);
+    req.session.toast = { type: 'success', message: 'Publicacao excluida com sucesso.' };
     res.redirect('/social');
   } catch (err) {
     console.error('Delete post error:', err);
     res.redirect('/social');
+  }
+};
+
+exports.deleteComment = async (req, res) => {
+  try {
+    const comment = await socialService.getCommentById(req.params.commentId);
+    if (!comment) return res.redirect('back');
+
+    const isAuthor = comment.author_id === req.session.memberId;
+    const myLevel = res.locals.member?.role_level || 999;
+    const hasAllPerms = res.locals.member?.role_permissions?.all === true;
+    const canDelete = isAuthor || hasAllPerms || (myLevel <= 40);
+
+    if (!canDelete) {
+      req.session.toast = { type: 'error', message: 'Voce nao tem permissao para excluir este comentario.' };
+      return res.redirect('back');
+    }
+
+    await socialService.deleteComment(req.params.commentId);
+    req.session.toast = { type: 'success', message: 'Comentario excluido.' };
+    res.redirect(`/social/post/${comment.post_id}`);
+  } catch (err) {
+    console.error('Delete comment error:', err);
+    res.redirect('back');
   }
 };

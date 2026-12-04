@@ -4,6 +4,18 @@ const path = require('path');
 const { pool } = require('./config/database');
 const bcrypt = require('bcryptjs');
 
+function ensureUploadDirs() {
+  const dirs = [
+    path.join(__dirname, '../public/uploads/avatars')
+  ];
+  for (const dir of dirs) {
+    if (!fs.existsSync(dir)) {
+      fs.mkdirSync(dir, { recursive: true });
+      console.log('[STARTUP] Pasta criada:', dir);
+    }
+  }
+}
+
 async function runMigrations() {
   console.log('[STARTUP] Rodando migracoes...');
 
@@ -192,6 +204,7 @@ async function fixUsers() {
 
 async function startup() {
   try {
+    ensureUploadDirs();
     await runMigrations();
     await runSeeds();
     await fixUsers();

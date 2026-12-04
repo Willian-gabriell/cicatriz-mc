@@ -18,8 +18,14 @@
           <strong><%= post.nickname || post.full_name %></strong>
           <span class="post-time"><%= formatDateRelative(post.created_at) %></span>
         </div>
-        <% if (post.author_id === member.id || member.role_level <= 2) { %>
-          <form method="POST" action="/social/post/<%= post.id %>/delete" data-confirm="Excluir esta publicacao?" style="margin-left:auto">
+        <%
+          const isAuthor = post.author_id === member.id;
+          const myLevel = member.role_level || 999;
+          const hasAll = member.role_permissions && member.role_permissions.all === true;
+          const canDeletePost = isAuthor || hasAll || myLevel <= 40;
+        %>
+        <% if (canDeletePost) { %>
+          <form method="POST" action="/social/post/<%= post.id %>/delete" style="margin-left:auto" onsubmit="return confirm('Tem certeza que deseja excluir esta publicacao?')">
             <button type="submit" class="btn btn-sm btn-danger"><i data-lucide="trash-2" style="width:14px;height:14px"></i></button>
           </form>
         <% } %>
@@ -61,7 +67,13 @@
     <div class="card-body">
       <!-- New Comment -->
       <form method="POST" action="/social/post/<%= post.id %>/comment" class="comment-form">
-        <div class="avatar avatar-sm" style="background:var(--c-primary)"><%= (member.nickname || member.full_name || '?').charAt(0).toUpperCase() %></div>
+        <div class="avatar avatar-sm" style="background:var(--c-primary)">
+          <% if (member.avatar_url) { %>
+            <img src="<%= member.avatar_url %>" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%">
+          <% } else { %>
+            <%= (member.nickname || member.full_name || '?').charAt(0).toUpperCase() %>
+          <% } %>
+        </div>
         <input type="text" name="content" class="form-input" placeholder="Escreva um comentario..." required style="flex:1">
         <button type="submit" class="btn btn-primary btn-sm"><i data-lucide="send" style="width:14px;height:14px"></i></button>
       </form>
@@ -82,6 +94,17 @@
                 <div class="comment-meta">
                   <strong><%= comment.nickname || comment.full_name %></strong>
                   <span class="comment-time"><%= formatDateRelative(comment.created_at) %></span>
+                  <%
+                    const isCommentAuthor = comment.author_id === member.id;
+                    const commentMyLevel = member.role_level || 999;
+                    const commentHasAll = member.role_permissions && member.role_permissions.all === true;
+                    const canDeleteComment = isCommentAuthor || commentHasAll || commentMyLevel <= 40;
+                  %>
+                  <% if (canDeleteComment) { %>
+                    <form method="POST" action="/social/comment/<%= comment.id %>/delete" style="margin-left:auto" onsubmit="return confirm('Excluir comentario?')">
+                      <button type="submit" style="background:none;border:none;color:var(--c-text-muted);cursor:pointer;padding:2px;font-size:12px" title="Excluir"><i data-lucide="x" style="width:14px;height:14px"></i></button>
+                    </form>
+                  <% } %>
                 </div>
                 <p class="comment-text"><%= comment.content %></p>
               </div>

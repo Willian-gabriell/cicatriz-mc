@@ -193,9 +193,33 @@ exports.updateProfile = async (req, res) => {
       current_avatar_url: current?.avatar_url
     }, avatarFile);
 
+    req.session.toast = { type: 'success', message: 'Perfil atualizado com sucesso!' };
     res.redirect('/profile');
   } catch (err) {
     console.error('Profile update error:', err);
+    req.session.toast = { type: 'error', message: 'Erro ao atualizar perfil.' };
+    res.redirect('/profile');
+  }
+};
+
+exports.updateAvatar = async (req, res) => {
+  try {
+    if (!req.file) {
+      req.session.toast = { type: 'error', message: 'Nenhuma foto selecionada.' };
+      return res.redirect('/profile');
+    }
+
+    const avatarFile = req.file;
+    avatarFile.buffer = await compressImage(avatarFile.buffer);
+
+    const current = await membersService.getById(req.session.memberId);
+    await membersService.updateAvatar(req.session.memberId, avatarFile, current?.avatar_url);
+
+    req.session.toast = { type: 'success', message: 'Foto de perfil atualizada!' };
+    res.redirect('/profile');
+  } catch (err) {
+    console.error('Avatar update error:', err);
+    req.session.toast = { type: 'error', message: 'Erro ao atualizar foto.' };
     res.redirect('/profile');
   }
 };

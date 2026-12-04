@@ -30,9 +30,22 @@
               <strong><%= post.nickname || post.full_name %></strong>
               <span class="post-time"><%= formatDateRelative(post.created_at) %></span>
             </div>
-            <% if (post.type !== 'texto') { %>
-              <span class="badge badge-secondary" style="margin-left:auto"><%= post.type === 'foto' ? 'Foto' : post.type === 'video' ? 'Video' : 'Midia' %></span>
-            <% } %>
+            <div style="margin-left:auto;display:flex;align-items:center;gap:var(--space-2)">
+              <% if (post.type !== 'texto') { %>
+                <span class="badge badge-secondary"><%= post.type === 'foto' ? 'Foto' : post.type === 'video' ? 'Video' : 'Midia' %></span>
+              <% } %>
+              <%
+                const isMyPost = post.author_id === member.id;
+                const myRoleLevel = member.role_level || 999;
+                const hasAllPerms = member.role_permissions && member.role_permissions.all === true;
+                const canDelete = isMyPost || hasAllPerms || myRoleLevel <= 40;
+              %>
+              <% if (canDelete) { %>
+                <form method="POST" action="/social/post/<%= post.id %>/delete" style="margin:0" onsubmit="return confirm('Excluir esta publicacao?')">
+                  <button type="submit" class="post-action-btn" style="color:var(--c-danger);padding:2px" title="Excluir"><i data-lucide="trash-2" style="width:16px;height:16px"></i></button>
+                </form>
+              <% } %>
+            </div>
           </div>
 
           <!-- Content -->
