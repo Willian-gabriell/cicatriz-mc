@@ -2,6 +2,14 @@ const router = require('express').Router();
 const { requireAuth, loadMember } = require('../../middleware/auth');
 const notificationsService = require('./notifications.service');
 
+// Page: Notifications list
+router.get('/notifications', requireAuth, loadMember, async (req, res) => {
+  res.render('notifications/index', {
+    title: 'Notificações',
+    member: req.member
+  });
+});
+
 // API: Get notifications (JSON)
 router.get('/api/notifications', requireAuth, loadMember, async (req, res) => {
   try {
