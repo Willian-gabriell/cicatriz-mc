@@ -54,6 +54,12 @@
               </button>
             </form>
           <% } %>
+          <% if (contribution.status === 'pago') { %>
+            <button onclick="generateReceipt('<%= contribution.id %>')" class="btn btn-secondary btn-block">
+              <i data-lucide="download" style="width:16px;height:16px"></i>
+              Gerar Recibo PDF
+            </button>
+          <% } %>
         </div>
       </div>
     </div>
@@ -75,3 +81,80 @@
 .info-label { font-size: var(--fs-xs); color: var(--c-text-muted); text-transform: uppercase; letter-spacing: 0.05em; }
 .info-value { font-weight: 500; }
 </style>
+
+<% contentFor('script') %>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2/dist/jspdf.umd.min.js"></script>
+<script>
+async function generateReceipt(id) {
+  try {
+    if (window.showToast) showToast('Gerando recibo...', 'info');
+    const res = await fetch(`/api/reports/receipt/${id}`);
+    if (!res.ok) throw new Error('Erro');
+    const d = await res.json();
+
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF();
+    const pw = doc.internal.pageSize.getWidth();
+    let y = 20;
+    const fmt = v => 'R$ ' + parseFloat(v).toLocaleString('pt-BR', {minimumFractionDigits:2});
+
+    // Header bar
+    doc.setFillColor(204, 0, 0);
+    doc.rect(0, 0, pw, 30, 'F');
+    doc.setTextColor(255, 255, 255);
+    doc.setFontSize(18);
+    doc.setFont('helvetica', 'bold');
+    doc.text('CICATRIZ MC BRAZIL', pw/2, 13, { align: 'center' });
+    doc.setFontSize(11);
+    doc.text('RECIBO DE PAGAMENTO', pw/2, 23, { align: 'center' });
+
+    y = 45;
+
+    // Stamp border
+    doc.setDrawColor(204, 0, 0);
+    doc.setLineWidth(1.5);
+    doc.roundedRect(15, 38, pw - 30, 100, 3, 3, 'S');
+
+    doc.setTextColor(0, 0, 0);
+    doc.setFontSize(10);
+    doc.setFont('helvetica', 'normal');
+
+    doc.text('Membro:', 25, y); doc.setFont('helvetica','bold'); doc.text(d.full_name, 70, y); doc.setFont('helvetica','normal'); y += 8;
+    if (d.nickname) { doc.text('Vulgo:', 25, y); doc.text(d.nickname, 70, y); y += 8; }
+    doc.text('Referencia:', 25, y); doc.text(d.reference_month, 70, y); y += 8;
+    doc.text('Valor:', 25, y); doc.setFont('helvetica','bold'); doc.setFontSize(14); doc.text(fmt(d.amount), 70, y); doc.setFontSize(10); doc.setFont('helvetica','normal'); y += 10;
+    doc.text('Vencimento:', 25, y); doc.text(d.due_date ? new Date(d.due_date).toLocaleDateString('pt-BR') : '—', 70, y); y += 8;
+    doc.text('Pago em:', 25, y); doc.text(d.paid_at ? new Date(d.paid_at).toLocaleDateString('pt-BR') : '—', 70, y); y += 8;
+    doc.text('Metodo:', 25, y); doc.text(d.payment_method || 'Boleto', 70, y); y += 8;
+    doc.text('Status:', 25, y);
+    doc.setTextColor(0, 128, 0);
+    doc.setFont('helvetica', 'bold');
+    doc.text('PAGO', 70, y);
+    doc.setTextColor(0, 0, 0);
+    doc.setFont('helvetica', 'normal');
+
+    y = 155;
+    doc.setDrawColor(200, 200, 200);
+    doc.line(25, y, pw - 25, y);
+    y += 10;
+
+    doc.setFontSize(8);
+    doc.setTextColor(128, 128, 128);
+    doc.text('Este recibo foi gerado eletronicamente pelo sistema Cicatriz MC Brazil.', pw/2, y, { align: 'center' });
+    y += 5;
+    doc.text(`Documento gerado em ${new Date().toLocaleDateString('pt-BR')} as ${new Date().toLocaleTimeString('pt-BR')}`, pw/2, y, { align: 'center' });
+    y += 5;
+    doc.text(`ID: ${d.id}`, pw/2, y, { align: 'center' });
+
+    // Footer
+    doc.setFontSize(8);
+    doc.text('Cicatriz MC Brazil — Documento confidencial', pw/2, 290, { align: 'center' });
+
+    doc.save(`recibo-${d.reference_month}-${(d.nickname||d.full_name).replace(/\s/g,'_')}.pdf`);
+    if (window.showToast) showToast('Recibo gerado com sucesso!', 'success');
+  } catch (err) {
+    console.error(err);
+    if (window.showToast) showToast('Erro ao gerar recibo', 'error');
+  }
+}
+</script>

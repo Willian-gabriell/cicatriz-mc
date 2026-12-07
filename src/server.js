@@ -126,6 +126,7 @@ app.use('/settings', require('./modules/settings/settings.routes'));
 app.use('/audit', require('./modules/audit/audit.routes'));
 app.use('/', require('./modules/notifications/notifications.routes'));
 app.use('/', require('./modules/minutes/minutes.routes'));
+app.use('/', require('./modules/reports/reports.routes'));
 
 // Conduct page
 app.get('/conduct', require('./middleware/auth').requireAuth, require('./middleware/auth').loadMember, (req, res) => {

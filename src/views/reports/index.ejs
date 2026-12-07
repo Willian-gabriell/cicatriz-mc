@@ -1,0 +1,185 @@
+<div class="page-header">
+  <h1 style="font-family:var(--ff-heading);margin:0;display:flex;align-items:center;gap:var(--space-2)">
+    <i data-lucide="file-bar-chart" style="width:28px;height:28px;color:var(--c-primary)"></i>
+    Relatorios
+  </h1>
+</div>
+
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:var(--space-4);max-width:900px">
+
+  <!-- Relatório de Assembleia -->
+  <div class="card">
+    <div class="card-body" style="text-align:center;padding:var(--space-6)">
+      <div style="width:64px;height:64px;border-radius:50%;background:rgba(204,0,0,0.1);display:flex;align-items:center;justify-content:center;margin:0 auto var(--space-3)">
+        <i data-lucide="file-text" style="width:32px;height:32px;color:var(--c-primary)"></i>
+      </div>
+      <h3 style="font-family:var(--ff-heading);margin:0 0 var(--space-2) 0">Relatorio de Assembleia</h3>
+      <p style="color:var(--c-text-muted);font-size:var(--fs-sm);margin-bottom:var(--space-4)">Resumo financeiro, membros, eventos e inadimplencia do mes</p>
+
+      <div class="form-group" style="margin-bottom:var(--space-3)">
+        <input type="month" id="assemblyMonth" class="form-control" value="<%= new Date().toISOString().slice(0,7) %>" style="text-align:center">
+      </div>
+
+      <button class="btn btn-primary" onclick="generateAssemblyPDF()" style="width:100%">
+        <i data-lucide="download" style="width:16px;height:16px"></i>
+        Gerar PDF
+      </button>
+    </div>
+  </div>
+
+  <!-- Recibo de Boleto -->
+  <div class="card">
+    <div class="card-body" style="text-align:center;padding:var(--space-6)">
+      <div style="width:64px;height:64px;border-radius:50%;background:rgba(204,0,0,0.1);display:flex;align-items:center;justify-content:center;margin:0 auto var(--space-3)">
+        <i data-lucide="receipt" style="width:32px;height:32px;color:var(--c-primary)"></i>
+      </div>
+      <h3 style="font-family:var(--ff-heading);margin:0 0 var(--space-2) 0">Recibo de Boleto</h3>
+      <p style="color:var(--c-text-muted);font-size:var(--fs-sm);margin-bottom:var(--space-4)">Gere recibos individuais a partir da pagina de boletos</p>
+
+      <a href="/boletos" class="btn btn-secondary" style="width:100%">
+        <i data-lucide="arrow-right" style="width:16px;height:16px"></i>
+        Ir para Boletos
+      </a>
+    </div>
+  </div>
+
+</div>
+
+<% contentFor('script') %>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2/dist/jspdf.umd.min.js"></script>
+<script>
+async function generateAssemblyPDF() {
+  const month = document.getElementById('assemblyMonth').value;
+  if (!month) return;
+
+  try {
+    if (window.showToast) showToast('Gerando relatorio...', 'info');
+
+    const res = await fetch(`/api/reports/assembly?month=${month}`);
+    if (!res.ok) throw new Error('Erro ao buscar dados');
+    const data = await res.json();
+
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF();
+    const pageW = doc.internal.pageSize.getWidth();
+    let y = 20;
+
+    const monthNames = ['Janeiro','Fevereiro','Marco','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+    const [yr, mo] = month.split('-');
+    const monthLabel = `${monthNames[parseInt(mo)-1]} ${yr}`;
+
+    // Header
+    doc.setFillColor(204, 0, 0);
+    doc.rect(0, 0, pageW, 35, 'F');
+    doc.setTextColor(255, 255, 255);
+    doc.setFontSize(20);
+    doc.setFont('helvetica', 'bold');
+    doc.text('CICATRIZ MC BRAZIL', pageW/2, 15, { align: 'center' });
+    doc.setFontSize(12);
+    doc.text(`Relatorio de Assembleia — ${monthLabel}`, pageW/2, 25, { align: 'center' });
+    doc.setFontSize(8);
+    doc.text(`Gerado em ${new Date().toLocaleDateString('pt-BR')} as ${new Date().toLocaleTimeString('pt-BR')}`, pageW/2, 32, { align: 'center' });
+
+    y = 45;
+    doc.setTextColor(0, 0, 0);
+
+    // Members
+    doc.setFontSize(14);
+    doc.setFont('helvetica', 'bold');
+    doc.setTextColor(204, 0, 0);
+    doc.text('MEMBROS', 15, y);
+    y += 8;
+    doc.setFontSize(10);
+    doc.setFont('helvetica', 'normal');
+    doc.setTextColor(0, 0, 0);
+    doc.text(`Membros ativos: ${data.memberStats.active_members}`, 20, y); y += 6;
+    doc.text(`Prospects: ${data.memberStats.prospects}`, 20, y); y += 6;
+    doc.text(`Convidados: ${data.memberStats.guests}`, 20, y); y += 6;
+    doc.text(`Suspensos: ${data.memberStats.suspended}`, 20, y); y += 12;
+
+    // Financial
+    doc.setFontSize(14);
+    doc.setFont('helvetica', 'bold');
+    doc.setTextColor(204, 0, 0);
+    doc.text('FINANCEIRO', 15, y);
+    y += 8;
+    doc.setFontSize(10);
+    doc.setFont('helvetica', 'normal');
+    doc.setTextColor(0, 0, 0);
+    const fmt = v => 'R$ ' + parseFloat(v).toLocaleString('pt-BR', {minimumFractionDigits:2});
+    doc.text(`Receita (contribuicoes): ${fmt(data.financial.revenue)}`, 20, y); y += 6;
+    doc.text(`Despesas: ${fmt(data.financial.expenses)}`, 20, y); y += 6;
+    const balColor = data.financial.balance >= 0 ? [0, 128, 0] : [255, 0, 0];
+    doc.setTextColor(...balColor);
+    doc.setFont('helvetica', 'bold');
+    doc.text(`Saldo: ${fmt(data.financial.balance)}`, 20, y); y += 10;
+    doc.setTextColor(0, 0, 0);
+    doc.setFont('helvetica', 'normal');
+
+    if (data.financial.expensesByCategory.length > 0) {
+      doc.setFont('helvetica', 'bold');
+      doc.text('Despesas por Categoria:', 20, y); y += 6;
+      doc.setFont('helvetica', 'normal');
+      const catMap = { manutencao:'Manutencao', combustivel:'Combustivel', alimentacao:'Alimentacao', eventos:'Eventos', administrativo:'Administrativo', outros:'Outros' };
+      data.financial.expensesByCategory.forEach(c => {
+        doc.text(`  ${catMap[c.category]||c.category}: ${fmt(c.total)}`, 25, y); y += 5;
+      });
+      y += 5;
+    }
+
+    // Delinquent
+    if (data.delinquent.length > 0) {
+      if (y > 240) { doc.addPage(); y = 20; }
+      doc.setFontSize(14);
+      doc.setFont('helvetica', 'bold');
+      doc.setTextColor(204, 0, 0);
+      doc.text('INADIMPLENTES', 15, y);
+      y += 8;
+      doc.setFontSize(10);
+      doc.setFont('helvetica', 'normal');
+      doc.setTextColor(0, 0, 0);
+      data.delinquent.forEach(d => {
+        if (y > 275) { doc.addPage(); y = 20; }
+        doc.text(`${d.nickname||d.full_name}: ${d.overdue_count} boleto(s) — ${fmt(d.overdue_total)}`, 20, y);
+        y += 5;
+      });
+      y += 7;
+    }
+
+    // Events
+    if (data.events.length > 0) {
+      if (y > 240) { doc.addPage(); y = 20; }
+      doc.setFontSize(14);
+      doc.setFont('helvetica', 'bold');
+      doc.setTextColor(204, 0, 0);
+      doc.text('EVENTOS DO MES', 15, y);
+      y += 8;
+      doc.setFontSize(10);
+      doc.setFont('helvetica', 'normal');
+      doc.setTextColor(0, 0, 0);
+      data.events.forEach(e => {
+        if (y > 275) { doc.addPage(); y = 20; }
+        const eDate = new Date(e.event_date).toLocaleDateString('pt-BR');
+        doc.text(`${eDate} — ${e.title} (${e.attendee_count} presentes)`, 20, y);
+        y += 5;
+      });
+    }
+
+    // Footer
+    const pageCount = doc.internal.getNumberOfPages();
+    for (let i = 1; i <= pageCount; i++) {
+      doc.setPage(i);
+      doc.setFontSize(8);
+      doc.setTextColor(128, 128, 128);
+      doc.text('Cicatriz MC Brazil — Documento confidencial', pageW/2, 290, { align: 'center' });
+      doc.text(`Pagina ${i} de ${pageCount}`, pageW - 15, 290, { align: 'right' });
+    }
+
+    doc.save(`relatorio-assembleia-${month}.pdf`);
+    if (window.showToast) showToast('Relatorio gerado com sucesso!', 'success');
+  } catch (err) {
+    console.error(err);
+    if (window.showToast) showToast('Erro ao gerar relatorio', 'error');
+  }
+}
+</script>
