@@ -78,8 +78,9 @@
           <div class="form-group">
             <label class="form-label">Status</label>
             <select name="status" class="form-select">
-              <% ['interessado','convidado','prospect','ativo','inativo'].forEach(s => { %>
-                <option value="<%= s %>" <%= editMember && editMember.status === s ? 'selected' : '' %>><%= s.charAt(0).toUpperCase() + s.slice(1) %></option>
+              <% const statusLabels = { interessado:'Interessado', convidado:'Convidado', prospect:'Prospect', membro:'Membro', inativo:'Inativo' }; %>
+              <% ['interessado','convidado','prospect','membro','inativo'].forEach(s => { %>
+                <option value="<%= s %>" <%= editMember && editMember.status === s ? 'selected' : '' %>><%= statusLabels[s] %></option>
               <% }) %>
             </select>
           </div>

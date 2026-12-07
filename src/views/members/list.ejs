@@ -50,9 +50,9 @@
 
 <!-- Pipeline Summary -->
 <div class="grid grid-4" style="margin-bottom:var(--space-4)">
-  <% const pipeline = ['interessado','convidado','prospect','ativo']; %>
-  <% const pipeLabels = { interessado: 'Interessados', convidado: 'Convidados', prospect: 'Prospects', ativo: 'Membros' }; %>
-  <% const pipeColors = { interessado: 'muted', convidado: 'info', prospect: 'warning', ativo: 'success' }; %>
+  <% const pipeline = ['interessado','convidado','prospect','membro']; %>
+  <% const pipeLabels = { interessado: 'Interessados', convidado: 'Convidados', prospect: 'Prospects', membro: 'Membros' }; %>
+  <% const pipeColors = { interessado: 'muted', convidado: 'info', prospect: 'warning', membro: 'success' }; %>
   <% pipeline.forEach(s => { %>
     <a href="/members?status=<%= s %>" class="stat-card stat-card--<%= pipeColors[s] %>" style="text-decoration:none">
       <div class="stat-card-info">
@@ -99,7 +99,7 @@
                 </td>
                 <td><span class="badge badge-muted"><%= m.role_name || '—' %></span></td>
                 <td>
-                  <span class="badge badge-<%= m.status === 'ativo' ? 'success' : m.status === 'inativo' ? 'danger' : m.status === 'prospect' ? 'warning' : 'info' %>">
+                  <span class="badge badge-<%= m.status === 'membro' ? 'success' : m.status === 'inativo' ? 'danger' : m.status === 'prospect' ? 'warning' : 'info' %>">
                     <%= m.status %>
                   </span>
                 </td>
