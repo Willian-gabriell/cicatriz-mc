@@ -132,6 +132,9 @@ app.use('/', require('./modules/notifications/notifications.routes'));
 app.use('/', require('./modules/minutes/minutes.routes'));
 app.use('/', require('./modules/reports/reports.routes'));
 app.use('/', require('./modules/discipline/discipline.routes'));
+app.use('/', require('./modules/gamification/gamification.routes'));
+app.use('/', require('./modules/patrimonio/patrimonio.routes'));
+app.use('/', require('./modules/voting/voting.routes'));
 
 // Conduct page
 app.get('/conduct', require('./middleware/auth').requireAuth, require('./middleware/auth').loadMember, (req, res) => {

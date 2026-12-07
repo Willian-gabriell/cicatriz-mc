@@ -1,0 +1,49 @@
+<div class="page-header">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:var(--space-3)">
+    <div>
+      <h1 class="page-title"><%= asset ? 'Editar Item' : 'Novo Item' %></h1>
+      <p class="page-subtitle">Cadastro de patrimonio do clube</p>
+    </div>
+    <a href="/patrimonio" class="btn btn-secondary"><i data-lucide="arrow-left" style="width:16px;height:16px"></i> Voltar</a>
+  </div>
+</div>
+
+<div class="card" style="margin-top:var(--space-4);padding:var(--space-5);max-width:600px">
+  <form method="POST" action="<%= asset ? '/patrimonio/' + asset.id + '/edit' : '/patrimonio/new' %>">
+    <div class="form-group">
+      <label class="form-label">Nome do Item *</label>
+      <input type="text" name="name" class="form-control" required value="<%= asset ? asset.name : '' %>" placeholder="Ex: Colete Membro - Tamanho G">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Categoria *</label>
+      <select name="category" class="form-control" required>
+        <option value="">Selecione...</option>
+        <% categories.forEach(c => { %>
+          <option value="<%= c.value %>" <%= asset && asset.category === c.value ? 'selected' : '' %>><%= c.label %></option>
+        <% }) %>
+      </select>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--space-3)">
+      <div class="form-group">
+        <label class="form-label">Numero de Serie</label>
+        <input type="text" name="serial_number" class="form-control" value="<%= asset ? asset.serial_number || '' : '' %>" placeholder="Opcional">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Quantidade</label>
+        <input type="number" name="quantity" class="form-control" value="<%= asset ? asset.quantity : '1' %>" min="1">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Descricao</label>
+      <textarea name="description" class="form-control" rows="3" placeholder="Detalhes do item..."><%= asset ? asset.description || '' : '' %></textarea>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Observacoes</label>
+      <textarea name="notes" class="form-control" rows="2" placeholder="Observacoes adicionais..."><%= asset ? asset.notes || '' : '' %></textarea>
+    </div>
+    <div style="display:flex;gap:var(--space-2);justify-content:flex-end;margin-top:var(--space-4)">
+      <a href="/patrimonio" class="btn btn-secondary">Cancelar</a>
+      <button type="submit" class="btn btn-primary"><%= asset ? 'Salvar' : 'Cadastrar' %></button>
+    </div>
+  </form>
+</div>

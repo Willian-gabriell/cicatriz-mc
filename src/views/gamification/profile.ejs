@@ -1,0 +1,108 @@
+<div class="page-header">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:var(--space-3)">
+    <div>
+      <h1 class="page-title">Conquistas</h1>
+      <p class="page-subtitle">Pontos, selos e historico do membro</p>
+    </div>
+    <a href="/gamification/ranking" class="btn btn-secondary"><i data-lucide="arrow-left" style="width:16px;height:16px"></i> Ranking</a>
+  </div>
+</div>
+
+<% if (newBadges && newBadges.length > 0) { %>
+  <div class="alert alert-success" style="margin-top:var(--space-4)">
+    <i data-lucide="trophy" style="width:20px;height:20px"></i>
+    <strong>Nova conquista desbloqueada!</strong>
+    <% newBadges.forEach(b => { %>
+      <span style="display:inline-flex;align-items:center;gap:4px;background:rgba(255,255,255,0.2);padding:2px 8px;border-radius:var(--radius);margin-left:4px">
+        <i data-lucide="<%= b.icon %>" style="width:14px;height:14px;color:<%= b.color %>"></i> <%= b.name %>
+      </span>
+    <% }) %>
+  </div>
+<% } %>
+
+<!-- Stats cards -->
+<div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(150px, 1fr));gap:var(--space-3);margin-top:var(--space-4)">
+  <div class="card" style="padding:var(--space-4);text-align:center">
+    <div style="font-size:2rem;font-weight:700;color:var(--accent)"><%= points.points %></div>
+    <div style="color:var(--text-secondary);font-size:0.85rem">Pontos</div>
+  </div>
+  <div class="card" style="padding:var(--space-4);text-align:center">
+    <div style="font-size:2rem;font-weight:700;color:var(--text-primary)"><%= parseFloat(stats.total_km || 0).toFixed(0) %></div>
+    <div style="color:var(--text-secondary);font-size:0.85rem">Km Rodados</div>
+  </div>
+  <div class="card" style="padding:var(--space-4);text-align:center">
+    <div style="font-size:2rem;font-weight:700;color:var(--text-primary)"><%= stats.rides_count %></div>
+    <div style="color:var(--text-secondary);font-size:0.85rem">Rides</div>
+  </div>
+  <div class="card" style="padding:var(--space-4);text-align:center">
+    <div style="font-size:2rem;font-weight:700;color:var(--text-primary)"><%= stats.events_count %></div>
+    <div style="color:var(--text-secondary);font-size:0.85rem">Eventos</div>
+  </div>
+  <div class="card" style="padding:var(--space-4);text-align:center">
+    <div style="font-size:2rem;font-weight:700;color:var(--text-primary)"><%= badges.length %></div>
+    <div style="color:var(--text-secondary);font-size:0.85rem">Conquistas</div>
+  </div>
+  <div class="card" style="padding:var(--space-4);text-align:center">
+    <div style="font-size:2rem;font-weight:700;color:var(--text-primary)"><%= stats.post_count %></div>
+    <div style="color:var(--text-secondary);font-size:0.85rem">Publicacoes</div>
+  </div>
+</div>
+
+<!-- Earned badges -->
+<div class="card" style="margin-top:var(--space-4);padding:var(--space-4)">
+  <h3 style="margin-bottom:var(--space-3)"><i data-lucide="award" style="width:20px;height:20px;color:#D4AF37"></i> Selos Conquistados</h3>
+  <% if (badges.length === 0) { %>
+    <p style="color:var(--text-secondary);text-align:center;padding:var(--space-4)">Nenhum selo conquistado ainda. Participe de eventos e mantenha pagamentos em dia!</p>
+  <% } else { %>
+    <div style="display:flex;flex-wrap:wrap;gap:var(--space-3)">
+      <% badges.forEach(b => { %>
+        <div style="display:flex;flex-direction:column;align-items:center;width:100px;text-align:center;padding:var(--space-3);background:var(--bg-secondary);border-radius:var(--radius)">
+          <div style="width:50px;height:50px;border-radius:50%;background:<%= b.color %>20;display:flex;align-items:center;justify-content:center;margin-bottom:var(--space-2)">
+            <i data-lucide="<%= b.icon %>" style="width:24px;height:24px;color:<%= b.color %>"></i>
+          </div>
+          <div style="font-size:0.8rem;font-weight:600;color:var(--text-primary)"><%= b.name %></div>
+          <div style="font-size:0.7rem;color:var(--text-secondary);margin-top:2px"><%= new Date(b.earned_at).toLocaleDateString('pt-BR') %></div>
+        </div>
+      <% }) %>
+    </div>
+  <% } %>
+</div>
+
+<!-- All badges (progress) -->
+<div class="card" style="margin-top:var(--space-4);padding:var(--space-4)">
+  <h3 style="margin-bottom:var(--space-3)"><i data-lucide="target" style="width:20px;height:20px"></i> Todas as Conquistas</h3>
+  <div style="display:grid;grid-template-columns:repeat(auto-fill, minmax(280px, 1fr));gap:var(--space-3)">
+    <% allBadges.forEach(b => { %>
+      <% const earned = badges.some(mb => mb.badge_id === b.id); %>
+      <div style="display:flex;align-items:center;gap:var(--space-3);padding:var(--space-3);background:var(--bg-secondary);border-radius:var(--radius);opacity:<%= earned ? '1' : '0.5' %>">
+        <div style="width:40px;height:40px;border-radius:50%;background:<%= earned ? b.color + '20' : 'var(--bg-tertiary)' %>;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+          <i data-lucide="<%= b.icon %>" style="width:20px;height:20px;color:<%= earned ? b.color : 'var(--text-secondary)' %>"></i>
+        </div>
+        <div style="flex:1;min-width:0">
+          <div style="font-weight:600;font-size:0.9rem;color:var(--text-primary)"><%= b.name %> <% if (earned) { %><span style="color:#4CAF50">✓</span><% } %></div>
+          <div style="font-size:0.8rem;color:var(--text-secondary)"><%= b.description %></div>
+        </div>
+      </div>
+    <% }) %>
+  </div>
+</div>
+
+<!-- Point history -->
+<div class="card" style="margin-top:var(--space-4);padding:var(--space-4)">
+  <h3 style="margin-bottom:var(--space-3)"><i data-lucide="history" style="width:20px;height:20px"></i> Historico de Pontos</h3>
+  <% if (history.length === 0) { %>
+    <p style="color:var(--text-secondary);text-align:center;padding:var(--space-4)">Nenhum registro de pontos ainda.</p>
+  <% } else { %>
+    <div style="max-height:400px;overflow-y:auto">
+      <% history.forEach(h => { %>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:var(--space-2) 0;border-bottom:1px solid var(--border-color)">
+          <div>
+            <span style="font-size:0.9rem"><%= h.reason %></span>
+            <span style="color:var(--text-secondary);font-size:0.75rem;margin-left:var(--space-2)"><%= new Date(h.created_at).toLocaleDateString('pt-BR') %></span>
+          </div>
+          <span style="font-weight:600;color:<%= h.points > 0 ? '#4CAF50' : '#f44336' %>"><%= h.points > 0 ? '+' : '' %><%= h.points %></span>
+        </div>
+      <% }) %>
+    </div>
+  <% } %>
+</div>

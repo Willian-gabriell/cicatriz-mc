@@ -1,0 +1,103 @@
+<div class="page-header">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:var(--space-3)">
+    <div>
+      <h1 class="page-title"><%= voting.title %></h1>
+      <p class="page-subtitle">
+        <span class="badge" style="background:<%= voting.voting_type === 'assembleia' ? '#D4AF37' : voting.voting_type === 'conselho' ? '#f44336' : '#2196F3' %>20;color:<%= voting.voting_type === 'assembleia' ? '#D4AF37' : voting.voting_type === 'conselho' ? '#f44336' : '#2196F3' %>">
+          <%= voting.voting_type.charAt(0).toUpperCase() + voting.voting_type.slice(1) %>
+        </span>
+        <% if (voting.is_closed) { %><span class="badge" style="background:#f4433620;color:#f44336">Encerrada</span><% } %>
+        <% if (voting.is_secret) { %><span class="badge" style="background:var(--bg-tertiary);color:var(--text-secondary)">Secreta</span><% } %>
+        <% if (voting.weighted) { %><span class="badge" style="background:var(--bg-tertiary);color:var(--text-secondary)">Ponderada</span><% } %>
+      </p>
+    </div>
+    <div style="display:flex;gap:var(--space-2)">
+      <a href="/voting" class="btn btn-secondary"><i data-lucide="arrow-left" style="width:16px;height:16px"></i> Voltar</a>
+      <% if (!voting.is_closed && member.role_permissions && (member.role_permissions.all || member.role_permissions.communication)) { %>
+        <form method="POST" action="/voting/<%= voting.id %>/close" style="display:inline">
+          <button type="submit" class="btn btn-secondary" onclick="return confirm('Encerrar esta votacao?')"><i data-lucide="lock" style="width:16px;height:16px"></i> Encerrar</button>
+        </form>
+      <% } %>
+      <% if (member.role_permissions && (member.role_permissions.all || member.role_level <= 10)) { %>
+        <form method="POST" action="/voting/<%= voting.id %>/delete" style="display:inline">
+          <button type="submit" class="btn btn-secondary" style="color:#f44336" onclick="return confirm('Excluir esta votacao?')"><i data-lucide="trash-2" style="width:16px;height:16px"></i></button>
+        </form>
+      <% } %>
+    </div>
+  </div>
+</div>
+
+<% if (voting.description) { %>
+  <div class="card" style="margin-top:var(--space-4);padding:var(--space-4)">
+    <p style="color:var(--text-secondary)"><%= voting.description %></p>
+    <div style="font-size:0.8rem;color:var(--text-secondary);margin-top:var(--space-2)">
+      Criada por <%= voting.author_nickname || voting.author_name %> em <%= new Date(voting.created_at).toLocaleString('pt-BR') %>
+      <% if (voting.closes_at) { %> — Encerra em: <%= new Date(voting.closes_at).toLocaleString('pt-BR') %><% } %>
+    </div>
+  </div>
+<% } %>
+
+<!-- Vote or Results -->
+<div class="card" style="margin-top:var(--space-4);padding:var(--space-4)">
+  <% if (!voting.is_closed && !userVote) { %>
+    <!-- Voting form -->
+    <h3 style="margin-bottom:var(--space-3)">Registre seu voto</h3>
+    <form method="POST" action="/voting/<%= voting.id %>/vote">
+      <div style="display:grid;gap:var(--space-2)">
+        <% results.forEach(opt => { %>
+          <label style="display:flex;align-items:center;gap:var(--space-3);padding:var(--space-3);background:var(--bg-secondary);border-radius:var(--radius);cursor:pointer;border:2px solid transparent;transition:border-color 0.2s" onmouseover="this.style.borderColor='var(--accent)'" onmouseout="this.style.borderColor='transparent'">
+            <input type="radio" name="option_id" value="<%= opt.id %>" required style="accent-color:var(--accent)">
+            <span style="font-weight:500;font-size:1rem"><%= opt.label %></span>
+          </label>
+        <% }) %>
+      </div>
+      <% if (voting.weighted) { %>
+        <p style="font-size:0.8rem;color:var(--text-secondary);margin-top:var(--space-2)">
+          <i data-lucide="info" style="width:14px;height:14px"></i> Votacao ponderada: seu voto tera peso de acordo com seu cargo.
+        </p>
+      <% } %>
+      <div style="margin-top:var(--space-4)">
+        <button type="submit" class="btn btn-primary" onclick="return confirm('Confirmar seu voto? Esta acao nao pode ser desfeita.')">Votar</button>
+      </div>
+    </form>
+  <% } else { %>
+    <!-- Results -->
+    <h3 style="margin-bottom:var(--space-3)">
+      <% if (userVote) { %>Resultado parcial<% } else { %>Resultado final<% } %>
+    </h3>
+    <% if (userVote && !voting.is_closed) { %>
+      <p style="font-size:0.85rem;color:var(--text-secondary);margin-bottom:var(--space-3)">
+        <i data-lucide="check-circle" style="width:14px;height:14px;color:#4CAF50"></i> Voce ja votou nesta pauta.
+      </p>
+    <% } %>
+
+    <% const maxVotes = Math.max(...results.map(r => voting.weighted ? r.weighted_count : r.vote_count), 1); %>
+    <div style="display:grid;gap:var(--space-3)">
+      <% results.forEach(opt => { %>
+        <% const count = voting.weighted ? opt.weighted_count : opt.vote_count; %>
+        <% const pct = voting.weighted ? opt.weighted_percentage : opt.percentage; %>
+        <% const isWinner = voting.is_closed && count === maxVotes && count > 0; %>
+        <div style="<%= isWinner ? 'border-left:3px solid var(--accent);padding-left:var(--space-3)' : '' %>">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+            <span style="font-weight:<%= isWinner ? '700' : '500' %>">
+              <%= opt.label %>
+              <% if (isWinner) { %> <span style="color:var(--accent)">★</span><% } %>
+              <% if (userVote && userVote.option_id === opt.id) { %> <span style="color:#4CAF50;font-size:0.8rem">(seu voto)</span><% } %>
+            </span>
+            <span style="font-weight:600;color:var(--text-secondary)">
+              <%= count %> <%= voting.weighted ? 'pts' : 'voto' + (count !== 1 ? 's' : '') %> (<%= pct %>%)
+            </span>
+          </div>
+          <div style="background:var(--bg-tertiary);border-radius:var(--radius);height:24px;overflow:hidden">
+            <div style="background:<%= isWinner ? 'var(--accent)' : 'var(--bg-secondary)' %>;height:100%;width:<%= pct %>%;border-radius:var(--radius);transition:width 0.5s;min-width:<%= count > 0 ? '2%' : '0' %>"></div>
+          </div>
+        </div>
+      <% }) %>
+    </div>
+
+    <% const totalVotes = results.reduce((s, r) => s + r.vote_count, 0); %>
+    <div style="margin-top:var(--space-3);font-size:0.85rem;color:var(--text-secondary)">
+      Total: <%= totalVotes %> voto<%= totalVotes !== 1 ? 's' : '' %>
+    </div>
+  <% } %>
+</div>

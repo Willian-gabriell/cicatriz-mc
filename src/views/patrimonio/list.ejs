@@ -1,0 +1,102 @@
+<div class="page-header">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:var(--space-3)">
+    <div>
+      <h1 class="page-title">Patrimonio</h1>
+      <p class="page-subtitle">Coletes, patches, bandeiras e equipamentos do clube</p>
+    </div>
+    <% if (member.role_permissions && (member.role_permissions.all || member.role_permissions.members || member.role_level <= 40)) { %>
+      <a href="/patrimonio/new" class="btn btn-primary"><i data-lucide="plus" style="width:16px;height:16px"></i> Novo Item</a>
+    <% } %>
+  </div>
+</div>
+
+<!-- Stats -->
+<div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(120px, 1fr));gap:var(--space-3);margin-top:var(--space-4)">
+  <div class="card" style="padding:var(--space-3);text-align:center">
+    <div style="font-size:1.5rem;font-weight:700;color:var(--accent)"><%= stats.total %></div>
+    <div style="color:var(--text-secondary);font-size:0.8rem">Total</div>
+  </div>
+  <div class="card" style="padding:var(--space-3);text-align:center">
+    <div style="font-size:1.5rem;font-weight:700;color:#4CAF50"><%= stats.disponivel %></div>
+    <div style="color:var(--text-secondary);font-size:0.8rem">Disponivel</div>
+  </div>
+  <div class="card" style="padding:var(--space-3);text-align:center">
+    <div style="font-size:1.5rem;font-weight:700;color:#2196F3"><%= stats.em_uso %></div>
+    <div style="color:var(--text-secondary);font-size:0.8rem">Em Uso</div>
+  </div>
+  <div class="card" style="padding:var(--space-3);text-align:center">
+    <div style="font-size:1.5rem;font-weight:700;color:#f44336"><%= parseInt(stats.extraviado) + parseInt(stats.danificado) %></div>
+    <div style="color:var(--text-secondary);font-size:0.8rem">Extrav./Danif.</div>
+  </div>
+</div>
+
+<!-- Filters -->
+<div class="card" style="margin-top:var(--space-4);padding:var(--space-3)">
+  <form method="GET" action="/patrimonio" style="display:flex;gap:var(--space-3);flex-wrap:wrap;align-items:flex-end">
+    <div class="form-group" style="margin:0;flex:1;min-width:150px">
+      <label class="form-label" style="font-size:0.8rem">Categoria</label>
+      <select name="category" class="form-control">
+        <option value="">Todas</option>
+        <% categories.forEach(c => { %>
+          <option value="<%= c.value %>" <%= filters.category === c.value ? 'selected' : '' %>><%= c.label %></option>
+        <% }) %>
+      </select>
+    </div>
+    <div class="form-group" style="margin:0;flex:1;min-width:150px">
+      <label class="form-label" style="font-size:0.8rem">Status</label>
+      <select name="status" class="form-control">
+        <option value="">Todos</option>
+        <option value="disponivel" <%= filters.status === 'disponivel' ? 'selected' : '' %>>Disponivel</option>
+        <option value="em_uso" <%= filters.status === 'em_uso' ? 'selected' : '' %>>Em Uso</option>
+        <option value="extraviado" <%= filters.status === 'extraviado' ? 'selected' : '' %>>Extraviado</option>
+        <option value="danificado" <%= filters.status === 'danificado' ? 'selected' : '' %>>Danificado</option>
+      </select>
+    </div>
+    <button type="submit" class="btn btn-secondary"><i data-lucide="filter" style="width:16px;height:16px"></i> Filtrar</button>
+  </form>
+</div>
+
+<!-- Table -->
+<div class="card" style="margin-top:var(--space-4)">
+  <div class="table-responsive">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Item</th>
+          <th>Categoria</th>
+          <th>Qtd</th>
+          <th>Status</th>
+          <th>Atribuido a</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (assets.length === 0) { %>
+          <tr><td colspan="6" style="text-align:center;padding:var(--space-6);color:var(--text-secondary)">Nenhum item cadastrado.</td></tr>
+        <% } else { %>
+          <% assets.forEach(a => { %>
+            <tr>
+              <td>
+                <div style="font-weight:500"><%= a.name %></div>
+                <% if (a.serial_number) { %><div style="font-size:0.75rem;color:var(--text-secondary)">S/N: <%= a.serial_number %></div><% } %>
+              </td>
+              <td>
+                <span class="badge" style="background:<%= a.category === 'colete' ? '#D4AF37' : a.category === 'patch' ? '#2196F3' : a.category === 'bandeira' ? '#f44336' : '#666' %>20;color:<%= a.category === 'colete' ? '#D4AF37' : a.category === 'patch' ? '#2196F3' : a.category === 'bandeira' ? '#f44336' : '#666' %>">
+                  <%= a.category.charAt(0).toUpperCase() + a.category.slice(1) %>
+                </span>
+              </td>
+              <td><%= a.quantity %></td>
+              <td>
+                <span class="badge" style="background:<%= a.status === 'disponivel' ? '#4CAF50' : a.status === 'em_uso' ? '#2196F3' : a.status === 'extraviado' ? '#ff9800' : '#f44336' %>20;color:<%= a.status === 'disponivel' ? '#4CAF50' : a.status === 'em_uso' ? '#2196F3' : a.status === 'extraviado' ? '#ff9800' : '#f44336' %>">
+                  <%= a.status.replace('_', ' ').charAt(0).toUpperCase() + a.status.replace('_', ' ').slice(1) %>
+                </span>
+              </td>
+              <td><%= a.assigned_nickname || a.assigned_name || '-' %></td>
+              <td><a href="/patrimonio/<%= a.id %>" class="btn btn-sm btn-secondary">Ver</a></td>
+            </tr>
+          <% }) %>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+</div>

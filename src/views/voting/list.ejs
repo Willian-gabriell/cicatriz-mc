@@ -1,0 +1,54 @@
+<div class="page-header">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:var(--space-3)">
+    <div>
+      <h1 class="page-title">Votacoes</h1>
+      <p class="page-subtitle">Assembleias e votacoes do conselho</p>
+    </div>
+    <% if (member.role_permissions && (member.role_permissions.all || member.role_permissions.communication)) { %>
+      <a href="/voting/new" class="btn btn-primary"><i data-lucide="plus" style="width:16px;height:16px"></i> Nova Votacao</a>
+    <% } %>
+  </div>
+</div>
+
+<div style="display:grid;gap:var(--space-3);margin-top:var(--space-4)">
+  <% if (votings.length === 0) { %>
+    <div class="card" style="padding:var(--space-6);text-align:center;color:var(--text-secondary)">
+      <i data-lucide="vote" style="width:48px;height:48px;margin-bottom:var(--space-3);opacity:0.3"></i>
+      <p>Nenhuma votacao criada ainda.</p>
+    </div>
+  <% } else { %>
+    <% votings.forEach(v => { %>
+      <a href="/voting/<%= v.id %>" class="card" style="padding:var(--space-4);display:flex;justify-content:space-between;align-items:center;text-decoration:none;color:inherit;gap:var(--space-3);flex-wrap:wrap">
+        <div style="flex:1;min-width:200px">
+          <div style="display:flex;align-items:center;gap:var(--space-2);margin-bottom:var(--space-1)">
+            <span class="badge" style="background:<%= v.voting_type === 'assembleia' ? '#D4AF37' : v.voting_type === 'conselho' ? '#f44336' : '#2196F3' %>20;color:<%= v.voting_type === 'assembleia' ? '#D4AF37' : v.voting_type === 'conselho' ? '#f44336' : '#2196F3' %>">
+              <%= v.voting_type.charAt(0).toUpperCase() + v.voting_type.slice(1) %>
+            </span>
+            <% if (v.is_closed) { %>
+              <span class="badge" style="background:#f4433620;color:#f44336">Encerrada</span>
+            <% } else { %>
+              <span class="badge" style="background:#4CAF5020;color:#4CAF50">Aberta</span>
+            <% } %>
+            <% if (v.is_secret) { %><span class="badge" style="background:var(--bg-tertiary);color:var(--text-secondary)">Secreta</span><% } %>
+            <% if (v.weighted) { %><span class="badge" style="background:var(--bg-tertiary);color:var(--text-secondary)">Ponderada</span><% } %>
+          </div>
+          <div style="font-weight:600;font-size:1.05rem"><%= v.title %></div>
+          <div style="color:var(--text-secondary);font-size:0.8rem;margin-top:2px">
+            Por <%= v.author_nickname || v.author_name %> — <%= new Date(v.created_at).toLocaleDateString('pt-BR') %>
+          </div>
+        </div>
+        <div style="display:flex;gap:var(--space-4);align-items:center">
+          <div style="text-align:center">
+            <div style="font-size:1.3rem;font-weight:700;color:var(--accent)"><%= v.vote_count %></div>
+            <div style="font-size:0.75rem;color:var(--text-secondary)">votos</div>
+          </div>
+          <div style="text-align:center">
+            <div style="font-size:1.3rem;font-weight:700"><%= v.option_count %></div>
+            <div style="font-size:0.75rem;color:var(--text-secondary)">opcoes</div>
+          </div>
+          <i data-lucide="chevron-right" style="width:20px;height:20px;color:var(--text-secondary)"></i>
+        </div>
+      </a>
+    <% }) %>
+  <% } %>
+</div>

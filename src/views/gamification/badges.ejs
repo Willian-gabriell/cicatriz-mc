@@ -1,0 +1,32 @@
+<div class="page-header">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:var(--space-3)">
+    <div>
+      <h1 class="page-title">Conquistas</h1>
+      <p class="page-subtitle">Todos os selos disponiveis no clube</p>
+    </div>
+    <a href="/gamification/ranking" class="btn btn-secondary"><i data-lucide="arrow-left" style="width:16px;height:16px"></i> Ranking</a>
+  </div>
+</div>
+
+<div style="display:grid;grid-template-columns:repeat(auto-fill, minmax(300px, 1fr));gap:var(--space-4);margin-top:var(--space-4)">
+  <% allBadges.forEach(b => { %>
+    <% const earned = myBadgeIds.has(b.id); %>
+    <div class="card" style="padding:var(--space-4);display:flex;align-items:center;gap:var(--space-4);<%= earned ? 'border-left:3px solid ' + b.color : '' %>">
+      <div style="width:60px;height:60px;border-radius:50%;background:<%= earned ? b.color + '20' : 'var(--bg-tertiary)' %>;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+        <i data-lucide="<%= b.icon %>" style="width:28px;height:28px;color:<%= earned ? b.color : 'var(--text-secondary)' %>"></i>
+      </div>
+      <div style="flex:1;min-width:0">
+        <div style="font-weight:700;color:var(--text-primary);font-size:1rem">
+          <%= b.name %>
+          <% if (earned) { %>
+            <span style="color:#4CAF50;margin-left:4px" title="Conquistado!">✓</span>
+          <% } %>
+        </div>
+        <div style="color:var(--text-secondary);font-size:0.85rem;margin-top:2px"><%= b.description %></div>
+        <div style="color:var(--text-secondary);font-size:0.75rem;margin-top:4px">
+          Criterio: <strong><%= b.criteria_type.replace('_', ' ') %></strong> >= <%= b.criteria_value %>
+        </div>
+      </div>
+    </div>
+  <% }) %>
+</div>

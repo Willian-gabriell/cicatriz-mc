@@ -40,6 +40,10 @@
         <i data-lucide="calendar" class="nav-icon"></i>
         Eventos
       </a>
+      <a href="/patrimonio" class="nav-item <%= typeof activePage !== 'undefined' && activePage === 'patrimonio' ? 'active' : '' %>">
+        <i data-lucide="shield" class="nav-icon"></i>
+        Patrimonio
+      </a>
     </div>
 
     <!-- Financeiro -->
@@ -72,6 +76,10 @@
         <i data-lucide="eye" class="nav-icon"></i>
         Prestacao de Contas
       </a>
+      <a href="/gamification/ranking" class="nav-item <%= typeof activePage !== 'undefined' && activePage === 'ranking' ? 'active' : '' %>">
+        <i data-lucide="trophy" class="nav-icon"></i>
+        Ranking
+      </a>
     </div>
 
     <!-- Comunicacao -->
@@ -88,6 +96,10 @@
       <a href="/communication/minutes" class="nav-item <%= typeof activePage !== 'undefined' && activePage === 'minutes' ? 'active' : '' %>">
         <i data-lucide="file-text" class="nav-icon"></i>
         Atas de Reuniao
+      </a>
+      <a href="/voting" class="nav-item <%= typeof activePage !== 'undefined' && activePage === 'voting' ? 'active' : '' %>">
+        <i data-lucide="vote" class="nav-icon"></i>
+        Votacoes
       </a>
       <a href="/conduct" class="nav-item <%= typeof activePage !== 'undefined' && activePage === 'conduct' ? 'active' : '' %>">
         <i data-lucide="shield" class="nav-icon"></i>

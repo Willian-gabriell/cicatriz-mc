@@ -1,0 +1,114 @@
+<div class="page-header">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:var(--space-3)">
+    <div>
+      <h1 class="page-title"><%= asset.name %></h1>
+      <p class="page-subtitle"><%= asset.category.charAt(0).toUpperCase() + asset.category.slice(1) %> <% if (asset.serial_number) { %>— S/N: <%= asset.serial_number %><% } %></p>
+    </div>
+    <div style="display:flex;gap:var(--space-2)">
+      <a href="/patrimonio" class="btn btn-secondary"><i data-lucide="arrow-left" style="width:16px;height:16px"></i> Voltar</a>
+      <% if (member.role_permissions && (member.role_permissions.all || member.role_permissions.members || member.role_level <= 40)) { %>
+        <a href="/patrimonio/<%= asset.id %>/edit" class="btn btn-secondary"><i data-lucide="edit" style="width:16px;height:16px"></i> Editar</a>
+      <% } %>
+    </div>
+  </div>
+</div>
+
+<!-- Info -->
+<div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(250px, 1fr));gap:var(--space-4);margin-top:var(--space-4)">
+  <div class="card" style="padding:var(--space-4)">
+    <h3 style="margin-bottom:var(--space-3)">Informacoes</h3>
+    <div style="display:grid;gap:var(--space-2)">
+      <div><span style="color:var(--text-secondary)">Categoria:</span> <strong><%= asset.category.charAt(0).toUpperCase() + asset.category.slice(1) %></strong></div>
+      <div><span style="color:var(--text-secondary)">Quantidade:</span> <strong><%= asset.quantity %></strong></div>
+      <div>
+        <span style="color:var(--text-secondary)">Status:</span>
+        <span class="badge" style="background:<%= asset.status === 'disponivel' ? '#4CAF50' : asset.status === 'em_uso' ? '#2196F3' : asset.status === 'extraviado' ? '#ff9800' : '#f44336' %>20;color:<%= asset.status === 'disponivel' ? '#4CAF50' : asset.status === 'em_uso' ? '#2196F3' : asset.status === 'extraviado' ? '#ff9800' : '#f44336' %>">
+          <%= asset.status.replace('_', ' ') %>
+        </span>
+      </div>
+      <% if (asset.description) { %><div><span style="color:var(--text-secondary)">Descricao:</span> <%= asset.description %></div><% } %>
+      <% if (asset.notes) { %><div><span style="color:var(--text-secondary)">Observacoes:</span> <%= asset.notes %></div><% } %>
+      <div><span style="color:var(--text-secondary)">Cadastrado em:</span> <%= new Date(asset.created_at).toLocaleDateString('pt-BR') %></div>
+    </div>
+  </div>
+
+  <div class="card" style="padding:var(--space-4)">
+    <h3 style="margin-bottom:var(--space-3)">Atribuicao</h3>
+    <% if (asset.assigned_to) { %>
+      <div style="display:flex;align-items:center;gap:var(--space-3);margin-bottom:var(--space-3)">
+        <div style="width:40px;height:40px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;color:#000;font-weight:700">
+          <%= (asset.assigned_nickname || asset.assigned_name).charAt(0) %>
+        </div>
+        <div>
+          <div style="font-weight:600"><%= asset.assigned_nickname || asset.assigned_name %></div>
+          <div style="font-size:0.8rem;color:var(--text-secondary)">Desde: <%= asset.assigned_at ? new Date(asset.assigned_at).toLocaleDateString('pt-BR') : '-' %></div>
+        </div>
+      </div>
+      <% if (member.role_permissions && (member.role_permissions.all || member.role_permissions.members || member.role_level <= 40)) { %>
+        <div style="display:flex;gap:var(--space-2);flex-wrap:wrap">
+          <form method="POST" action="/patrimonio/<%= asset.id %>/return">
+            <button type="submit" class="btn btn-sm btn-secondary"><i data-lucide="undo" style="width:14px;height:14px"></i> Devolver</button>
+          </form>
+          <form method="POST" action="/patrimonio/<%= asset.id %>/status">
+            <input type="hidden" name="status" value="extraviado">
+            <button type="submit" class="btn btn-sm btn-secondary" style="color:#ff9800"><i data-lucide="alert-triangle" style="width:14px;height:14px"></i> Extraviado</button>
+          </form>
+          <form method="POST" action="/patrimonio/<%= asset.id %>/status">
+            <input type="hidden" name="status" value="danificado">
+            <button type="submit" class="btn btn-sm btn-secondary" style="color:#f44336"><i data-lucide="x-circle" style="width:14px;height:14px"></i> Danificado</button>
+          </form>
+        </div>
+      <% } %>
+    <% } else if (asset.status === 'disponivel') { %>
+      <p style="color:var(--text-secondary);margin-bottom:var(--space-3)">Item nao atribuido a nenhum membro.</p>
+      <% if (member.role_permissions && (member.role_permissions.all || member.role_permissions.members || member.role_level <= 40)) { %>
+        <form method="POST" action="/patrimonio/<%= asset.id %>/assign">
+          <div class="form-group">
+            <select name="member_id" class="form-control" required>
+              <option value="">Selecione o membro...</option>
+              <% members.forEach(m => { %>
+                <option value="<%= m.id %>"><%= m.nickname || m.full_name %></option>
+              <% }) %>
+            </select>
+          </div>
+          <button type="submit" class="btn btn-primary btn-sm"><i data-lucide="user-plus" style="width:14px;height:14px"></i> Atribuir</button>
+        </form>
+      <% } %>
+    <% } else { %>
+      <p style="color:var(--text-secondary)">Item marcado como <strong><%= asset.status.replace('_', ' ') %></strong>.</p>
+    <% } %>
+  </div>
+</div>
+
+<!-- History -->
+<div class="card" style="margin-top:var(--space-4);padding:var(--space-4)">
+  <h3 style="margin-bottom:var(--space-3)"><i data-lucide="history" style="width:20px;height:20px"></i> Historico</h3>
+  <% if (history.length === 0) { %>
+    <p style="color:var(--text-secondary);text-align:center">Nenhum registro.</p>
+  <% } else { %>
+    <div style="max-height:400px;overflow-y:auto">
+      <% history.forEach(h => { %>
+        <div style="display:flex;gap:var(--space-3);padding:var(--space-2) 0;border-bottom:1px solid var(--border-color)">
+          <div style="width:8px;height:8px;border-radius:50%;margin-top:6px;flex-shrink:0;background:<%= h.action === 'registrado' ? '#4CAF50' : h.action === 'atribuido' ? '#2196F3' : h.action === 'devolvido' ? '#D4AF37' : '#f44336' %>"></div>
+          <div style="flex:1">
+            <div style="font-size:0.9rem">
+              <strong><%= h.action.charAt(0).toUpperCase() + h.action.slice(1) %></strong>
+              <% if (h.nickname || h.full_name) { %> — <%= h.nickname || h.full_name %><% } %>
+            </div>
+            <% if (h.notes) { %><div style="font-size:0.8rem;color:var(--text-secondary)"><%= h.notes %></div><% } %>
+            <div style="font-size:0.75rem;color:var(--text-secondary)"><%= new Date(h.created_at).toLocaleString('pt-BR') %></div>
+          </div>
+        </div>
+      <% }) %>
+    </div>
+  <% } %>
+</div>
+
+<!-- Delete -->
+<% if (member.role_permissions && (member.role_permissions.all || member.role_level <= 10)) { %>
+  <div style="margin-top:var(--space-4);text-align:right">
+    <form method="POST" action="/patrimonio/<%= asset.id %>/delete" onsubmit="return confirm('Tem certeza que deseja excluir este item?')">
+      <button type="submit" class="btn btn-sm" style="color:#f44336"><i data-lucide="trash-2" style="width:14px;height:14px"></i> Excluir Item</button>
+    </form>
+  </div>
+<% } %>

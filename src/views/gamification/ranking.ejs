@@ -1,0 +1,144 @@
+<div class="page-header">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:var(--space-3)">
+    <div>
+      <h1 class="page-title">Ranking</h1>
+      <p class="page-subtitle">Classificacao dos membros por pontos e conquistas</p>
+    </div>
+    <div style="display:flex;gap:var(--space-2)">
+      <a href="/gamification/badges" class="btn btn-secondary"><i data-lucide="award" style="width:16px;height:16px"></i> Conquistas</a>
+      <% if (member.role_permissions && (member.role_permissions.all || member.role_level <= 20)) { %>
+        <button onclick="document.getElementById('grantModal').style.display='flex'" class="btn btn-primary"><i data-lucide="plus" style="width:16px;height:16px"></i> Conceder Pontos</button>
+        <form method="POST" action="/gamification/sync" style="display:inline">
+          <button type="submit" class="btn btn-secondary" title="Sincronizar pontos de todos"><i data-lucide="refresh-cw" style="width:16px;height:16px"></i></button>
+        </form>
+      <% } %>
+    </div>
+  </div>
+</div>
+
+<!-- Podium top 3 -->
+<% if (leaderboard.length >= 3) { %>
+<div style="display:flex;justify-content:center;align-items:flex-end;gap:var(--space-4);margin:var(--space-6) 0;flex-wrap:wrap">
+  <!-- 2nd place -->
+  <div style="text-align:center;order:1">
+    <div style="width:80px;height:80px;border-radius:50%;background:var(--bg-tertiary);margin:0 auto var(--space-2);overflow:hidden;border:3px solid #C0C0C0">
+      <% if (leaderboard[1].avatar_url) { %>
+        <img src="<%= leaderboard[1].avatar_url %>" style="width:100%;height:100%;object-fit:cover">
+      <% } else { %>
+        <div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:1.5rem;font-weight:700;color:var(--text-secondary)"><%= (leaderboard[1].nickname || leaderboard[1].full_name).charAt(0) %></div>
+      <% } %>
+    </div>
+    <div style="font-size:1.5rem">🥈</div>
+    <div style="font-weight:600;color:var(--text-primary)"><%= leaderboard[1].nickname || leaderboard[1].full_name %></div>
+    <div style="color:var(--text-secondary);font-size:0.85rem"><%= leaderboard[1].points %> pts</div>
+    <div style="background:#C0C0C0;height:60px;width:100px;border-radius:var(--radius) var(--radius) 0 0;margin:var(--space-2) auto 0"></div>
+  </div>
+  <!-- 1st place -->
+  <div style="text-align:center;order:2">
+    <div style="width:100px;height:100px;border-radius:50%;background:var(--bg-tertiary);margin:0 auto var(--space-2);overflow:hidden;border:3px solid #D4AF37">
+      <% if (leaderboard[0].avatar_url) { %>
+        <img src="<%= leaderboard[0].avatar_url %>" style="width:100%;height:100%;object-fit:cover">
+      <% } else { %>
+        <div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:2rem;font-weight:700;color:var(--text-secondary)"><%= (leaderboard[0].nickname || leaderboard[0].full_name).charAt(0) %></div>
+      <% } %>
+    </div>
+    <div style="font-size:1.8rem">🥇</div>
+    <div style="font-weight:700;color:var(--text-primary);font-size:1.1rem"><%= leaderboard[0].nickname || leaderboard[0].full_name %></div>
+    <div style="color:var(--accent);font-weight:600"><%= leaderboard[0].points %> pts</div>
+    <div style="background:#D4AF37;height:90px;width:100px;border-radius:var(--radius) var(--radius) 0 0;margin:var(--space-2) auto 0"></div>
+  </div>
+  <!-- 3rd place -->
+  <div style="text-align:center;order:3">
+    <div style="width:70px;height:70px;border-radius:50%;background:var(--bg-tertiary);margin:0 auto var(--space-2);overflow:hidden;border:3px solid #CD7F32">
+      <% if (leaderboard[2].avatar_url) { %>
+        <img src="<%= leaderboard[2].avatar_url %>" style="width:100%;height:100%;object-fit:cover">
+      <% } else { %>
+        <div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:1.3rem;font-weight:700;color:var(--text-secondary)"><%= (leaderboard[2].nickname || leaderboard[2].full_name).charAt(0) %></div>
+      <% } %>
+    </div>
+    <div style="font-size:1.3rem">🥉</div>
+    <div style="font-weight:600;color:var(--text-primary)"><%= leaderboard[2].nickname || leaderboard[2].full_name %></div>
+    <div style="color:var(--text-secondary);font-size:0.85rem"><%= leaderboard[2].points %> pts</div>
+    <div style="background:#CD7F32;height:40px;width:100px;border-radius:var(--radius) var(--radius) 0 0;margin:var(--space-2) auto 0"></div>
+  </div>
+</div>
+<% } %>
+
+<!-- Full ranking table -->
+<div class="card" style="margin-top:var(--space-4)">
+  <div class="table-responsive">
+    <table class="table">
+      <thead>
+        <tr>
+          <th style="width:50px">#</th>
+          <th>Membro</th>
+          <th>Cargo</th>
+          <th style="text-align:right">Pontos</th>
+          <th style="text-align:right">Km</th>
+          <th style="text-align:right">Rides</th>
+          <th style="text-align:center">Conquistas</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (leaderboard.length === 0) { %>
+          <tr><td colspan="8" style="text-align:center;padding:var(--space-6);color:var(--text-secondary)">Nenhum membro no ranking ainda. Use "Sincronizar" para inicializar.</td></tr>
+        <% } else { %>
+          <% leaderboard.forEach((m, i) => { %>
+            <tr>
+              <td style="font-weight:700;color:<%= i === 0 ? '#D4AF37' : i === 1 ? '#C0C0C0' : i === 2 ? '#CD7F32' : 'var(--text-secondary)' %>"><%= i + 1 %></td>
+              <td>
+                <div style="display:flex;align-items:center;gap:var(--space-2)">
+                  <div style="width:32px;height:32px;border-radius:50%;background:var(--bg-tertiary);overflow:hidden;flex-shrink:0">
+                    <% if (m.avatar_url) { %>
+                      <img src="<%= m.avatar_url %>" style="width:100%;height:100%;object-fit:cover">
+                    <% } else { %>
+                      <div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:0.75rem;font-weight:700;color:var(--text-secondary)"><%= (m.nickname || m.full_name).charAt(0) %></div>
+                    <% } %>
+                  </div>
+                  <span style="font-weight:500"><%= m.nickname || m.full_name %></span>
+                </div>
+              </td>
+              <td style="color:var(--text-secondary);font-size:0.85rem"><%= m.role_name || '-' %></td>
+              <td style="text-align:right;font-weight:600;color:var(--accent)"><%= m.points %></td>
+              <td style="text-align:right"><%= parseFloat(m.total_km || 0).toFixed(0) %></td>
+              <td style="text-align:right"><%= m.rides_count || 0 %></td>
+              <td style="text-align:center"><%= m.badge_count || 0 %> <i data-lucide="award" style="width:14px;height:14px;color:#D4AF37"></i></td>
+              <td><a href="/gamification/profile/<%= m.member_id %>" class="btn btn-sm btn-secondary">Ver</a></td>
+            </tr>
+          <% }) %>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Grant Points Modal -->
+<div id="grantModal" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);z-index:1000;align-items:center;justify-content:center">
+  <div class="card" style="max-width:450px;width:90%;padding:var(--space-5)">
+    <h3 style="margin-bottom:var(--space-4)">Conceder Pontos</h3>
+    <form method="POST" action="/gamification/grant-points">
+      <div class="form-group">
+        <label class="form-label">Membro</label>
+        <select name="member_id" class="form-control" required>
+          <option value="">Selecione...</option>
+          <% leaderboard.forEach(m => { %>
+            <option value="<%= m.member_id %>"><%= m.nickname || m.full_name %></option>
+          <% }) %>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Pontos</label>
+        <input type="number" name="points" class="form-control" required min="1" placeholder="Ex: 10">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Motivo</label>
+        <input type="text" name="reason" class="form-control" required placeholder="Ex: Organizou evento especial">
+      </div>
+      <div style="display:flex;gap:var(--space-2);justify-content:flex-end;margin-top:var(--space-4)">
+        <button type="button" onclick="document.getElementById('grantModal').style.display='none'" class="btn btn-secondary">Cancelar</button>
+        <button type="submit" class="btn btn-primary">Conceder</button>
+      </div>
+    </form>
+  </div>
+</div>
