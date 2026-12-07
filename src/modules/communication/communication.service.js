@@ -56,6 +56,22 @@ exports.hasRead = async (communicationId, memberId) => {
   return rows.length > 0;
 };
 
+exports.getReadStatus = async (communicationId, chapterId) => {
+  const { rows } = await db.query(
+    `SELECT m.id, m.full_name, m.nickname, m.avatar_url,
+       cr.read_at,
+       CASE WHEN cr.id IS NOT NULL THEN true ELSE false END as has_read
+     FROM members m
+     LEFT JOIN communication_reads cr ON cr.member_id = m.id AND cr.communication_id = $1
+     WHERE m.chapter_id = $2 AND m.is_active = true AND m.status = 'membro'
+     ORDER BY cr.read_at DESC NULLS LAST, m.full_name`,
+    [communicationId, chapterId]
+  );
+  const readList = rows.filter(r => r.has_read);
+  const unreadList = rows.filter(r => !r.has_read);
+  return { readList, unreadList, total: rows.length, readCount: readList.length };
+};
+
 // ===== Polls =====
 exports.listPolls = async (chapterId) => {
   const { rows } = await db.query(

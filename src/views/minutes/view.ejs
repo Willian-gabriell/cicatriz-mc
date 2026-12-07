@@ -1,0 +1,56 @@
+<div class="page-header" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:var(--space-3)">
+  <a href="/minutes" class="btn btn-secondary"><i data-lucide="arrow-left" style="width:16px;height:16px"></i> Voltar</a>
+  <% if (member.permissions && (member.permissions.meeting_minutes === true || (member.permissions.meeting_minutes && member.permissions.meeting_minutes.create))) { %>
+    <div style="display:flex;gap:var(--space-2)">
+      <a href="/minutes/<%= minute.id %>/edit" class="btn btn-secondary"><i data-lucide="edit" style="width:16px;height:16px"></i> Editar</a>
+      <form method="POST" action="/minutes/<%= minute.id %>/delete" onsubmit="return confirm('Tem certeza que deseja excluir esta ata?')">
+        <button type="submit" class="btn btn-danger"><i data-lucide="trash-2" style="width:16px;height:16px"></i></button>
+      </form>
+    </div>
+  <% } %>
+</div>
+
+<div class="card" style="max-width:900px">
+  <div class="card-body">
+    <h1 style="margin:0 0 var(--space-2) 0;font-family:var(--ff-heading)"><%= minute.title %></h1>
+
+    <div style="display:flex;gap:var(--space-4);padding:var(--space-3) 0;border-bottom:1px solid var(--c-border);font-size:var(--fs-sm);color:var(--c-text-muted);flex-wrap:wrap">
+      <span><i data-lucide="user" style="width:14px;height:14px;vertical-align:middle"></i> <%= minute.author_nickname || minute.author_name %></span>
+      <span><i data-lucide="calendar" style="width:14px;height:14px;vertical-align:middle"></i> <%= new Date(minute.created_at).toLocaleDateString('pt-BR', { day:'numeric', month:'long', year:'numeric' }) %></span>
+      <% if (minute.event_title) { %>
+        <span><i data-lucide="flag" style="width:14px;height:14px;vertical-align:middle"></i> Evento: <%= minute.event_title %> (<%= new Date(minute.event_date).toLocaleDateString('pt-BR') %>)</span>
+      <% } %>
+    </div>
+
+    <div style="margin-top:var(--space-4);line-height:1.8;white-space:pre-wrap"><%= minute.content %></div>
+  </div>
+</div>
+
+<!-- Presentes -->
+<% if (attendees && attendees.length > 0) { %>
+  <div class="card" style="max-width:900px;margin-top:var(--space-4)">
+    <div class="card-body">
+      <h3 style="font-family:var(--ff-heading);margin:0 0 var(--space-3) 0;display:flex;align-items:center;gap:var(--space-2)">
+        <i data-lucide="users" style="width:20px;height:20px;color:var(--c-primary)"></i>
+        Presentes (<%= attendees.length %>)
+      </h3>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:var(--space-2)">
+        <% attendees.forEach(att => { %>
+          <div style="display:flex;align-items:center;gap:var(--space-2);padding:var(--space-2);background:var(--c-surface-2);border-radius:var(--radius)">
+            <div style="width:32px;height:32px;border-radius:50%;background:var(--c-surface);display:flex;align-items:center;justify-content:center;font-weight:600;font-size:var(--fs-xs);color:var(--c-primary);overflow:hidden;flex-shrink:0">
+              <% if (att.avatar_url) { %>
+                <img src="<%= att.avatar_url %>" style="width:100%;height:100%;object-fit:cover" alt="">
+              <% } else { %>
+                <%= (att.nickname || att.full_name).charAt(0).toUpperCase() %>
+              <% } %>
+            </div>
+            <div style="min-width:0">
+              <div style="font-weight:600;font-size:var(--fs-sm);white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><%= att.nickname || att.full_name %></div>
+              <div style="font-size:var(--fs-xs);color:var(--c-text-muted)"><%= att.role_name %></div>
+            </div>
+          </div>
+        <% }); %>
+      </div>
+    </div>
+  </div>
+<% } %>

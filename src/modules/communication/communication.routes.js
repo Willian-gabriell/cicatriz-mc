@@ -18,5 +18,6 @@ router.post('/communication/polls/:id/vote', commController.vote);
 
 // View single communication (after named routes)
 router.get('/communication/:id', commController.view);
+router.post('/communication/:id/confirm-read', commController.confirmRead);
 
 module.exports = router;

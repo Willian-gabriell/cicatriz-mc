@@ -90,6 +90,21 @@ app.use((req, res, next) => {
   next();
 });
 
+// ===== Notifications Count =====
+app.use(async (req, res, next) => {
+  if (req.session && req.session.memberId) {
+    try {
+      const notifService = require('./modules/notifications/notifications.service');
+      res.locals.unreadNotifications = await notifService.getUnreadCount(req.session.memberId);
+    } catch (e) {
+      res.locals.unreadNotifications = 0;
+    }
+  } else {
+    res.locals.unreadNotifications = 0;
+  }
+  next();
+});
+
 // ===== Routes =====
 
 // Auth (no auth required)
@@ -109,6 +124,8 @@ app.use('/', require('./modules/communication/communication.routes'));
 app.use('/hierarchy', require('./modules/hierarchy/hierarchy.routes'));
 app.use('/settings', require('./modules/settings/settings.routes'));
 app.use('/audit', require('./modules/audit/audit.routes'));
+app.use('/', require('./modules/notifications/notifications.routes'));
+app.use('/', require('./modules/minutes/minutes.routes'));
 
 // Root redirect
 app.get('/', (req, res) => {

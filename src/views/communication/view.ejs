@@ -1,5 +1,5 @@
 <div class="page-header">
-  <a href="/communications" class="btn btn-secondary" style="margin-bottom:var(--space-3)"><i data-lucide="arrow-left" style="width:16px;height:16px"></i> Voltar</a>
+  <a href="/communication" class="btn btn-secondary" style="margin-bottom:var(--space-3)"><i data-lucide="arrow-left" style="width:16px;height:16px"></i> Voltar</a>
 </div>
 
 <div class="card" style="max-width:800px">
@@ -18,9 +18,145 @@
     <div style="display:flex;gap:var(--space-4);margin-top:var(--space-3);padding:var(--space-3) 0;border-top:1px solid var(--c-border);border-bottom:1px solid var(--c-border);font-size:var(--fs-sm);color:var(--c-text-muted)">
       <span><i data-lucide="user" style="width:14px;height:14px;vertical-align:middle"></i> <%= communication.author_name || 'Desconhecido' %></span>
       <span><i data-lucide="calendar" style="width:14px;height:14px;vertical-align:middle"></i> <%= new Date(communication.created_at).toLocaleDateString('pt-BR', { day:'numeric', month:'long', year:'numeric' }) %></span>
-      <span><i data-lucide="eye" style="width:14px;height:14px;vertical-align:middle"></i> <%= communication.read_count || 0 %> visualizacoes</span>
+      <span><i data-lucide="eye" style="width:14px;height:14px;vertical-align:middle"></i> <%= readStatus.readCount %>/<%= readStatus.total %> leram</span>
     </div>
 
     <div class="comm-content" style="margin-top:var(--space-4);line-height:1.8;white-space:pre-wrap"><%= communication.content %></div>
   </div>
 </div>
+
+<!-- Confirmação de Leitura -->
+<div class="card" style="max-width:800px;margin-top:var(--space-4)">
+  <div class="card-body">
+    <h3 style="font-family:var(--ff-heading);margin:0 0 var(--space-3) 0;display:flex;align-items:center;gap:var(--space-2)">
+      <i data-lucide="check-circle" style="width:20px;height:20px;color:var(--c-primary)"></i>
+      Confirmação de Leitura
+    </h3>
+
+    <!-- Progress bar -->
+    <div style="margin-bottom:var(--space-4)">
+      <div style="display:flex;justify-content:space-between;margin-bottom:var(--space-1);font-size:var(--fs-sm)">
+        <span><%= readStatus.readCount %> de <%= readStatus.total %> membros leram</span>
+        <span style="color:var(--c-primary);font-weight:600"><%= readStatus.total > 0 ? Math.round((readStatus.readCount / readStatus.total) * 100) : 0 %>%</span>
+      </div>
+      <div style="background:var(--c-surface-2);border-radius:var(--radius);height:8px;overflow:hidden">
+        <div style="background:var(--c-primary);height:100%;border-radius:var(--radius);width:<%= readStatus.total > 0 ? Math.round((readStatus.readCount / readStatus.total) * 100) : 0 %>%;transition:width .5s ease"></div>
+      </div>
+    </div>
+
+    <%
+      const currentRead = readStatus.readList.find(r => r.id === currentMemberId);
+    %>
+
+    <% if (currentRead) { %>
+      <div style="display:flex;align-items:center;gap:var(--space-2);padding:var(--space-3);background:rgba(0,180,80,0.1);border:1px solid rgba(0,180,80,0.3);border-radius:var(--radius);margin-bottom:var(--space-4)">
+        <i data-lucide="check-circle-2" style="width:20px;height:20px;color:#00B450"></i>
+        <span style="color:#00B450;font-weight:600">Voce confirmou a leitura em <%= new Date(currentRead.read_at).toLocaleDateString('pt-BR', { day:'numeric', month:'long', hour:'2-digit', minute:'2-digit' }) %></span>
+      </div>
+    <% } else { %>
+      <div style="text-align:center;margin-bottom:var(--space-4)">
+        <button id="btnConfirmRead" class="btn btn-primary" style="padding:var(--space-2) var(--space-6);font-size:var(--fs-base)" onclick="confirmReading()">
+          <i data-lucide="check" style="width:18px;height:18px"></i>
+          Li e estou ciente
+        </button>
+      </div>
+    <% } %>
+
+    <!-- Tabs: Quem leu / Quem não leu -->
+    <div style="display:flex;gap:var(--space-1);margin-bottom:var(--space-3);border-bottom:2px solid var(--c-border)">
+      <button class="read-tab active" onclick="switchReadTab('read', this)" style="padding:var(--space-2) var(--space-3);background:none;border:none;border-bottom:2px solid var(--c-primary);margin-bottom:-2px;color:var(--c-primary);cursor:pointer;font-weight:600;font-size:var(--fs-sm)">
+        <i data-lucide="check" style="width:14px;height:14px;vertical-align:middle"></i>
+        Leram (<%= readStatus.readCount %>)
+      </button>
+      <button class="read-tab" onclick="switchReadTab('unread', this)" style="padding:var(--space-2) var(--space-3);background:none;border:none;border-bottom:2px solid transparent;margin-bottom:-2px;color:var(--c-text-muted);cursor:pointer;font-weight:600;font-size:var(--fs-sm)">
+        <i data-lucide="x" style="width:14px;height:14px;vertical-align:middle"></i>
+        Nao leram (<%= readStatus.unreadList.length %>)
+      </button>
+    </div>
+
+    <!-- Lista de quem leu -->
+    <div id="readList" class="read-members-list">
+      <% if (readStatus.readList.length === 0) { %>
+        <p style="text-align:center;color:var(--c-text-muted);padding:var(--space-4)">Ninguem confirmou a leitura ainda</p>
+      <% } else { %>
+        <% readStatus.readList.forEach(member => { %>
+          <div style="display:flex;align-items:center;gap:var(--space-3);padding:var(--space-2) 0;border-bottom:1px solid var(--c-border)">
+            <div style="width:36px;height:36px;border-radius:50%;background:var(--c-surface-2);display:flex;align-items:center;justify-content:center;font-weight:600;font-size:var(--fs-sm);color:var(--c-primary);overflow:hidden;flex-shrink:0">
+              <% if (member.avatar_url) { %>
+                <img src="<%= member.avatar_url %>" style="width:100%;height:100%;object-fit:cover" alt="">
+              <% } else { %>
+                <%= (member.nickname || member.full_name).charAt(0).toUpperCase() %>
+              <% } %>
+            </div>
+            <div style="flex:1;min-width:0">
+              <div style="font-weight:600;font-size:var(--fs-sm)"><%= member.nickname || member.full_name %></div>
+              <div style="font-size:var(--fs-xs);color:var(--c-text-muted)"><%= new Date(member.read_at).toLocaleDateString('pt-BR', { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' }) %></div>
+            </div>
+            <i data-lucide="check-circle-2" style="width:16px;height:16px;color:#00B450;flex-shrink:0"></i>
+          </div>
+        <% }); %>
+      <% } %>
+    </div>
+
+    <!-- Lista de quem NÃO leu -->
+    <div id="unreadList" class="read-members-list" style="display:none">
+      <% if (readStatus.unreadList.length === 0) { %>
+        <p style="text-align:center;color:var(--c-text-muted);padding:var(--space-4)">Todos os membros ja leram!</p>
+      <% } else { %>
+        <% readStatus.unreadList.forEach(member => { %>
+          <div style="display:flex;align-items:center;gap:var(--space-3);padding:var(--space-2) 0;border-bottom:1px solid var(--c-border)">
+            <div style="width:36px;height:36px;border-radius:50%;background:var(--c-surface-2);display:flex;align-items:center;justify-content:center;font-weight:600;font-size:var(--fs-sm);color:var(--c-text-muted);overflow:hidden;flex-shrink:0">
+              <% if (member.avatar_url) { %>
+                <img src="<%= member.avatar_url %>" style="width:100%;height:100%;object-fit:cover" alt="">
+              <% } else { %>
+                <%= (member.nickname || member.full_name).charAt(0).toUpperCase() %>
+              <% } %>
+            </div>
+            <div style="flex:1;min-width:0">
+              <div style="font-weight:600;font-size:var(--fs-sm)"><%= member.nickname || member.full_name %></div>
+            </div>
+            <i data-lucide="clock" style="width:16px;height:16px;color:var(--c-text-muted);flex-shrink:0"></i>
+          </div>
+        <% }); %>
+      <% } %>
+    </div>
+  </div>
+</div>
+
+<% contentFor('script') %>
+<script>
+function switchReadTab(tab, btn) {
+  document.querySelectorAll('.read-tab').forEach(t => {
+    t.style.borderBottomColor = 'transparent';
+    t.style.color = 'var(--c-text-muted)';
+    t.classList.remove('active');
+  });
+  btn.style.borderBottomColor = 'var(--c-primary)';
+  btn.style.color = 'var(--c-primary)';
+  btn.classList.add('active');
+
+  document.getElementById('readList').style.display = tab === 'read' ? '' : 'none';
+  document.getElementById('unreadList').style.display = tab === 'unread' ? '' : 'none';
+}
+
+async function confirmReading() {
+  const btn = document.getElementById('btnConfirmRead');
+  btn.disabled = true;
+  btn.innerHTML = '<i data-lucide="loader" style="width:18px;height:18px;animation:spin 1s linear infinite"></i> Confirmando...';
+
+  try {
+    const res = await fetch('/communication/<%= communication.id %>/confirm-read', { method: 'POST' });
+    if (res.ok) {
+      location.reload();
+    } else {
+      btn.disabled = false;
+      btn.innerHTML = '<i data-lucide="check" style="width:18px;height:18px"></i> Li e estou ciente';
+      if (window.showToast) showToast('Erro ao confirmar leitura', 'error');
+    }
+  } catch {
+    btn.disabled = false;
+    btn.innerHTML = '<i data-lucide="check" style="width:18px;height:18px"></i> Li e estou ciente';
+    if (window.showToast) showToast('Erro ao confirmar leitura', 'error');
+  }
+}
+</script>

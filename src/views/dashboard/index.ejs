@@ -6,9 +6,7 @@
 <!-- Stats Cards -->
 <div class="grid grid-4">
   <div class="stat-card stat-card--primary">
-    <div class="stat-card-icon">
-      <i data-lucide="users"></i>
-    </div>
+    <div class="stat-card-icon"><i data-lucide="users"></i></div>
     <div class="stat-card-info">
       <div class="stat-card-value"><%= stats.activeMembers %></div>
       <div class="stat-card-label">Membros Ativos</div>
@@ -19,9 +17,7 @@
   </div>
 
   <div class="stat-card stat-card--success">
-    <div class="stat-card-icon">
-      <i data-lucide="trending-up"></i>
-    </div>
+    <div class="stat-card-icon"><i data-lucide="trending-up"></i></div>
     <div class="stat-card-info">
       <div class="stat-card-value"><%= typeof formatMoney !== 'undefined' ? formatMoney(stats.monthRevenue) : 'R$ ' + stats.monthRevenue.toFixed(2) %></div>
       <div class="stat-card-label">Receita do Mes</div>
@@ -32,9 +28,7 @@
   </div>
 
   <div class="stat-card stat-card--danger">
-    <div class="stat-card-icon">
-      <i data-lucide="trending-down"></i>
-    </div>
+    <div class="stat-card-icon"><i data-lucide="trending-down"></i></div>
     <div class="stat-card-info">
       <div class="stat-card-value"><%= typeof formatMoney !== 'undefined' ? formatMoney(stats.monthExpenses) : 'R$ ' + stats.monthExpenses.toFixed(2) %></div>
       <div class="stat-card-label">Despesas do Mes</div>
@@ -45,9 +39,7 @@
   </div>
 
   <div class="stat-card stat-card--info">
-    <div class="stat-card-icon">
-      <i data-lucide="calendar"></i>
-    </div>
+    <div class="stat-card-icon"><i data-lucide="calendar"></i></div>
     <div class="stat-card-info">
       <div class="stat-card-value"><%= stats.upcomingEventsCount %></div>
       <div class="stat-card-label">Eventos Proximos</div>
@@ -58,9 +50,90 @@
   </div>
 </div>
 
+<!-- Charts Row -->
+<div class="grid grid-2" style="margin-top: var(--space-6);">
+  <!-- Despesas por Categoria (Pizza) -->
+  <div class="card">
+    <div class="card-header"><h3><i data-lucide="pie-chart" style="width:18px;height:18px"></i> Despesas por Categoria</h3></div>
+    <div class="card-body chart-container">
+      <% if (chartData.expensesByCategory.length === 0) { %>
+        <div class="empty-state"><i data-lucide="bar-chart-3" class="empty-icon"></i><p>Sem despesas registradas</p></div>
+      <% } else { %>
+        <canvas id="chartExpenses"></canvas>
+      <% } %>
+    </div>
+  </div>
+
+  <!-- Receita vs Despesa (Barras) -->
+  <div class="card">
+    <div class="card-header"><h3><i data-lucide="bar-chart-2" style="width:18px;height:18px"></i> Receita vs Despesa</h3></div>
+    <div class="card-body chart-container">
+      <canvas id="chartRevVsExp"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- Balance Evolution -->
+<div class="card" style="margin-top: var(--space-6);">
+  <div class="card-header"><h3><i data-lucide="trending-up" style="width:18px;height:18px"></i> Evolucao do Saldo (6 meses)</h3></div>
+  <div class="card-body chart-container chart-container--wide">
+    <canvas id="chartBalance"></canvas>
+  </div>
+</div>
+
+<!-- Rankings -->
+<div class="grid grid-2" style="margin-top: var(--space-6);">
+  <!-- Ranking Inadimplência -->
+  <div class="card">
+    <div class="card-header">
+      <h3><i data-lucide="alert-triangle" style="width:18px;height:18px;color:var(--c-warning)"></i> Inadimplencia</h3>
+    </div>
+    <div class="card-body" style="padding:0;">
+      <% if (chartData.delinquencyRanking.length === 0) { %>
+        <div class="empty-state" style="padding:var(--space-6)"><i data-lucide="check-circle" class="empty-icon" style="color:var(--c-success)"></i><p>Todos em dia!</p></div>
+      <% } else { %>
+        <% chartData.delinquencyRanking.forEach((m, i) => { %>
+          <div class="ranking-item">
+            <div class="ranking-pos ranking-pos--danger"><%= i + 1 %></div>
+            <div class="avatar avatar-sm avatar-placeholder"><%= (m.nickname || m.full_name).charAt(0) %></div>
+            <div class="ranking-info">
+              <div class="ranking-name"><%= m.nickname || m.full_name %></div>
+              <div class="ranking-detail"><%= m.pending_count %> boleto<%= m.pending_count > 1 ? 's' : '' %> pendente<%= m.pending_count > 1 ? 's' : '' %></div>
+            </div>
+            <span class="badge badge-danger"><%= m.pending_count %></span>
+          </div>
+        <% }) %>
+      <% } %>
+    </div>
+  </div>
+
+  <!-- Ranking Presença -->
+  <div class="card">
+    <div class="card-header">
+      <h3><i data-lucide="trophy" style="width:18px;height:18px;color:var(--c-warning)"></i> Presenca em Eventos</h3>
+    </div>
+    <div class="card-body" style="padding:0;">
+      <% if (chartData.attendanceRanking.length === 0) { %>
+        <div class="empty-state" style="padding:var(--space-6)"><i data-lucide="calendar-off" class="empty-icon"></i><p>Sem dados de presenca</p></div>
+      <% } else { %>
+        <% chartData.attendanceRanking.forEach((m, i) => { %>
+          <div class="ranking-item">
+            <div class="ranking-pos ranking-pos--success"><%= i + 1 %></div>
+            <div class="avatar avatar-sm avatar-placeholder"><%= (m.nickname || m.full_name).charAt(0) %></div>
+            <div class="ranking-info">
+              <div class="ranking-name"><%= m.nickname || m.full_name %></div>
+              <div class="ranking-detail"><%= m.attended %> de <%= m.total_events %> eventos</div>
+            </div>
+            <span class="badge badge-success"><%= m.attended %></span>
+          </div>
+        <% }) %>
+      <% } %>
+    </div>
+  </div>
+</div>
+
 <!-- Main Content -->
 <div class="grid grid-3" style="margin-top: var(--space-6);">
-
   <!-- Pagamentos Recentes -->
   <div class="card" style="grid-column: span 2;">
     <div class="card-header">
@@ -71,13 +144,7 @@
       <div class="table-container">
         <table class="table">
           <thead>
-            <tr>
-              <th>Membro</th>
-              <th>Referencia</th>
-              <th>Valor</th>
-              <th>Status</th>
-              <th>Data</th>
-            </tr>
+            <tr><th>Membro</th><th>Referencia</th><th>Valor</th><th>Status</th><th>Data</th></tr>
           </thead>
           <tbody>
             <% if (recentPayments.length === 0) { %>
@@ -94,9 +161,7 @@
                   <td><%= p.reference_month %></td>
                   <td><strong><%= typeof formatMoney !== 'undefined' ? formatMoney(p.amount) : 'R$ ' + parseFloat(p.amount).toFixed(2) %></strong></td>
                   <td>
-                    <span class="badge badge-<%= p.status === 'pago' ? 'success' : p.status === 'pendente' ? 'warning' : p.status === 'atrasado' ? 'danger' : 'muted' %>">
-                      <%= p.status %>
-                    </span>
+                    <span class="badge badge-<%= p.status === 'pago' ? 'success' : p.status === 'pendente' ? 'warning' : p.status === 'atrasado' ? 'danger' : 'muted' %>"><%= p.status %></span>
                   </td>
                   <td class="text-muted"><%= typeof formatDate !== 'undefined' ? formatDate(p.created_at) : new Date(p.created_at).toLocaleDateString('pt-BR') %></td>
                 </tr>
@@ -116,10 +181,7 @@
     </div>
     <div class="card-body" style="padding:0;">
       <% if (upcomingEvents.length === 0) { %>
-        <div class="empty-state" style="padding:var(--space-6)">
-          <i data-lucide="calendar-off" class="empty-icon"></i>
-          <p>Nenhum evento agendado</p>
-        </div>
+        <div class="empty-state" style="padding:var(--space-6)"><i data-lucide="calendar-off" class="empty-icon"></i><p>Nenhum evento agendado</p></div>
       <% } else { %>
         <% upcomingEvents.forEach(evt => { %>
           <a href="/events/<%= evt.id %>" class="event-item">
@@ -129,10 +191,7 @@
             </div>
             <div class="event-info">
               <div class="event-name"><%= evt.title %></div>
-              <div class="event-meta">
-                <i data-lucide="users" style="width:12px;height:12px"></i>
-                <%= evt.confirmed || 0 %> confirmados
-              </div>
+              <div class="event-meta"><i data-lucide="users" style="width:12px;height:12px"></i> <%= evt.confirmed || 0 %> confirmados</div>
             </div>
           </a>
         <% }) %>
@@ -186,6 +245,26 @@
 .page-title { font-family: var(--ff-display); font-size: var(--fs-3xl); font-weight: 700; }
 .page-subtitle { color: var(--c-text-muted); margin-top: var(--space-1); }
 
+.chart-container { position: relative; height: 280px; }
+.chart-container--wide { height: 220px; }
+
+.ranking-item {
+  display: flex; align-items: center; gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--c-border);
+}
+.ranking-item:last-child { border-bottom: none; }
+.ranking-pos {
+  width: 28px; height: 28px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: var(--fs-xs); flex-shrink: 0;
+}
+.ranking-pos--danger { background: rgba(204,0,0,0.15); color: #CC0000; }
+.ranking-pos--success { background: rgba(0,180,80,0.15); color: #00B450; }
+.ranking-info { flex: 1; min-width: 0; }
+.ranking-name { font-weight: 600; font-size: var(--fs-sm); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ranking-detail { font-size: var(--fs-xs); color: var(--c-text-muted); }
+
 .event-item {
   display: flex; align-items: center; gap: var(--space-3);
   padding: var(--space-3) var(--space-4);
@@ -205,10 +284,7 @@
 .event-name { font-weight: 600; }
 .event-meta { font-size: var(--fs-xs); color: var(--c-text-muted); display: flex; align-items: center; gap: var(--space-1); margin-top: 2px; }
 
-.post-preview {
-  padding: var(--space-4);
-  border-bottom: 1px solid var(--c-border);
-}
+.post-preview { padding: var(--space-4); border-bottom: 1px solid var(--c-border); }
 .post-preview:last-child { border-bottom: none; }
 .post-preview-author { display: flex; align-items: center; gap: var(--space-2); margin-bottom: var(--space-2); }
 .post-preview-text { color: var(--c-text-secondary); font-size: var(--fs-sm); line-height: 1.5; }
@@ -220,4 +296,123 @@
 
 .text-primary { color: var(--c-primary) !important; }
 .text-center { text-align: center; }
+
+.card-header h3 { display: flex; align-items: center; gap: var(--space-2); }
 </style>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  Chart.defaults.color = '#888';
+  Chart.defaults.borderColor = 'rgba(255,255,255,0.06)';
+  Chart.defaults.font.family = "'Inter', sans-serif";
+
+  const RED = '#CC0000';
+  const RED_LIGHT = 'rgba(204,0,0,0.7)';
+  const GREEN = '#00B450';
+  const GREEN_LIGHT = 'rgba(0,180,80,0.7)';
+  const COLORS = ['#CC0000','#E84040','#FF6B35','#F5A623','#4A90D9','#7B68EE','#50C878','#888888'];
+
+  // === Despesas por Categoria (Doughnut) ===
+  <% if (chartData.expensesByCategory.length > 0) { %>
+  new Chart(document.getElementById('chartExpenses'), {
+    type: 'doughnut',
+    data: {
+      labels: <%- JSON.stringify(chartData.expensesByCategory.map(e => e.category)) %>,
+      datasets: [{
+        data: <%- JSON.stringify(chartData.expensesByCategory.map(e => e.total)) %>,
+        backgroundColor: COLORS.slice(0, <%= chartData.expensesByCategory.length %>),
+        borderWidth: 0,
+        hoverOffset: 6
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      cutout: '60%',
+      plugins: {
+        legend: { position: 'right', labels: { padding: 12, usePointStyle: true, pointStyleWidth: 10 } },
+        tooltip: {
+          callbacks: {
+            label: function(ctx) {
+              return ctx.label + ': R$ ' + ctx.parsed.toFixed(2);
+            }
+          }
+        }
+      }
+    }
+  });
+  <% } %>
+
+  // === Receita vs Despesa (Barras) ===
+  new Chart(document.getElementById('chartRevVsExp'), {
+    type: 'bar',
+    data: {
+      labels: <%- JSON.stringify(chartData.revenueVsExpense.map(r => r.label)) %>,
+      datasets: [
+        {
+          label: 'Receita',
+          data: <%- JSON.stringify(chartData.revenueVsExpense.map(r => r.revenue)) %>,
+          backgroundColor: GREEN_LIGHT,
+          borderColor: GREEN,
+          borderWidth: 1,
+          borderRadius: 4
+        },
+        {
+          label: 'Despesa',
+          data: <%- JSON.stringify(chartData.revenueVsExpense.map(r => r.expense)) %>,
+          backgroundColor: RED_LIGHT,
+          borderColor: RED,
+          borderWidth: 1,
+          borderRadius: 4
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        y: {
+          beginAtZero: true,
+          ticks: { callback: v => 'R$ ' + v.toLocaleString('pt-BR') }
+        }
+      },
+      plugins: {
+        legend: { position: 'top', labels: { usePointStyle: true, pointStyleWidth: 10, padding: 16 } },
+        tooltip: { callbacks: { label: ctx => ctx.dataset.label + ': R$ ' + ctx.parsed.y.toFixed(2) } }
+      }
+    }
+  });
+
+  // === Evolução do Saldo (Linha) ===
+  new Chart(document.getElementById('chartBalance'), {
+    type: 'line',
+    data: {
+      labels: <%- JSON.stringify(chartData.balanceEvolution.map(b => b.label)) %>,
+      datasets: [{
+        label: 'Saldo Acumulado',
+        data: <%- JSON.stringify(chartData.balanceEvolution.map(b => b.balance)) %>,
+        borderColor: RED,
+        backgroundColor: 'rgba(204,0,0,0.1)',
+        fill: true,
+        tension: 0.3,
+        pointRadius: 5,
+        pointBackgroundColor: RED,
+        pointBorderColor: '#111',
+        pointBorderWidth: 2
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        y: { ticks: { callback: v => 'R$ ' + v.toLocaleString('pt-BR') } }
+      },
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: ctx => 'Saldo: R$ ' + ctx.parsed.y.toFixed(2) } }
+      }
+    }
+  });
+});
+</script>

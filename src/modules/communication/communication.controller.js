@@ -1,4 +1,5 @@
 const commService = require('./communication.service');
+const notifService = require('../notifications/notifications.service');
 const { logAction } = require('../../utils/audit');
 
 exports.list = async (req, res) => {
@@ -19,19 +20,33 @@ exports.list = async (req, res) => {
 
 exports.view = async (req, res) => {
   try {
-    const comm = await commService.getById(req.params.id);
-    if (!comm) return res.redirect('/communication');
+    const communication = await commService.getById(req.params.id);
+    if (!communication) return res.redirect('/communication');
 
-    await commService.markAsRead(comm.id, req.session.memberId);
+    await commService.markAsRead(communication.id, req.session.memberId);
+
+    const readStatus = await commService.getReadStatus(communication.id, req.session.chapterId);
 
     res.render('communication/view', {
       activePage: 'communication',
-      breadcrumbs: [{ label: 'Comunicados', url: '/communication' }, { label: comm.title }],
-      comm
+      breadcrumbs: [{ label: 'Comunicados', url: '/communication' }, { label: communication.title }],
+      communication,
+      readStatus,
+      currentMemberId: req.session.memberId
     });
   } catch (err) {
     console.error('Communication view error:', err);
     res.redirect('/communication');
+  }
+};
+
+exports.confirmRead = async (req, res) => {
+  try {
+    await commService.markAsRead(req.params.id, req.session.memberId);
+    res.json({ success: true });
+  } catch (err) {
+    console.error('Confirm read error:', err);
+    res.status(500).json({ error: 'Erro ao confirmar leitura' });
   }
 };
 
@@ -51,6 +66,21 @@ exports.create = async (req, res) => {
     });
 
     await logAction(req.session.memberId, 'communication_created', 'communications', comm.id);
+
+    // Notificar todos os membros do chapter
+    try {
+      await notifService.createForChapter({
+        chapterId: req.session.chapterId,
+        type: 'communication',
+        title: 'Novo Comunicado',
+        message: comm.title,
+        link: `/communication/${comm.id}`,
+        excludeMemberId: req.session.memberId
+      });
+    } catch (notifErr) {
+      console.error('Notification error:', notifErr);
+    }
+
     res.redirect(`/communication/${comm.id}`);
   } catch (err) {
     console.error('Create communication error:', err);

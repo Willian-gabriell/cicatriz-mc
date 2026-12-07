@@ -3,13 +3,17 @@ const dashboardService = require('./dashboard.service');
 exports.index = async (req, res) => {
   try {
     const chapterId = req.session.chapterId;
-    const memberId = req.session.memberId;
 
-    const [stats, recentPayments, upcomingEvents, recentPosts] = await Promise.all([
+    const [stats, recentPayments, upcomingEvents, recentPosts, expensesByCategory, revenueVsExpense, balanceEvolution, delinquencyRanking, attendanceRanking] = await Promise.all([
       dashboardService.getStats(chapterId),
       dashboardService.getRecentPayments(chapterId),
       dashboardService.getUpcomingEvents(chapterId),
-      dashboardService.getRecentPosts(chapterId)
+      dashboardService.getRecentPosts(chapterId),
+      dashboardService.getExpensesByCategory(chapterId),
+      dashboardService.getRevenueVsExpense(chapterId),
+      dashboardService.getBalanceEvolution(chapterId),
+      dashboardService.getDelinquencyRanking(chapterId),
+      dashboardService.getAttendanceRanking(chapterId)
     ]);
 
     res.render('dashboard/index', {
@@ -18,7 +22,14 @@ exports.index = async (req, res) => {
       stats,
       recentPayments,
       upcomingEvents,
-      recentPosts
+      recentPosts,
+      chartData: {
+        expensesByCategory,
+        revenueVsExpense,
+        balanceEvolution,
+        delinquencyRanking,
+        attendanceRanking
+      }
     });
   } catch (err) {
     console.error('Dashboard error:', err);
@@ -28,7 +39,14 @@ exports.index = async (req, res) => {
       stats: { totalMembers: 0, activeMembers: 0, monthRevenue: 0, pendingPayments: 0, upcomingEventsCount: 0, monthExpenses: 0 },
       recentPayments: [],
       upcomingEvents: [],
-      recentPosts: []
+      recentPosts: [],
+      chartData: {
+        expensesByCategory: [],
+        revenueVsExpense: [],
+        balanceEvolution: [],
+        delinquencyRanking: [],
+        attendanceRanking: []
+      }
     });
   }
 };

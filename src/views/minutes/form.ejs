@@ -1,0 +1,58 @@
+<div class="page-header">
+  <a href="/minutes" class="btn btn-secondary" style="margin-bottom:var(--space-3)"><i data-lucide="arrow-left" style="width:16px;height:16px"></i> Voltar</a>
+  <h1 style="font-family:var(--ff-heading);margin:0"><%= minute ? 'Editar Ata' : 'Nova Ata de Reuniao' %></h1>
+</div>
+
+<div class="card" style="max-width:800px">
+  <div class="card-body">
+    <form method="POST" action="/minutes/<%= minute ? minute.id + '/edit' : 'new' %>">
+      <div class="form-group">
+        <label class="form-label">Titulo *</label>
+        <input type="text" name="title" class="form-control" value="<%= minute ? minute.title : '' %>" required placeholder="Ex: Reuniao Ordinaria - Dezembro 2026">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Evento Relacionado</label>
+        <select name="event_id" class="form-control">
+          <option value="">Nenhum evento vinculado</option>
+          <% events.forEach(ev => { %>
+            <option value="<%= ev.id %>" <%= (minute && minute.event_id === ev.id) ? 'selected' : '' %>>
+              <%= ev.title %> - <%= new Date(ev.event_date).toLocaleDateString('pt-BR') %>
+            </option>
+          <% }); %>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Presentes</label>
+        <div style="max-height:250px;overflow-y:auto;border:1px solid var(--c-border);border-radius:var(--radius);padding:var(--space-2)">
+          <%
+            const attendeeIds = minute ? (minute.attendees || []).map(String) : [];
+          %>
+          <% members.forEach(m => { %>
+            <label style="display:flex;align-items:center;gap:var(--space-2);padding:var(--space-1) var(--space-2);cursor:pointer;border-radius:var(--radius-sm)">
+              <input type="checkbox" name="attendees" value="<%= m.id %>" <%= attendeeIds.includes(String(m.id)) ? 'checked' : '' %> style="accent-color:var(--c-primary)">
+              <span style="font-size:var(--fs-sm)"><%= m.nickname || m.full_name %></span>
+              <span style="font-size:var(--fs-xs);color:var(--c-text-muted);margin-left:auto"><%= m.role_name %></span>
+            </label>
+          <% }); %>
+        </div>
+        <small style="color:var(--c-text-muted)">Selecione os membros que estiveram presentes</small>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Conteudo da Ata *</label>
+        <textarea name="content" class="form-control" rows="15" required placeholder="1. Abertura&#10;2. Pauta do dia&#10;3. Deliberacoes&#10;4. Encaminhamentos&#10;5. Encerramento"><%= minute ? minute.content : '' %></textarea>
+        <small style="color:var(--c-text-muted)">Descreva todos os pontos discutidos, deliberacoes e encaminhamentos</small>
+      </div>
+
+      <div style="display:flex;gap:var(--space-2);justify-content:flex-end;margin-top:var(--space-4)">
+        <a href="/minutes" class="btn btn-secondary">Cancelar</a>
+        <button type="submit" class="btn btn-primary">
+          <i data-lucide="save" style="width:16px;height:16px"></i>
+          <%= minute ? 'Atualizar Ata' : 'Salvar Ata' %>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

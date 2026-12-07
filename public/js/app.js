@@ -24,6 +24,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Auto-dismiss alerts
   initAlerts();
+
+  // Notifications
+  initNotifications();
 });
 
 // ===== Sidebar =====
@@ -253,6 +256,109 @@ function initAlerts() {
       setTimeout(() => alert.remove(), 300);
     }, 8000);
   });
+}
+
+// ===== Notifications =====
+let notificationsLoaded = false;
+
+function initNotifications() {
+  const notifBtn = document.querySelector('.header-notifications');
+  if (!notifBtn) return;
+
+  notifBtn.addEventListener('click', () => {
+    if (!notificationsLoaded) {
+      loadNotifications();
+      notificationsLoaded = true;
+    }
+  });
+}
+
+async function loadNotifications() {
+  const list = document.getElementById('notifList');
+  if (!list) return;
+
+  try {
+    const res = await fetch('/api/notifications');
+    const data = await res.json();
+
+    if (data.notifications.length === 0) {
+      list.innerHTML = '<div style="padding:var(--space-4);text-align:center;color:var(--c-text-muted);font-size:var(--fs-sm);">Nenhuma notificacao</div>';
+      return;
+    }
+
+    const typeIcons = { pagamento: 'credit-card', evento: 'calendar', comunicado: 'megaphone', social: 'heart', sistema: 'bell' };
+
+    list.innerHTML = data.notifications.map(n => {
+      const icon = typeIcons[n.type] || 'bell';
+      const time = timeAgo(new Date(n.created_at));
+      const unreadClass = n.is_read ? '' : 'notif-unread';
+      return `<a href="${n.link || '#'}" class="notif-item ${unreadClass}" data-id="${n.id}" onclick="markNotifRead('${n.id}')">
+        <div class="notif-icon"><i data-lucide="${icon}" style="width:16px;height:16px"></i></div>
+        <div class="notif-content">
+          <div class="notif-title">${escapeHtml(n.title)}</div>
+          ${n.message ? '<div class="notif-msg">' + escapeHtml(n.message).substring(0, 60) + '</div>' : ''}
+          <div class="notif-time">${time}</div>
+        </div>
+      </a>`;
+    }).join('');
+
+    if (data.unreadCount > 0) {
+      list.innerHTML += `<div style="padding:var(--space-2);text-align:center;border-top:1px solid var(--c-border);">
+        <button class="btn btn-ghost btn-sm" onclick="markAllNotifRead()" style="font-size:var(--fs-xs);">Marcar todas como lidas</button>
+      </div>`;
+    }
+
+    if (window.lucide) lucide.createIcons();
+  } catch (err) {
+    console.error('Error loading notifications:', err);
+  }
+}
+
+async function markNotifRead(id) {
+  try {
+    await fetch(`/api/notifications/${id}/read`, { method: 'POST' });
+    const item = document.querySelector(`.notif-item[data-id="${id}"]`);
+    if (item) item.classList.remove('notif-unread');
+    updateNotifBadge(-1);
+  } catch (e) {}
+}
+
+async function markAllNotifRead() {
+  try {
+    await fetch('/api/notifications/read-all', { method: 'POST' });
+    document.querySelectorAll('.notif-unread').forEach(el => el.classList.remove('notif-unread'));
+    updateNotifBadge(0, true);
+    showToast('Todas as notificacoes marcadas como lidas');
+  } catch (e) {}
+}
+
+function updateNotifBadge(change, reset = false) {
+  const dot = document.querySelector('.notification-dot');
+  if (reset) {
+    if (dot) dot.remove();
+    return;
+  }
+  if (dot) {
+    let count = parseInt(dot.textContent) || 0;
+    count = Math.max(0, count + change);
+    if (count === 0) dot.remove();
+    else dot.textContent = count > 9 ? '9+' : count;
+  }
+}
+
+function timeAgo(date) {
+  const seconds = Math.floor((new Date() - date) / 1000);
+  if (seconds < 60) return 'agora';
+  if (seconds < 3600) return Math.floor(seconds / 60) + 'min';
+  if (seconds < 86400) return Math.floor(seconds / 3600) + 'h';
+  if (seconds < 604800) return Math.floor(seconds / 86400) + 'd';
+  return date.toLocaleDateString('pt-BR');
+}
+
+function escapeHtml(text) {
+  const div = document.createElement('div');
+  div.textContent = text;
+  return div.innerHTML;
 }
 
 // ===== Utilities =====
