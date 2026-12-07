@@ -74,10 +74,16 @@ exports.createExpense = async (req, res) => {
       receiptFile.buffer = await compressImage(receiptFile.buffer);
     }
 
+    // Converter valor com vírgula para ponto (formato brasileiro)
+    const amount = req.body.amount ? parseFloat(req.body.amount.replace(/\./g, '').replace(',', '.')) : 0;
+
     const expense = await financialService.createExpense({
       chapter_id: req.session.chapterId,
       created_by: req.session.memberId,
-      ...req.body,
+      description: req.body.description,
+      amount,
+      category: req.body.category,
+      notes: req.body.notes || null,
       approval_threshold: 500
     }, receiptFile);
 

@@ -122,14 +122,15 @@ exports.getExpenseById = async (id) => {
 exports.createExpense = async (data, receiptFile) => {
   let receiptUrl = null;
   if (receiptFile) {
-    receiptUrl = await uploadFile(receiptFile.buffer, receiptFile.originalname, 'financial/receipts', receiptFile.mimetype);
+    const uploadResult = await uploadFile(receiptFile.buffer, receiptFile.originalname, 'expense_receipt');
+    receiptUrl = uploadResult.url;
   }
 
   const { rows } = await db.query(
-    `INSERT INTO expenses (chapter_id, created_by, description, amount, category, receipt_url, status)
-     VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING *`,
+    `INSERT INTO expenses (chapter_id, created_by, description, amount, category, receipt_url, notes, status)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING *`,
     [data.chapter_id, data.created_by || data.requested_by, data.description, data.amount, data.category, receiptUrl,
-     'pendente']
+     data.notes || null, 'pendente']
   );
 
   const expense = rows[0];
