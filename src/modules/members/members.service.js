@@ -21,9 +21,6 @@ async function saveAvatarLocal(buffer, originalname, mimetype) {
   const filepath = path.join(AVATARS_DIR, filename);
   fs.writeFileSync(filepath, buffer);
   const url = '/uploads/avatars/' + filename;
-  console.log('[AVATAR] Salvo localmente:', url, 'tamanho:', buffer.length, 'bytes');
-  // Verificar se o arquivo existe
-  console.log('[AVATAR] Arquivo existe?', fs.existsSync(filepath));
   return url;
 }
 
@@ -119,7 +116,7 @@ exports.create = async (data, avatarFile) => {
       chapter_id, role_id, full_name, nickname, email, phone, cpf,
       password_hash, status, avatar_url, birth_date,
       motorcycle_brand, motorcycle_model, motorcycle_year, motorcycle_plate,
-      emergency_contact_name, emergency_contact_phone, blood_type, joined_at
+      emergency_name, emergency_phone, blood_type, joined_at
     ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19)
     RETURNING *`,
     [
@@ -128,7 +125,8 @@ exports.create = async (data, avatarFile) => {
       data.status || 'interessado', avatarUrl, data.birth_date || null,
       data.motorcycle_brand || null, data.motorcycle_model || null,
       data.motorcycle_year || null, data.motorcycle_plate || null,
-      data.emergency_contact_name || null, data.emergency_contact_phone || null,
+      data.emergency_name || data.emergency_contact_name || null,
+      data.emergency_phone || data.emergency_contact_phone || null,
       data.blood_type || null, data.joined_at || new Date()
     ]
   );
@@ -148,7 +146,7 @@ exports.update = async (id, data, avatarFile) => {
       full_name = $2, nickname = $3, email = $4, phone = $5, cpf = $6,
       role_id = $7, status = $8, avatar_url = $9, birth_date = $10,
       motorcycle_brand = $11, motorcycle_model = $12, motorcycle_year = $13, motorcycle_plate = $14,
-      emergency_contact_name = $15, emergency_contact_phone = $16, blood_type = $17
+      emergency_name = $15, emergency_phone = $16, blood_type = $17
      WHERE id = $1 RETURNING *`,
     [
       id, data.full_name, data.nickname || null, data.email, data.phone,
@@ -156,7 +154,8 @@ exports.update = async (id, data, avatarFile) => {
       avatarUrl, data.birth_date || null,
       data.motorcycle_brand || null, data.motorcycle_model || null,
       data.motorcycle_year || null, data.motorcycle_plate || null,
-      data.emergency_contact_name || null, data.emergency_contact_phone || null,
+      data.emergency_name || data.emergency_contact_name || null,
+      data.emergency_phone || data.emergency_contact_phone || null,
       data.blood_type || null
     ]
   );
@@ -191,9 +190,7 @@ exports.getContributions = async (memberId, limit = 12) => {
 exports.updateAvatar = async (id, avatarFile, currentAvatarUrl) => {
   await removeAvatar(currentAvatarUrl);
   const avatarUrl = await uploadAvatar(avatarFile.buffer, avatarFile.originalname, avatarFile.mimetype);
-  console.log('[AVATAR] updateAvatar - memberId:', id, 'nova URL:', avatarUrl);
-  const result = await db.query('UPDATE members SET avatar_url = $2 WHERE id = $1 RETURNING avatar_url', [id, avatarUrl]);
-  console.log('[AVATAR] DB atualizado:', result.rows[0]);
+  await db.query('UPDATE members SET avatar_url = $2 WHERE id = $1 RETURNING avatar_url', [id, avatarUrl]);
   return avatarUrl;
 };
 

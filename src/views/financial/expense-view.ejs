@@ -19,8 +19,9 @@
         <div class="detail-item"><span class="detail-label">Categoria</span><span class="badge badge-secondary"><%= expense.category %></span></div>
         <div class="detail-item">
           <span class="detail-label">Status</span>
-          <% const statusMap = { pendente:'warning', em_analise:'info', aprovada:'success', rejeitada:'danger' }; %>
-          <span class="badge badge-<%= statusMap[expense.approval_status] || 'secondary' %>"><%= expense.approval_status %></span>
+          <% const statusMap = { pendente:'warning', aprovado_tesoureiro:'info', aprovado_diretor:'success', pago:'success', rejeitado:'danger' }; %>
+          <% const statusLabel = { pendente:'Pendente', aprovado_tesoureiro:'Em Analise', aprovado_diretor:'Aprovado', pago:'Pago', rejeitado:'Rejeitado' }; %>
+          <span class="badge badge-<%= statusMap[expense.status] || 'secondary' %>"><%= statusLabel[expense.status] || expense.status %></span>
         </div>
         <div class="detail-item"><span class="detail-label">Solicitante</span><span class="detail-value"><%= expense.requester_name || '—' %></span></div>
         <div class="detail-item"><span class="detail-label">Data</span><span class="detail-value"><%= new Date(expense.created_at).toLocaleDateString('pt-BR') %></span></div>
@@ -33,7 +34,7 @@
 
   <!-- Approval -->
   <div>
-    <% if (expense.status === 'pendente' && member.permissions && member.permissions.manage_treasury) { %>
+    <% if (expense.status === 'pendente' && member.role_permissions && member.role_permissions.manage_treasury) { %>
     <div class="card" style="margin-bottom:var(--space-4)">
       <div class="card-header"><h3>Analise do Tesoureiro</h3></div>
       <div class="card-body">
@@ -48,7 +49,7 @@
     </div>
     <% } %>
 
-    <% if (expense.status === 'em_analise' && member.role_level <= 2) { %>
+    <% if (expense.status === 'aprovado_tesoureiro' && member.role_level <= 10) { %>
     <div class="card" style="margin-bottom:var(--space-4)">
       <div class="card-header"><h3>Aprovacao do Diretor</h3></div>
       <div class="card-body">
@@ -90,7 +91,7 @@
             </div>
           </div>
           <% } %>
-          <% if (expense.status === 'aprovada' && expense.paid_at) { %>
+          <% if ((expense.status === 'aprovado_diretor' || expense.status === 'pago') && expense.paid_at) { %>
           <div class="timeline-item">
             <div class="timeline-dot dot-green"></div>
             <div class="timeline-content">
@@ -99,7 +100,7 @@
             </div>
           </div>
           <% } %>
-          <% if (expense.status === 'rejeitada') { %>
+          <% if (expense.status === 'rejeitado') { %>
           <div class="timeline-item">
             <div class="timeline-dot dot-red"></div>
             <div class="timeline-content">

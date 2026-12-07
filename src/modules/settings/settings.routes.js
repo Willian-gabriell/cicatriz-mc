@@ -4,7 +4,7 @@ const { requireAuth, loadMember, requireLevel } = require('../../middleware/auth
 
 router.use(requireAuth, loadMember);
 
-router.get('/', requireLevel(2), (req, res) => {
+router.get('/', requireLevel(10), (req, res) => {
   res.render('settings/index', {
     activePage: 'settings',
     breadcrumbs: [{ label: 'Configuracoes' }]

@@ -4,7 +4,7 @@
       <h1 class="page-title">Enquetes</h1>
       <p class="page-subtitle">Votacoes e decisoes do clube</p>
     </div>
-    <% if (member.permissions && (member.permissions.manage_communications || member.role_level <= 3)) { %>
+    <% if (member.role_permissions && (member.role_permissions.manage_communications || member.role_level <= 3)) { %>
       <a href="/polls/new" class="btn btn-primary"><i data-lucide="plus" style="width:16px;height:16px"></i> Nova Enquete</a>
     <% } %>
   </div>

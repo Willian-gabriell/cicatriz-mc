@@ -1,6 +1,26 @@
 const db = require('../../config/database');
 const { uploadFile, deleteFile } = require('../../config/storage');
 const { compressImage, generateThumbnail } = require('../../middleware/upload');
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
+
+const POSTS_DIR = path.join(__dirname, '../../../public/uploads/posts');
+
+function ensurePostsDir() {
+  if (!fs.existsSync(POSTS_DIR)) {
+    fs.mkdirSync(POSTS_DIR, { recursive: true });
+  }
+}
+
+function saveMediaLocal(buffer, originalname) {
+  ensurePostsDir();
+  const ext = path.extname(originalname) || '.jpg';
+  const filename = crypto.randomUUID() + ext;
+  const filepath = path.join(POSTS_DIR, filename);
+  fs.writeFileSync(filepath, buffer);
+  return '/uploads/posts/' + filename;
+}
 
 exports.getTimeline = async (chapterId, { page = 1, limit = 15 }) => {
   const offset = (page - 1) * limit;
@@ -67,7 +87,13 @@ exports.createPost = async (chapterId, memberId, content, type, mediaFiles) => {
         const fileUrl = typeof result === 'object' ? result.url : result;
         mediaUrls.push({ url: fileUrl, type: isVideo ? 'video' : 'photo', mime: file.mimetype });
       } catch (err) {
-        console.warn('[SOCIAL] Upload de midia ignorado (R2 nao configurado):', err.message);
+        // R2 not configured — save locally as fallback
+        if (!isVideo) {
+          const localUrl = saveMediaLocal(buffer, file.originalname);
+          mediaUrls.push({ url: localUrl, type: 'photo', mime: file.mimetype });
+        } else {
+          console.warn('[SOCIAL] Upload de video ignorado (R2 nao configurado):', err.message);
+        }
       }
     }
   }

@@ -20,7 +20,7 @@ exports.getStats = async (chapterId) => {
     db.query(
       `SELECT COALESCE(SUM(amount), 0) as total
        FROM expenses
-       WHERE chapter_id = $1 AND status = 'aprovada'
+       WHERE chapter_id = $1 AND status IN ('aprovado_tesoureiro', 'aprovado_diretor', 'pago')
          AND date_part('month', created_at) = date_part('month', NOW())
          AND date_part('year', created_at) = date_part('year', NOW())`,
       [chapterId]

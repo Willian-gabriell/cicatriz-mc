@@ -17,7 +17,7 @@
             <span class="badge badge-secondary"><%= event.type %></span>
             <h1 style="margin:var(--space-2) 0 0;font-family:var(--ff-heading)"><%= event.title %></h1>
           </div>
-          <% if (member.permissions && (member.permissions.manage_events || member.role_level <= 3)) { %>
+          <% if (member.role_permissions && (member.role_permissions.manage_events || member.role_level <= 3)) { %>
             <div style="display:flex;gap:var(--space-2)">
               <a href="/events/<%= event.id %>/edit" class="btn btn-sm btn-secondary"><i data-lucide="edit" style="width:14px;height:14px"></i></a>
               <form method="POST" action="/events/<%= event.id %>/delete" data-confirm="Excluir este evento?">
@@ -104,7 +104,7 @@
           <p style="text-align:center;color:var(--c-text-muted)">Nenhum confirmado ainda</p>
         <% } %>
 
-        <% if (member.permissions && (member.permissions.manage_events || member.role_level <= 3)) { %>
+        <% if (member.role_permissions && (member.role_permissions.manage_events || member.role_level <= 3)) { %>
           <form method="POST" action="/events/<%= event.id %>/checkin" style="margin-top:var(--space-3)">
             <div style="display:flex;gap:var(--space-2)">
               <select name="member_id" class="form-select" style="flex:1;font-size:var(--fs-sm)">

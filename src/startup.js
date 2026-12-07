@@ -6,7 +6,8 @@ const bcrypt = require('bcryptjs');
 
 function ensureUploadDirs() {
   const dirs = [
-    path.join(__dirname, '../public/uploads/avatars')
+    path.join(__dirname, '../public/uploads/avatars'),
+    path.join(__dirname, '../public/uploads/posts')
   ];
   for (const dir of dirs) {
     if (!fs.existsSync(dir)) {

@@ -1,5 +1,5 @@
 const db = require('../../config/database');
-const asaas = require('../../config/asaas');
+const { asaasClient: asaas, asaasEnv } = require('../../config/asaas');
 
 // ===== Customer Management =====
 exports.getOrCreateAsaasCustomer = async (member) => {

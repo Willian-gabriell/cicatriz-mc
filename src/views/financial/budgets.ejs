@@ -15,8 +15,8 @@
   <% const categoryIcons = { manutencao:'wrench', evento:'calendar', administrativo:'briefcase', marketing:'megaphone', equipamento:'cog', outros:'layers' }; %>
 
   <% categories.forEach(cat => { %>
-    <% const budget = budgets.find(b => b.category === cat) || { limit_amount: 0, spent: 0 }; %>
-    <% const limit = parseFloat(budget.limit_amount || 0); %>
+    <% const budget = budgets.find(b => b.category === cat) || { monthly_limit: 0, spent: 0 }; %>
+    <% const limit = parseFloat(budget.monthly_limit || 0); %>
     <% const spent = parseFloat(budget.spent || 0); %>
     <% const pct = limit > 0 ? Math.min((spent / limit) * 100, 100) : 0; %>
     <% const barColor = pct > 90 ? '#ef4444' : pct > 70 ? '#eab308' : '#22c55e'; %>
@@ -40,14 +40,14 @@
           <span>Limite: <strong>R$ <%= limit.toFixed(2) %></strong></span>
         </div>
 
-        <% if (member.permissions && member.permissions.manage_treasury) { %>
+        <% if (member.role_permissions && member.role_permissions.manage_treasury) { %>
         <form method="POST" action="/financial/budgets" style="margin-top:var(--space-3);display:flex;gap:var(--space-2);align-items:flex-end">
           <input type="hidden" name="category" value="<%= cat %>">
           <input type="hidden" name="month" value="<%= new Date().getMonth() + 1 %>">
           <input type="hidden" name="year" value="<%= new Date().getFullYear() %>">
           <div class="form-group" style="flex:1;margin:0">
             <label class="form-label" style="font-size:var(--fs-xs)">Novo Limite (R$)</label>
-            <input type="text" name="limit_amount" class="form-input money-mask" value="<%= limit.toFixed(2) %>" style="font-size:var(--fs-sm)">
+            <input type="text" name="amount" class="form-input money-mask" value="<%= limit.toFixed(2) %>" style="font-size:var(--fs-sm)">
           </div>
           <button type="submit" class="btn btn-sm btn-primary">Salvar</button>
         </form>

@@ -150,8 +150,9 @@ exports.budgets = async (req, res) => {
     const now = new Date();
     const month = parseInt(req.query.month || now.getMonth() + 1);
     const year = parseInt(req.query.year || now.getFullYear());
+    const referenceMonth = `${year}-${String(month).padStart(2, '0')}`;
 
-    const budgets = await financialService.getBudgets(req.session.chapterId, month, year);
+    const budgets = await financialService.getBudgets(req.session.chapterId, referenceMonth);
 
     res.render('financial/budgets', {
       activePage: 'financial',
@@ -168,9 +169,10 @@ exports.budgets = async (req, res) => {
 
 exports.saveBudget = async (req, res) => {
   try {
-    const { category, month, year, amount, alert_percentage } = req.body;
-    await financialService.saveBudget(req.session.chapterId, category, month, year, parseFloat(amount), parseInt(alert_percentage));
-    await logAction(req.session.memberId, 'budget_saved', 'budgets', null, { category, month, year, amount });
+    const { category, month, year, amount } = req.body;
+    const referenceMonth = `${year}-${String(parseInt(month)).padStart(2, '0')}`;
+    await financialService.saveBudget(req.session.chapterId, category, referenceMonth, parseFloat(amount));
+    await logAction(req.session.memberId, 'budget_saved', 'budgets', null, { category, referenceMonth, amount });
     res.redirect(`/financial/budgets?month=${month}&year=${year}`);
   } catch (err) {
     console.error('Save budget error:', err);

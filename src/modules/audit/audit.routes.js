@@ -5,7 +5,7 @@ const { query } = require('../../config/database');
 
 router.use(requireAuth, loadMember);
 
-router.get('/', requireLevel(2), async (req, res) => {
+router.get('/', requireLevel(10), async (req, res) => {
   try {
     const page = parseInt(req.query.page) || 1;
     const limit = 50;

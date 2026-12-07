@@ -129,26 +129,17 @@ exports.createExpense = async (data, receiptFile) => {
     `INSERT INTO expenses (chapter_id, created_by, description, amount, category, receipt_url, status)
      VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING *`,
     [data.chapter_id, data.created_by || data.requested_by, data.description, data.amount, data.category, receiptUrl,
-     parseFloat(data.amount) > (data.approval_threshold || 500) ? 'pendente' : 'aprovada']
+     'pendente']
   );
 
   const expense = rows[0];
-
-  // If auto-approved (below threshold), add to cash flow
-  if (expense.status === 'aprovada') {
-    await db.query(
-      `INSERT INTO cash_flow (chapter_id, type, category, description, amount, date, created_by)
-       VALUES ($1, 'saida', $2, $3, $4, CURRENT_DATE, $5)`,
-      [data.chapter_id, data.category, data.description, data.amount, data.created_by || data.requested_by]
-    );
-  }
 
   return expense;
 };
 
 exports.analyzeExpense = async (id, treasureId, notes) => {
   await db.query(
-    `UPDATE expenses SET approved_by_treasure = $2, notes = $3, status = 'em_analise', updated_at = NOW() WHERE id = $1`,
+    `UPDATE expenses SET approved_by_treasure = $2, notes = $3, status = 'aprovado_tesoureiro', updated_at = NOW() WHERE id = $1`,
     [id, treasureId, notes]
   );
 };
@@ -158,7 +149,7 @@ exports.approveExpense = async (id, approverId) => {
   if (!expense) return;
 
   await db.query(
-    `UPDATE expenses SET approved_by_director = $2, paid_at = CURRENT_DATE, status = 'aprovada', updated_at = NOW() WHERE id = $1`,
+    `UPDATE expenses SET approved_by_director = $2, paid_at = CURRENT_DATE, status = 'pago', updated_at = NOW() WHERE id = $1`,
     [id, approverId]
   );
 
@@ -172,34 +163,34 @@ exports.approveExpense = async (id, approverId) => {
 
 exports.rejectExpense = async (id, approverId, reason) => {
   await db.query(
-    `UPDATE expenses SET approved_by_director = $2, status = 'rejeitada', rejected_reason = $3, updated_at = NOW() WHERE id = $1`,
+    `UPDATE expenses SET approved_by_director = $2, status = 'rejeitado', rejected_reason = $3, updated_at = NOW() WHERE id = $1`,
     [id, approverId, reason]
   );
 };
 
 // ===== Budgets =====
-exports.getBudgets = async (chapterId, month, year) => {
+exports.getBudgets = async (chapterId, referenceMonth) => {
+  // referenceMonth format: 'YYYY-MM'
   const { rows } = await db.query(
     `SELECT b.*,
        COALESCE((SELECT SUM(e.amount) FROM expenses e
          WHERE e.chapter_id = b.chapter_id AND e.category = b.category
-           AND e.status = 'aprovada'
-           AND date_part('month', e.created_at) = b.month
-           AND date_part('year', e.created_at) = b.year), 0) as spent
+           AND e.status IN ('aprovado_tesoureiro', 'aprovado_diretor', 'pago')
+           AND to_char(e.created_at, 'YYYY-MM') = b.reference_month), 0) as spent
      FROM budgets b
-     WHERE b.chapter_id = $1 AND b.month = $2 AND b.year = $3
+     WHERE b.chapter_id = $1 AND b.reference_month = $2
      ORDER BY b.category`,
-    [chapterId, month, year]
+    [chapterId, referenceMonth]
   );
   return rows;
 };
 
-exports.saveBudget = async (chapterId, category, month, year, amount, alertPercent) => {
+exports.saveBudget = async (chapterId, category, referenceMonth, monthlyLimit) => {
   await db.query(
-    `INSERT INTO budgets (chapter_id, category, month, year, amount, alert_percentage)
-     VALUES ($1, $2, $3, $4, $5, $6)
-     ON CONFLICT (chapter_id, category, month, year)
-     DO UPDATE SET amount = $5, alert_percentage = $6`,
-    [chapterId, category, month, year, amount, alertPercent || 80]
+    `INSERT INTO budgets (chapter_id, category, reference_month, monthly_limit)
+     VALUES ($1, $2, $3, $4)
+     ON CONFLICT (chapter_id, category, reference_month)
+     DO UPDATE SET monthly_limit = $4`,
+    [chapterId, category, referenceMonth, monthlyLimit]
   );
 };

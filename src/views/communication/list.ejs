@@ -4,7 +4,7 @@
       <h1 class="page-title">Comunicados</h1>
       <p class="page-subtitle">Avisos e informacoes oficiais</p>
     </div>
-    <% if (member.permissions && (member.permissions.manage_communications || member.role_level <= 3)) { %>
+    <% if (member.role_permissions && (member.role_permissions.manage_communications || member.role_level <= 3)) { %>
       <a href="/communications/new" class="btn btn-primary"><i data-lucide="plus" style="width:16px;height:16px"></i> Novo Comunicado</a>
     <% } %>
   </div>

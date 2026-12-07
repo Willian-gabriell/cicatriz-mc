@@ -20,9 +20,10 @@
         <select name="status" class="form-select">
           <option value="">Todos</option>
           <option value="pendente" <%= filters.status === 'pendente' ? 'selected' : '' %>>Pendente</option>
-          <option value="em_analise" <%= filters.status === 'em_analise' ? 'selected' : '' %>>Em Analise</option>
-          <option value="aprovada" <%= filters.status === 'aprovada' ? 'selected' : '' %>>Aprovada</option>
-          <option value="rejeitada" <%= filters.status === 'rejeitada' ? 'selected' : '' %>>Rejeitada</option>
+          <option value="aprovado_tesoureiro" <%= filters.status === 'aprovado_tesoureiro' ? 'selected' : '' %>>Em Analise</option>
+          <option value="aprovado_diretor" <%= filters.status === 'aprovado_diretor' ? 'selected' : '' %>>Aprovado</option>
+          <option value="pago" <%= filters.status === 'pago' ? 'selected' : '' %>>Pago</option>
+          <option value="rejeitado" <%= filters.status === 'rejeitado' ? 'selected' : '' %>>Rejeitado</option>
         </select>
       </div>
       <div class="form-group">
@@ -70,8 +71,9 @@
                 <td><%= exp.requester_name || '—' %></td>
                 <td style="text-align:right;font-weight:600">R$ <%= parseFloat(exp.amount).toFixed(2) %></td>
                 <td>
-                  <% const statusMap = { pendente: 'warning', em_analise: 'info', aprovada: 'success', rejeitada: 'danger' }; %>
-                  <span class="badge badge-<%= statusMap[exp.approval_status] || 'secondary' %>"><%= exp.approval_status %></span>
+                  <% const statusMap = { pendente: 'warning', aprovado_tesoureiro: 'info', aprovado_diretor: 'success', pago: 'success', rejeitado: 'danger' }; %>
+                  <% const statusLabel = { pendente:'Pendente', aprovado_tesoureiro:'Em Analise', aprovado_diretor:'Aprovado', pago:'Pago', rejeitado:'Rejeitado' }; %>
+                  <span class="badge badge-<%= statusMap[exp.status] || 'secondary' %>"><%= statusLabel[exp.status] || exp.status %></span>
                 </td>
                 <td style="text-align:center">
                   <a href="/financial/expenses/<%= exp.id %>" class="btn btn-sm btn-secondary">Ver</a>
