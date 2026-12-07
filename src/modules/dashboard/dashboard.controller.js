@@ -4,6 +4,18 @@ exports.index = async (req, res) => {
   try {
     const chapterId = req.session.chapterId;
 
+    // Buscar membro destaque separado (pode falhar se tabela nao existe ainda)
+    let featuredMember = null;
+    try {
+      const gamService = require('../gamification/gamification.service');
+      featuredMember = await gamService.getFeaturedMember(chapterId);
+      if (!featuredMember) {
+        featuredMember = await gamService.calculateFeaturedMember(chapterId);
+      }
+    } catch (e) {
+      console.log('Featured member not available:', e.message);
+    }
+
     const [stats, recentPayments, upcomingEvents, recentPosts, expensesByCategory, revenueVsExpense, balanceEvolution, delinquencyRanking, attendanceRanking, birthdaysThisMonth, membershipBadges] = await Promise.all([
       dashboardService.getStats(chapterId),
       dashboardService.getRecentPayments(chapterId),
@@ -27,6 +39,7 @@ exports.index = async (req, res) => {
       recentPosts,
       birthdaysThisMonth,
       membershipBadges,
+      featuredMember,
       chartData: {
         expensesByCategory,
         revenueVsExpense,
@@ -46,6 +59,7 @@ exports.index = async (req, res) => {
       recentPosts: [],
       birthdaysThisMonth: [],
       membershipBadges: [],
+      featuredMember: null,
       chartData: {
         expensesByCategory: [],
         revenueVsExpense: [],

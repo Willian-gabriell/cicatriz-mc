@@ -227,3 +227,103 @@ exports.getLeaderboard = async (chapterId) => {
 
   return ranking;
 };
+
+// === MEMBRO DESTAQUE DO MES ===
+
+exports.calculateFeaturedMember = async (chapterId) => {
+  const now = new Date();
+  const month = now.getMonth() + 1;
+  const year = now.getFullYear();
+
+  // Verificar se ja tem destaque desse mes
+  const existing = await db.query(
+    'SELECT fm.*, m.full_name, m.nickname, m.avatar_url FROM featured_members fm JOIN members m ON m.id = fm.member_id WHERE fm.chapter_id = $1 AND fm.month = $2 AND fm.year = $3',
+    [chapterId, month, year]
+  );
+  if (existing.rows.length > 0) return existing.rows[0];
+
+  // Calcular: quem mais acumulou pontos no mes atual
+  const startOfMonth = new Date(year, month - 1, 1).toISOString();
+  const endOfMonth = new Date(year, month, 0, 23, 59, 59).toISOString();
+
+  const result = await db.query(`
+    SELECT
+      ph.member_id,
+      SUM(ph.points) as points_earned,
+      m.full_name, m.nickname, m.avatar_url
+    FROM point_history ph
+    JOIN members m ON m.id = ph.member_id
+    WHERE m.chapter_id = $1
+      AND m.is_active = true
+      AND m.status = 'membro'
+      AND ph.created_at >= $2
+      AND ph.created_at <= $3
+      AND ph.points > 0
+    GROUP BY ph.member_id, m.full_name, m.nickname, m.avatar_url
+    ORDER BY points_earned DESC
+    LIMIT 1
+  `, [chapterId, startOfMonth, endOfMonth]);
+
+  if (result.rows.length === 0) return null;
+
+  const winner = result.rows[0];
+
+  // Contar rides e eventos do mes
+  const ridesRes = await db.query(`
+    SELECT COUNT(*) as cnt FROM event_attendance ea
+    JOIN events e ON e.id = ea.event_id
+    WHERE ea.member_id = $1 AND ea.checked_in = true
+      AND e.event_type = 'passeio'
+      AND e.start_date >= $2 AND e.start_date <= $3
+  `, [winner.member_id, startOfMonth, endOfMonth]);
+
+  const eventsRes = await db.query(`
+    SELECT COUNT(*) as cnt FROM event_attendance ea
+    JOIN events e ON e.id = ea.event_id
+    WHERE ea.member_id = $1 AND ea.checked_in = true
+      AND e.start_date >= $2 AND e.start_date <= $3
+  `, [winner.member_id, startOfMonth, endOfMonth]);
+
+  // Salvar
+  try {
+    await db.query(`
+      INSERT INTO featured_members (chapter_id, member_id, month, year, points_earned, rides_count, events_count)
+      VALUES ($1, $2, $3, $4, $5, $6, $7)
+      ON CONFLICT (chapter_id, month, year) DO UPDATE SET
+        member_id = $2, points_earned = $5, rides_count = $6, events_count = $7
+    `, [chapterId, winner.member_id, month, year,
+        parseInt(winner.points_earned),
+        parseInt(ridesRes.rows[0].cnt),
+        parseInt(eventsRes.rows[0].cnt)]);
+  } catch (e) {
+    console.error('Error saving featured member:', e.message);
+  }
+
+  return {
+    member_id: winner.member_id,
+    full_name: winner.full_name,
+    nickname: winner.nickname,
+    avatar_url: winner.avatar_url,
+    points_earned: parseInt(winner.points_earned),
+    rides_count: parseInt(ridesRes.rows[0].cnt),
+    events_count: parseInt(eventsRes.rows[0].cnt),
+    month,
+    year
+  };
+};
+
+exports.getFeaturedMember = async (chapterId) => {
+  const now = new Date();
+  const month = now.getMonth() + 1;
+  const year = now.getFullYear();
+
+  const { rows } = await db.query(`
+    SELECT fm.*, m.full_name, m.nickname, m.avatar_url, r.name as role_name
+    FROM featured_members fm
+    JOIN members m ON m.id = fm.member_id
+    LEFT JOIN roles r ON r.id = m.role_id
+    WHERE fm.chapter_id = $1 AND fm.month = $2 AND fm.year = $3
+  `, [chapterId, month, year]);
+
+  return rows[0] || null;
+};

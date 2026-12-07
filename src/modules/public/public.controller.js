@@ -23,7 +23,7 @@ exports.index = async (req, res) => {
     const leadersResult = await pool.query(`
       SELECT
         m.full_name,
-        m.road_name,
+        m.nickname as road_name,
         m.avatar_url,
         r.name as role_name,
         r.level,
@@ -120,7 +120,7 @@ exports.submitInterest = async (req, res) => {
     // Criar membro com status 'interessado'
     await pool.query(`
       INSERT INTO members (
-        full_name, road_name, email, phone, city, state,
+        full_name, nickname, email, phone, city, state,
         motorcycle_model, chapter_id, role_id,
         status, is_active
       ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, 'interessado', false)

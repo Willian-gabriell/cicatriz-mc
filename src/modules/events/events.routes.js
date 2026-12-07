@@ -14,6 +14,8 @@ router.get('/events/:id/edit', requirePermission('events', 'edit'), eventsContro
 router.post('/events/:id/edit', requirePermission('events', 'edit'), uploadImage.single('cover'), eventsController.update);
 router.post('/events/:id/attend', eventsController.toggleAttendance);
 router.post('/events/:id/checkin', requirePermission('events', 'edit'), eventsController.checkin);
+router.get('/events/:id/qr', requirePermission('events', 'edit'), eventsController.qrCheckin);
+router.get('/events/:id/qr-checkin', eventsController.selfCheckin);
 router.post('/events/:id/delete', requirePermission('events', 'delete'), eventsController.remove);
 
 // Gallery

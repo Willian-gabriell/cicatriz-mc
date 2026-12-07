@@ -118,6 +118,59 @@ exports.checkin = async (req, res) => {
   }
 };
 
+// QR Code - gera dados para check-in
+exports.qrCheckin = async (req, res) => {
+  try {
+    const eventId = req.params.id;
+    const event = await eventsService.getById(eventId);
+    if (!event) return res.status(404).json({ error: 'Evento nao encontrado' });
+
+    // URL de check-in que o QR aponta
+    const baseUrl = `${req.protocol}://${req.get('host')}`;
+    const checkinUrl = `${baseUrl}/events/${eventId}/qr-checkin`;
+
+    res.json({
+      success: true,
+      event: { id: event.id, title: event.title },
+      checkinUrl,
+      qrData: checkinUrl
+    });
+  } catch (err) {
+    console.error('QR checkin error:', err);
+    res.status(500).json({ error: 'Erro ao gerar QR Code' });
+  }
+};
+
+// Self check-in via QR Code (membro logado escaneia o QR)
+exports.selfCheckin = async (req, res) => {
+  try {
+    const eventId = req.params.id;
+    const memberId = req.session.memberId;
+
+    if (!memberId) {
+      req.session.toast = { type: 'error', message: 'Faca login para realizar o check-in' };
+      return res.redirect(`/login?redirect=/events/${eventId}/qr-checkin`);
+    }
+
+    // Primeiro confirmar presenca se nao confirmou
+    try {
+      await eventsService.toggleAttendance(eventId, memberId);
+    } catch (e) {
+      // Ja confirmou, ok
+    }
+
+    // Realizar check-in
+    await eventsService.checkin(eventId, memberId);
+
+    req.session.toast = { type: 'success', message: 'Check-in realizado com sucesso!' };
+    res.redirect(`/events/${eventId}`);
+  } catch (err) {
+    console.error('Self checkin error:', err);
+    req.session.toast = { type: 'error', message: 'Erro ao realizar check-in' };
+    res.redirect(`/events/${req.params.id}`);
+  }
+};
+
 exports.remove = async (req, res) => {
   try {
     await eventsService.remove(req.params.id);

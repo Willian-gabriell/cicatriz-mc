@@ -50,6 +50,43 @@
   </div>
 </div>
 
+<!-- Membro Destaque + Aniversariantes -->
+<% if (featuredMember) { %>
+<div class="card" style="margin-top:var(--space-6);border-left:4px solid var(--c-warning)">
+  <div class="card-body" style="display:flex;align-items:center;gap:var(--space-4);flex-wrap:wrap">
+    <div style="width:60px;height:60px;border-radius:50%;overflow:hidden;flex-shrink:0;border:3px solid var(--c-warning)">
+      <% if (featuredMember.avatar_url) { %>
+        <img src="<%= featuredMember.avatar_url %>" alt="" style="width:100%;height:100%;object-fit:cover">
+      <% } else { %>
+        <div style="width:100%;height:100%;background:var(--c-warning);display:flex;align-items:center;justify-content:center;color:#000;font-weight:700;font-size:1.3rem"><%= (featuredMember.nickname || featuredMember.full_name || '?').charAt(0).toUpperCase() %></div>
+      <% } %>
+    </div>
+    <div style="flex:1;min-width:200px">
+      <div style="display:flex;align-items:center;gap:var(--space-2);margin-bottom:4px">
+        <i data-lucide="star" style="width:20px;height:20px;color:var(--c-warning)"></i>
+        <span style="font-weight:700;color:var(--c-warning);text-transform:uppercase;font-size:0.75rem;letter-spacing:1px">Membro Destaque do Mes</span>
+      </div>
+      <h3 style="margin:0;font-size:1.2rem"><%= featuredMember.nickname || featuredMember.full_name %></h3>
+      <% if (featuredMember.role_name) { %><span class="text-muted" style="font-size:0.85rem"><%= featuredMember.role_name %></span><% } %>
+    </div>
+    <div style="display:flex;gap:var(--space-4);flex-wrap:wrap">
+      <div style="text-align:center">
+        <div style="font-size:1.3rem;font-weight:700;color:var(--c-warning)"><%= featuredMember.points_earned %></div>
+        <div class="text-muted" style="font-size:0.75rem">Pontos</div>
+      </div>
+      <div style="text-align:center">
+        <div style="font-size:1.3rem;font-weight:700"><%= featuredMember.rides_count %></div>
+        <div class="text-muted" style="font-size:0.75rem">Rides</div>
+      </div>
+      <div style="text-align:center">
+        <div style="font-size:1.3rem;font-weight:700"><%= featuredMember.events_count %></div>
+        <div class="text-muted" style="font-size:0.75rem">Eventos</div>
+      </div>
+    </div>
+  </div>
+</div>
+<% } %>
+
 <!-- Charts Row -->
 <div class="grid grid-2" style="margin-top: var(--space-6);">
   <!-- Despesas por Categoria (Pizza) -->
