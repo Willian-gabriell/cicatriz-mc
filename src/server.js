@@ -127,6 +127,14 @@ app.use('/audit', require('./modules/audit/audit.routes'));
 app.use('/', require('./modules/notifications/notifications.routes'));
 app.use('/', require('./modules/minutes/minutes.routes'));
 
+// Conduct page
+app.get('/conduct', require('./middleware/auth').requireAuth, require('./middleware/auth').loadMember, (req, res) => {
+  res.render('conduct/index', {
+    activePage: 'conduct',
+    breadcrumbs: [{ label: 'Codigo de Conduta' }]
+  });
+});
+
 // Root redirect
 app.get('/', (req, res) => {
   res.redirect(req.session.memberId ? '/dashboard' : '/login');
