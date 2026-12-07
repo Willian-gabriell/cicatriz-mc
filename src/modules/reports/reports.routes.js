@@ -9,7 +9,8 @@ router.use(requireAuth, loadMember);
 router.get('/api/reports/assembly', requirePermission('financial', 'read'), async (req, res) => {
   try {
     const month = req.query.month || new Date().toISOString().slice(0, 7);
-    const data = await reportsService.getAssemblyReport(req.session.chapterId, month);
+    const chapterId = req.session.chapterId || req.member.chapter_id;
+    const data = await reportsService.getAssemblyReport(chapterId, month);
     res.json(data);
   } catch (err) {
     console.error('Assembly report error:', err);

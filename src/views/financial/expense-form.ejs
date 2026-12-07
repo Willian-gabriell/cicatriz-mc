@@ -1,3 +1,5 @@
+<% layout('layouts/main') %>
+
 <div class="page-header">
   <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:var(--space-3)">
     <div>
@@ -10,7 +12,7 @@
 
 <div class="card" style="margin-top:var(--space-4);max-width:700px">
   <div class="card-body">
-    <form method="POST" action="/financial/expenses<%= expense ? '/' + expense.id : '' %>">
+    <form method="POST" action="/financial/expenses<%= expense ? '/' + expense.id : '/new' %>" enctype="multipart/form-data">
       <div class="form-group">
         <label class="form-label">Descricao *</label>
         <input type="text" name="description" class="form-input" required value="<%= expense ? expense.description : '' %>" placeholder="Ex: Combustivel para evento">
@@ -25,11 +27,13 @@
           <label class="form-label">Categoria *</label>
           <select name="category" class="form-select" required>
             <option value="">Selecione</option>
-            <option value="manutencao" <%= expense && expense.category === 'manutencao' ? 'selected' : '' %>>Manutencao</option>
-            <option value="evento" <%= expense && expense.category === 'evento' ? 'selected' : '' %>>Evento</option>
+            <option value="material" <%= expense && expense.category === 'material' ? 'selected' : '' %>>Material</option>
+            <option value="eventos" <%= expense && expense.category === 'eventos' ? 'selected' : '' %>>Eventos</option>
+            <option value="combustivel" <%= expense && expense.category === 'combustivel' ? 'selected' : '' %>>Combustivel</option>
+            <option value="sede" <%= expense && expense.category === 'sede' ? 'selected' : '' %>>Sede</option>
+            <option value="alimentacao" <%= expense && expense.category === 'alimentacao' ? 'selected' : '' %>>Alimentacao</option>
             <option value="administrativo" <%= expense && expense.category === 'administrativo' ? 'selected' : '' %>>Administrativo</option>
-            <option value="marketing" <%= expense && expense.category === 'marketing' ? 'selected' : '' %>>Marketing</option>
-            <option value="equipamento" <%= expense && expense.category === 'equipamento' ? 'selected' : '' %>>Equipamento</option>
+            <option value="coletes_patches" <%= expense && expense.category === 'coletes_patches' ? 'selected' : '' %>>Coletes & Patches</option>
             <option value="outros" <%= expense && expense.category === 'outros' ? 'selected' : '' %>>Outros</option>
           </select>
         </div>
