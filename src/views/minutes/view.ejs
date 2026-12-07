@@ -2,6 +2,7 @@
   <a href="/minutes" class="btn btn-secondary"><i data-lucide="arrow-left" style="width:16px;height:16px"></i> Voltar</a>
   <% if (member.permissions && (member.permissions.meeting_minutes === true || (member.permissions.meeting_minutes && member.permissions.meeting_minutes.create))) { %>
     <div style="display:flex;gap:var(--space-2)">
+      <button onclick="gerarPDFAta()" class="btn btn-secondary"><i data-lucide="download" style="width:16px;height:16px"></i> PDF</button>
       <a href="/minutes/<%= minute.id %>/edit" class="btn btn-secondary"><i data-lucide="edit" style="width:16px;height:16px"></i> Editar</a>
       <form method="POST" action="/minutes/<%= minute.id %>/delete" onsubmit="return confirm('Tem certeza que deseja excluir esta ata?')">
         <button type="submit" class="btn btn-danger"><i data-lucide="trash-2" style="width:16px;height:16px"></i></button>
@@ -54,3 +55,98 @@
     </div>
   </div>
 <% } %>
+
+<% contentFor('script') %>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+<script>
+function gerarPDFAta() {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF('p', 'mm', 'a4');
+  const W = 210, H = 297, M = 20;
+  const pw = W - 2*M;
+  let y = M;
+
+  // Header
+  doc.setFillColor(204, 0, 0);
+  doc.rect(0, 0, W, 35, 'F');
+  doc.setTextColor(255, 255, 255);
+  doc.setFontSize(18);
+  doc.setFont('helvetica', 'bold');
+  doc.text('CICATRIZ MC BRAZIL', W/2, 15, { align: 'center' });
+  doc.setFontSize(12);
+  doc.setFont('helvetica', 'normal');
+  doc.text('ATA DE REUNIAO', W/2, 25, { align: 'center' });
+
+  y = 45;
+  doc.setTextColor(0, 0, 0);
+
+  // Titulo
+  doc.setFontSize(14);
+  doc.setFont('helvetica', 'bold');
+  const titleLines = doc.splitTextToSize('<%= minute.title.replace(/'/g, "\\'") %>', pw);
+  doc.text(titleLines, M, y);
+  y += titleLines.length * 7 + 5;
+
+  // Metadados
+  doc.setFontSize(10);
+  doc.setFont('helvetica', 'normal');
+  doc.setTextColor(100, 100, 100);
+  doc.text('Autor: <%= (minute.author_nickname || minute.author_name).replace(/'/g, "\\'") %>', M, y); y += 5;
+  doc.text('Data: <%= new Date(minute.created_at).toLocaleDateString("pt-BR", { day:"numeric", month:"long", year:"numeric" }) %>', M, y); y += 5;
+  <% if (minute.event_title) { %>
+  doc.text('Evento: <%= minute.event_title.replace(/'/g, "\\'") %> (<%= new Date(minute.event_date).toLocaleDateString("pt-BR") %>)', M, y); y += 5;
+  <% } %>
+
+  y += 3;
+  doc.setDrawColor(204, 0, 0);
+  doc.line(M, y, W - M, y);
+  y += 8;
+
+  // Conteudo
+  doc.setTextColor(40, 40, 40);
+  doc.setFontSize(10);
+  const content = `<%= minute.content.replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\n/g, '\\n').replace(/\r/g, '') %>`;
+  const contentLines = doc.splitTextToSize(content, pw);
+  contentLines.forEach(line => {
+    if (y > H - 25) { doc.addPage(); y = M; }
+    doc.text(line, M, y);
+    y += 5;
+  });
+
+  // Presentes
+  <% if (attendees && attendees.length > 0) { %>
+  y += 8;
+  if (y > H - 40) { doc.addPage(); y = M; }
+  doc.setDrawColor(204, 0, 0);
+  doc.line(M, y, W - M, y);
+  y += 8;
+  doc.setFontSize(12);
+  doc.setFont('helvetica', 'bold');
+  doc.setTextColor(204, 0, 0);
+  doc.text('PRESENTES (<%= attendees.length %>)', M, y);
+  y += 7;
+  doc.setFontSize(10);
+  doc.setFont('helvetica', 'normal');
+  doc.setTextColor(60, 60, 60);
+  <% attendees.forEach(att => { %>
+  if (y > H - 15) { doc.addPage(); y = M; }
+  doc.text('• <%= (att.nickname || att.full_name).replace(/'/g, "\\'") %> — <%= att.role_name %>', M, y);
+  y += 5;
+  <% }); %>
+  <% } %>
+
+  // Rodape
+  y += 10;
+  if (y > H - 30) { doc.addPage(); y = M; }
+  doc.setDrawColor(200, 200, 200);
+  doc.line(M, y, W - M, y);
+  y += 8;
+  doc.setFontSize(8);
+  doc.setTextColor(150, 150, 150);
+  doc.text('"Lealdade, Respeito e Irmandade"', W/2, y, { align: 'center' });
+  y += 4;
+  doc.text('Cicatriz MC Brazil — Documento gerado em ' + new Date().toLocaleDateString('pt-BR'), W/2, y, { align: 'center' });
+
+  doc.save('Ata_CicatrizMC_<%= minute.id.substring(0,8) %>.pdf');
+}
+</script>
