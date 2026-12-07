@@ -59,7 +59,8 @@ exports.newForm = async (req, res) => {
 
 exports.create = async (req, res) => {
   try {
-    const attendees = Array.isArray(req.body.attendees) ? req.body.attendees : (req.body.attendees ? [req.body.attendees] : []);
+    const rawAttendees = Array.isArray(req.body.attendees) ? req.body.attendees : (req.body.attendees ? [req.body.attendees] : []);
+    const attendees = rawAttendees.filter(a => a && a.trim() !== '');
 
     const minute = await minutesService.create({
       chapter_id: req.session.chapterId,
@@ -119,7 +120,8 @@ exports.editForm = async (req, res) => {
 
 exports.update = async (req, res) => {
   try {
-    const attendees = Array.isArray(req.body.attendees) ? req.body.attendees : (req.body.attendees ? [req.body.attendees] : []);
+    const rawAttendees = Array.isArray(req.body.attendees) ? req.body.attendees : (req.body.attendees ? [req.body.attendees] : []);
+    const attendees = rawAttendees.filter(a => a && a.trim() !== '');
 
     await minutesService.update(req.params.id, {
       title: req.body.title,
