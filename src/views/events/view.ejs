@@ -73,6 +73,23 @@
       </div>
     </div>
 
+    <!-- Previsao do Tempo -->
+    <% if (event.location_lat && event.location_lng && new Date(event.start_date) >= new Date(Date.now() - 86400000)) { %>
+    <div class="card" id="weatherCard" style="margin-bottom:var(--space-4);display:none">
+      <div class="card-header" style="padding:var(--space-2) var(--space-3)">
+        <h3 style="margin:0;display:flex;align-items:center;gap:var(--space-2);font-size:var(--fs-sm)">
+          <i data-lucide="cloud-sun" style="width:16px;height:16px;color:var(--c-primary)"></i>
+          Previsão do Tempo
+        </h3>
+      </div>
+      <div class="card-body" id="weatherBody" style="padding:var(--space-3)">
+        <div style="text-align:center;color:var(--c-text-muted)">
+          <i data-lucide="loader" style="width:20px;height:20px;animation:spin 1s linear infinite"></i>
+        </div>
+      </div>
+    </div>
+    <% } %>
+
     <!-- Attendees -->
     <div class="card">
       <div class="card-header">
@@ -250,6 +267,7 @@
 .gallery-caption { position: absolute; bottom: 0; left: 0; right: 0; background: linear-gradient(transparent, rgba(0,0,0,.7)); padding: var(--space-2); color: #fff; font-size: var(--fs-xs); }
 .gallery-delete { position: absolute; top: 8px; right: 8px; background: rgba(0,0,0,.6); border: none; color: #fff; border-radius: 50%; width: 32px; height: 32px; display: none; align-items: center; justify-content: center; cursor: pointer; }
 .gallery-item:hover .gallery-delete { display: flex; }
+@keyframes spin { to { transform: rotate(360deg); } }
 </style>
 
 <!-- QR Code Modal -->
@@ -355,4 +373,96 @@ async function deletePhoto(id) {
     else if (window.showToast) showToast('Erro ao excluir foto', 'error');
   } catch { if (window.showToast) showToast('Erro ao excluir foto', 'error'); }
 }
+
+// Previsao do tempo via Open-Meteo (gratuito, sem API key)
+<% if (event.location_lat && event.location_lng) { %>
+(async function loadWeather() {
+  const card = document.getElementById('weatherCard');
+  const body = document.getElementById('weatherBody');
+  if (!card || !body) return;
+
+  const lat = <%= event.location_lat %>;
+  const lng = <%= event.location_lng %>;
+  const eventDate = '<%= new Date(event.start_date).toISOString().split("T")[0] %>';
+
+  const weatherCodes = {
+    0: { icon: 'sun', label: 'Céu limpo', color: '#f59e0b' },
+    1: { icon: 'sun', label: 'Principalmente limpo', color: '#f59e0b' },
+    2: { icon: 'cloud-sun', label: 'Parcialmente nublado', color: '#6b7280' },
+    3: { icon: 'cloud', label: 'Nublado', color: '#6b7280' },
+    45: { icon: 'cloud-fog', label: 'Neblina', color: '#9ca3af' },
+    48: { icon: 'cloud-fog', label: 'Neblina com geada', color: '#9ca3af' },
+    51: { icon: 'cloud-drizzle', label: 'Garoa leve', color: '#3b82f6' },
+    53: { icon: 'cloud-drizzle', label: 'Garoa moderada', color: '#3b82f6' },
+    55: { icon: 'cloud-drizzle', label: 'Garoa intensa', color: '#2563eb' },
+    61: { icon: 'cloud-rain', label: 'Chuva leve', color: '#3b82f6' },
+    63: { icon: 'cloud-rain', label: 'Chuva moderada', color: '#2563eb' },
+    65: { icon: 'cloud-rain', label: 'Chuva forte', color: '#1d4ed8' },
+    71: { icon: 'snowflake', label: 'Neve leve', color: '#93c5fd' },
+    73: { icon: 'snowflake', label: 'Neve moderada', color: '#60a5fa' },
+    75: { icon: 'snowflake', label: 'Neve intensa', color: '#3b82f6' },
+    80: { icon: 'cloud-rain', label: 'Pancadas leves', color: '#3b82f6' },
+    81: { icon: 'cloud-rain', label: 'Pancadas moderadas', color: '#2563eb' },
+    82: { icon: 'cloud-rain', label: 'Pancadas violentas', color: '#1d4ed8' },
+    95: { icon: 'cloud-lightning', label: 'Tempestade', color: '#7c3aed' },
+    96: { icon: 'cloud-lightning', label: 'Tempestade com granizo leve', color: '#7c3aed' },
+    99: { icon: 'cloud-lightning', label: 'Tempestade com granizo', color: '#6d28d9' }
+  };
+
+  try {
+    const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lng}&daily=weathercode,temperature_2m_max,temperature_2m_min,precipitation_probability_max,windspeed_10m_max&timezone=America/Sao_Paulo&start_date=${eventDate}&end_date=${eventDate}`;
+    const res = await fetch(url);
+    if (!res.ok) throw new Error('API error');
+    const data = await res.json();
+
+    if (!data.daily || !data.daily.time || data.daily.time.length === 0) {
+      card.style.display = 'none';
+      return;
+    }
+
+    const d = data.daily;
+    const code = d.weathercode[0];
+    const weather = weatherCodes[code] || { icon: 'cloud', label: 'Sem dados', color: '#6b7280' };
+    const tMax = Math.round(d.temperature_2m_max[0]);
+    const tMin = Math.round(d.temperature_2m_min[0]);
+    const precip = d.precipitation_probability_max[0] || 0;
+    const wind = Math.round(d.windspeed_10m_max[0]);
+
+    let alertHtml = '';
+    if (precip > 60) {
+      alertHtml = `<div style="background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.3);border-radius:var(--radius);padding:var(--space-2);margin-top:var(--space-2);font-size:var(--fs-xs);color:#ef4444;display:flex;align-items:center;gap:6px">
+        <i data-lucide="alert-triangle" style="width:14px;height:14px;flex-shrink:0"></i>
+        <span>Alta probabilidade de chuva! Considere um plano B.</span>
+      </div>`;
+    } else if (wind > 40) {
+      alertHtml = `<div style="background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.3);border-radius:var(--radius);padding:var(--space-2);margin-top:var(--space-2);font-size:var(--fs-xs);color:#f59e0b;display:flex;align-items:center;gap:6px">
+        <i data-lucide="wind" style="width:14px;height:14px;flex-shrink:0"></i>
+        <span>Ventos fortes previstos. Cuidado nas estradas!</span>
+      </div>`;
+    }
+
+    body.innerHTML = `
+      <div style="display:flex;align-items:center;gap:var(--space-3)">
+        <div style="text-align:center">
+          <i data-lucide="${weather.icon}" style="width:40px;height:40px;color:${weather.color}"></i>
+          <div style="font-size:var(--fs-xs);color:var(--c-text-muted);margin-top:2px">${weather.label}</div>
+        </div>
+        <div style="flex:1">
+          <div style="font-size:1.5rem;font-weight:700;line-height:1">${tMax}°<span style="font-size:0.9rem;color:var(--c-text-muted);font-weight:400">/${tMin}°C</span></div>
+          <div style="display:flex;gap:var(--space-3);margin-top:var(--space-1);font-size:var(--fs-xs);color:var(--c-text-muted)">
+            <span style="display:flex;align-items:center;gap:3px"><i data-lucide="droplets" style="width:12px;height:12px"></i> ${precip}%</span>
+            <span style="display:flex;align-items:center;gap:3px"><i data-lucide="wind" style="width:12px;height:12px"></i> ${wind} km/h</span>
+          </div>
+        </div>
+      </div>
+      ${alertHtml}
+    `;
+    card.style.display = '';
+    if (window.lucide) lucide.createIcons();
+  } catch (err) {
+    console.warn('Weather fetch error:', err);
+    card.style.display = 'none';
+  }
+})();
+<% } %>
 </script>
