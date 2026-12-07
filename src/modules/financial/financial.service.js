@@ -239,7 +239,7 @@ exports.getTransparencyData = async (chapterId) => {
       COUNT(*) FILTER (WHERE status = 'pago') as pagos,
       COUNT(*) FILTER (WHERE status = 'atrasado') as atrasados,
       COUNT(*) FILTER (WHERE status = 'pendente') as pendentes
-     FROM boletos
+     FROM contributions
      WHERE chapter_id = $1
        AND date_part('month', due_date) = $2
        AND date_part('year', due_date) = $3`,
