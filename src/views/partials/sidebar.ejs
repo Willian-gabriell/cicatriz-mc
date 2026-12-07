@@ -82,6 +82,17 @@
       </a>
     </div>
 
+    <!-- Disciplina - somente diretoria (level <= 40) -->
+    <% if (typeof member !== 'undefined' && member && (member.role_permissions?.all || member.role_permissions?.members || member.role_level <= 40)) { %>
+    <div class="nav-section">
+      <div class="nav-section-title">Disciplina</div>
+      <a href="/discipline" class="nav-item <%= typeof activePage !== 'undefined' && activePage === 'discipline' ? 'active' : '' %>">
+        <i data-lucide="gavel" class="nav-icon"></i>
+        Advertencias
+      </a>
+    </div>
+    <% } %>
+
     <!-- Admin -->
     <% if (typeof member !== 'undefined' && member && (member.role_permissions?.all || member.role_permissions?.settings)) { %>
     <div class="nav-section">

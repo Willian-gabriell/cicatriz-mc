@@ -1,0 +1,75 @@
+<div class="page-header">
+  <h1 class="page-title"><i data-lucide="shield-alert" style="width:28px;height:28px;color:var(--c-primary)"></i> Nova Ocorrencia</h1>
+  <p class="page-subtitle">Registrar advertencia, suspensao ou expulsao</p>
+</div>
+
+<div class="card" style="max-width:700px">
+  <div class="card-body">
+    <form method="POST" action="/discipline">
+      <div class="form-group">
+        <label class="form-label">Membro *</label>
+        <select name="member_id" class="form-select" required>
+          <option value="">Selecione o membro</option>
+          <% members.forEach(m => { %>
+            <option value="<%= m.id %>" <%= preselectedMember === m.id ? 'selected' : '' %>><%= m.nickname ? m.nickname + ' (' + m.full_name + ')' : m.full_name %></option>
+          <% }) %>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Tipo de Ocorrencia *</label>
+        <select name="type" id="warningType" class="form-select" required onchange="toggleSuspension()">
+          <option value="verbal">Advertencia Verbal</option>
+          <option value="formal">Advertencia Formal</option>
+          <option value="suspensao">Suspensao</option>
+          <option value="expulsao">Expulsao</option>
+        </select>
+      </div>
+
+      <div id="suspensionFields" style="display:none">
+        <div class="form-group">
+          <label class="form-label">Suspenso ate *</label>
+          <input type="date" name="suspended_until" class="form-input">
+          <span class="form-hint">Data em que a suspensao sera encerrada</span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Motivo *</label>
+        <input type="text" name="reason" class="form-input" required placeholder="Ex: Ausencia injustificada em reuniao obrigatoria">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Detalhes</label>
+        <textarea name="details" class="form-textarea" rows="4" placeholder="Descreva os detalhes da ocorrencia, testemunhas, etc."></textarea>
+      </div>
+
+      <div id="expulsionWarning" style="display:none;padding:var(--space-3);background:rgba(255,0,0,0.1);border:1px solid rgba(255,0,0,0.3);border-radius:var(--r-md);margin-bottom:var(--space-4)">
+        <p style="color:#FF0000;font-weight:700;margin:0"><i data-lucide="alert-triangle" style="width:16px;height:16px;display:inline"></i> ATENCAO: A expulsao e irreversivel e desativara o membro permanentemente.</p>
+      </div>
+
+      <div style="display:flex;gap:var(--space-3)">
+        <button type="submit" class="btn btn-primary">Registrar Ocorrencia</button>
+        <a href="/discipline" class="btn btn-ghost">Cancelar</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<style>
+.page-title { font-family:var(--ff-display);font-size:var(--fs-3xl);font-weight:700;display:flex;align-items:center;gap:var(--space-2) }
+.page-subtitle { color:var(--c-text-muted);margin-top:var(--space-1) }
+</style>
+
+<script>
+function toggleSuspension() {
+  const type = document.getElementById('warningType').value;
+  document.getElementById('suspensionFields').style.display = type === 'suspensao' ? 'block' : 'none';
+  document.getElementById('expulsionWarning').style.display = type === 'expulsao' ? 'block' : 'none';
+  if (type === 'suspensao') {
+    document.querySelector('[name="suspended_until"]').required = true;
+  } else {
+    document.querySelector('[name="suspended_until"]').required = false;
+  }
+}
+</script>

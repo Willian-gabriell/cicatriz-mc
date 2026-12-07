@@ -1,0 +1,128 @@
+<div class="page-header" style="display:flex;justify-content:space-between;align-items:center">
+  <div>
+    <h1 class="page-title"><i data-lucide="shield-alert" style="width:28px;height:28px;color:var(--c-primary)"></i> Disciplina</h1>
+    <p class="page-subtitle">Advertencias, suspensoes e ocorrencias</p>
+  </div>
+  <a href="/discipline/new" class="btn btn-primary"><i data-lucide="plus" style="width:16px;height:16px"></i> Nova Ocorrencia</a>
+</div>
+
+<!-- Filters -->
+<div class="card" style="margin-bottom:var(--space-4)">
+  <div class="card-body" style="padding:var(--space-3) var(--space-4)">
+    <form method="GET" action="/discipline" style="display:flex;gap:var(--space-3);flex-wrap:wrap;align-items:end">
+      <div class="form-group" style="margin:0;min-width:150px">
+        <label class="form-label" style="font-size:var(--fs-xs)">Tipo</label>
+        <select name="type" class="form-select">
+          <option value="">Todos</option>
+          <option value="verbal" <%= filters.type === 'verbal' ? 'selected' : '' %>>Verbal</option>
+          <option value="formal" <%= filters.type === 'formal' ? 'selected' : '' %>>Formal</option>
+          <option value="suspensao" <%= filters.type === 'suspensao' ? 'selected' : '' %>>Suspensao</option>
+          <option value="expulsao" <%= filters.type === 'expulsao' ? 'selected' : '' %>>Expulsao</option>
+        </select>
+      </div>
+      <div class="form-group" style="margin:0;min-width:200px">
+        <label class="form-label" style="font-size:var(--fs-xs)">Membro</label>
+        <select name="member_id" class="form-select">
+          <option value="">Todos</option>
+          <% members.forEach(m => { %>
+            <option value="<%= m.id %>" <%= filters.member_id === m.id ? 'selected' : '' %>><%= m.nickname || m.full_name %></option>
+          <% }) %>
+        </select>
+      </div>
+      <button type="submit" class="btn btn-secondary btn-sm">Filtrar</button>
+    </form>
+  </div>
+</div>
+
+<!-- Stats -->
+<div class="grid grid-4" style="margin-bottom:var(--space-4)">
+  <%
+    const countByType = { verbal: 0, formal: 0, suspensao: 0, expulsao: 0 };
+    warnings.forEach(w => { if (countByType[w.type] !== undefined) countByType[w.type]++; });
+  %>
+  <div class="stat-card stat-card--info" style="padding:var(--space-3)">
+    <div class="stat-card-info" style="text-align:center">
+      <div class="stat-card-value" style="font-size:var(--fs-xl)"><%= total %></div>
+      <div class="stat-card-label" style="font-size:var(--fs-xs)">Total</div>
+    </div>
+  </div>
+  <div class="stat-card" style="padding:var(--space-3);border-left:3px solid #F5A623">
+    <div class="stat-card-info" style="text-align:center">
+      <div class="stat-card-value" style="font-size:var(--fs-xl);color:#F5A623"><%= countByType.verbal + countByType.formal %></div>
+      <div class="stat-card-label" style="font-size:var(--fs-xs)">Advertencias</div>
+    </div>
+  </div>
+  <div class="stat-card" style="padding:var(--space-3);border-left:3px solid var(--c-primary)">
+    <div class="stat-card-info" style="text-align:center">
+      <div class="stat-card-value" style="font-size:var(--fs-xl);color:var(--c-primary)"><%= countByType.suspensao %></div>
+      <div class="stat-card-label" style="font-size:var(--fs-xs)">Suspensoes</div>
+    </div>
+  </div>
+  <div class="stat-card" style="padding:var(--space-3);border-left:3px solid #FF0000">
+    <div class="stat-card-info" style="text-align:center">
+      <div class="stat-card-value" style="font-size:var(--fs-xl);color:#FF0000"><%= countByType.expulsao %></div>
+      <div class="stat-card-label" style="font-size:var(--fs-xs)">Expulsoes</div>
+    </div>
+  </div>
+</div>
+
+<!-- Warnings List -->
+<div class="card">
+  <div class="card-body" style="padding:0">
+    <% if (warnings.length === 0) { %>
+      <div class="empty-state" style="padding:var(--space-8)">
+        <i data-lucide="shield-check" class="empty-icon" style="color:var(--c-success)"></i>
+        <p>Nenhuma ocorrencia registrada</p>
+      </div>
+    <% } else { %>
+      <div class="table-container">
+        <table class="table">
+          <thead>
+            <tr><th>Membro</th><th>Tipo</th><th>Motivo</th><th>Emitido por</th><th>Data</th><th>Status</th><th></th></tr>
+          </thead>
+          <tbody>
+            <% warnings.forEach(w => { %>
+              <tr>
+                <td>
+                  <div style="display:flex;align-items:center;gap:var(--space-2)">
+                    <% if (w.member_avatar) { %>
+                      <img src="<%= w.member_avatar %>" class="avatar avatar-sm" alt="">
+                    <% } else { %>
+                      <div class="avatar avatar-sm avatar-placeholder"><%= (w.member_nickname || w.member_name).charAt(0) %></div>
+                    <% } %>
+                    <span><%= w.member_nickname || w.member_name %></span>
+                  </div>
+                </td>
+                <td>
+                  <span class="badge badge-<%= w.type === 'verbal' ? 'warning' : w.type === 'formal' ? 'warning' : w.type === 'suspensao' ? 'danger' : 'danger' %>"
+                    style="<%= w.type === 'expulsao' ? 'background:#FF0000;color:#fff' : '' %>">
+                    <% if (w.type === 'verbal') { %>Verbal
+                    <% } else if (w.type === 'formal') { %>Formal
+                    <% } else if (w.type === 'suspensao') { %>Suspensao
+                    <% } else { %>Expulsao<% } %>
+                  </span>
+                </td>
+                <td style="max-width:250px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><%= w.reason %></td>
+                <td class="text-muted"><%= w.issuer_nickname || w.issuer_name %></td>
+                <td class="text-muted"><%= new Date(w.created_at).toLocaleDateString('pt-BR') %></td>
+                <td>
+                  <% if (w.resolved) { %>
+                    <span class="badge badge-success">Resolvido</span>
+                  <% } else { %>
+                    <span class="badge badge-warning">Ativo</span>
+                  <% } %>
+                </td>
+                <td><a href="/discipline/<%= w.id %>" class="btn btn-ghost btn-sm">Ver</a></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    <% } %>
+  </div>
+</div>
+
+<style>
+.page-title { font-family:var(--ff-display);font-size:var(--fs-3xl);font-weight:700;display:flex;align-items:center;gap:var(--space-2) }
+.page-subtitle { color:var(--c-text-muted);margin-top:var(--space-1) }
+</style>

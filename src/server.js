@@ -131,13 +131,32 @@ app.use('/audit', require('./modules/audit/audit.routes'));
 app.use('/', require('./modules/notifications/notifications.routes'));
 app.use('/', require('./modules/minutes/minutes.routes'));
 app.use('/', require('./modules/reports/reports.routes'));
+app.use('/', require('./modules/discipline/discipline.routes'));
 
 // Conduct page
 app.get('/conduct', require('./middleware/auth').requireAuth, require('./middleware/auth').loadMember, (req, res) => {
   res.render('conduct/index', {
     activePage: 'conduct',
+    member: req.member,
     breadcrumbs: [{ label: 'Codigo de Conduta' }]
   });
+});
+
+// Conduct signing
+app.post('/conduct/sign', require('./middleware/auth').requireAuth, require('./middleware/auth').loadMember, async (req, res) => {
+  try {
+    const db = require('./config/database');
+    await db.query(
+      'UPDATE members SET conduct_signed = true, conduct_signed_at = NOW() WHERE id = $1',
+      [req.session.memberId]
+    );
+    req.session.toast = { type: 'success', message: 'Codigo de Conduta assinado com sucesso!' };
+    res.redirect('/conduct');
+  } catch (err) {
+    console.error('[CONDUCT] Erro ao assinar:', err);
+    req.session.toast = { type: 'error', message: 'Erro ao assinar o codigo de conduta.' };
+    res.redirect('/conduct');
+  }
 });
 
 // Root redirect
