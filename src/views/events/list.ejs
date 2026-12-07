@@ -13,10 +13,10 @@
 <!-- Filters -->
 <div class="tabs" style="margin-top:var(--space-4)">
   <a href="/events" class="tab<%= !filters.type ? ' active' : '' %>">Todos</a>
-  <a href="/events?type=ride" class="tab<%= filters.type === 'ride' ? ' active' : '' %>">Rides</a>
-  <a href="/events?type=encontro" class="tab<%= filters.type === 'encontro' ? ' active' : '' %>">Encontros</a>
+  <a href="/events?type=passeio" class="tab<%= filters.type === 'passeio' ? ' active' : '' %>">Passeios</a>
   <a href="/events?type=reuniao" class="tab<%= filters.type === 'reuniao' ? ' active' : '' %>">Reunioes</a>
   <a href="/events?type=confraternizacao" class="tab<%= filters.type === 'confraternizacao' ? ' active' : '' %>">Confraternizacoes</a>
+  <a href="/events?type=assembleia" class="tab<%= filters.type === 'assembleia' ? ' active' : '' %>">Assembleias</a>
 </div>
 
 <!-- Events Grid -->
@@ -31,7 +31,7 @@
           <div class="event-cover" style="background-image:url('<%= event.cover_url %>')"></div>
         <% } else { %>
           <div class="event-cover event-cover-placeholder">
-            <i data-lucide="<%= event.type === 'ride' ? 'bike' : event.type === 'reuniao' ? 'users' : 'calendar' %>" style="width:48px;height:48px"></i>
+            <i data-lucide="<%= event.type === 'passeio' ? 'bike' : event.type === 'reuniao' ? 'users' : event.type === 'assembleia' ? 'landmark' : 'calendar' %>" style="width:48px;height:48px"></i>
           </div>
         <% } %>
         <div class="event-info">
