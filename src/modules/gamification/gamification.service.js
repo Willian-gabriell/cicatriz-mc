@@ -114,8 +114,8 @@ exports.getMemberStats = async (memberId) => {
 
   // Payment streak (consecutive months paid)
   const paymentRes = await db.query(
-    `SELECT COUNT(*) as paid_count FROM billings
-     WHERE member_id = $1 AND payment_status = 'pago'`,
+    `SELECT COUNT(*) as paid_count FROM contributions
+     WHERE member_id = $1 AND status = 'pago'`,
     [memberId]
   );
 
