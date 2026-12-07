@@ -16,4 +16,8 @@ router.post('/events/:id/attend', eventsController.toggleAttendance);
 router.post('/events/:id/checkin', requirePermission('events', 'edit'), eventsController.checkin);
 router.post('/events/:id/delete', requirePermission('events', 'delete'), eventsController.remove);
 
+// Gallery
+router.post('/events/:id/photos', uploadImage.array('photos', 10), eventsController.uploadPhotos);
+router.delete('/events/:id/photos/:photoId', eventsController.deletePhoto);
+
 module.exports = router;

@@ -1,5 +1,7 @@
 const eventsService = require('./events.service');
 const { logAction } = require('../../utils/audit');
+const { uploadFile, deleteFile } = require('../../config/storage');
+const { compressImage } = require('../../middleware/upload');
 
 exports.list = async (req, res) => {
   try {
@@ -27,13 +29,15 @@ exports.view = async (req, res) => {
 
     const attendees = await eventsService.getAttendees(event.id);
     const userAttendance = attendees.find(a => a.member_id === req.session.memberId);
+    const photos = await eventsService.getPhotos(event.id);
 
     res.render('events/view', {
       activePage: 'events',
       breadcrumbs: [{ label: 'Eventos', url: '/events' }, { label: event.title }],
       event,
       attendees,
-      userAttendance
+      userAttendance,
+      photos
     });
   } catch (err) {
     console.error('Event view error:', err);
@@ -122,5 +126,75 @@ exports.remove = async (req, res) => {
   } catch (err) {
     console.error('Delete event error:', err);
     res.redirect('/events');
+  }
+};
+
+// ===== Gallery =====
+
+exports.uploadPhotos = async (req, res) => {
+  try {
+    if (!req.files || req.files.length === 0) {
+      return res.status(400).json({ error: 'Nenhuma foto enviada' });
+    }
+
+    const uploaded = [];
+    for (const file of req.files) {
+      const compressed = await compressImage(file.buffer, {
+        maxWidth: 1920,
+        maxHeight: 1920,
+        quality: 85,
+      });
+
+      const { key, url } = await uploadFile(compressed, file.originalname, 'event_photo');
+
+      const photo = await eventsService.addPhoto({
+        eventId: req.params.id,
+        memberId: req.session.memberId,
+        photoUrl: url,
+        storageKey: key,
+        caption: req.body.caption || null,
+      });
+
+      uploaded.push(photo);
+    }
+
+    res.json({ success: true, photos: uploaded });
+  } catch (err) {
+    console.error('Upload photo error:', err);
+    res.status(500).json({ error: 'Erro ao enviar foto: ' + err.message });
+  }
+};
+
+exports.deletePhoto = async (req, res) => {
+  try {
+    const photo = await eventsService.getPhotoById(req.params.photoId);
+    if (!photo) {
+      return res.status(404).json({ error: 'Foto nao encontrada' });
+    }
+
+    // Apenas o autor ou cargos com level <= 40 podem deletar
+    const isAuthor = photo.member_id === req.session.memberId;
+    const hasPermission = req.session.roleLevel <= 40 || (req.session.rolePermissions && req.session.rolePermissions.all);
+
+    if (!isAuthor && !hasPermission) {
+      return res.status(403).json({ error: 'Sem permissao para deletar esta foto' });
+    }
+
+    // Deletar do R2
+    if (photo.storage_key) {
+      try {
+        await deleteFile(photo.storage_key);
+      } catch (storageErr) {
+        console.error('Erro ao deletar do R2:', storageErr);
+      }
+    }
+
+    // Deletar do banco
+    await eventsService.deletePhoto(req.params.photoId);
+
+    res.json({ success: true });
+  } catch (err) {
+    console.error('Delete photo error:', err);
+    res.status(500).json({ error: 'Erro ao deletar foto' });
   }
 };

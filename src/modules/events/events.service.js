@@ -137,6 +137,40 @@ exports.checkin = async (eventId, memberId) => {
 };
 
 exports.remove = async (id) => {
+  await db.query('DELETE FROM event_photos WHERE event_id = $1', [id]);
   await db.query('DELETE FROM event_attendance WHERE event_id = $1', [id]);
   await db.query('DELETE FROM events WHERE id = $1', [id]);
+};
+
+// ===== Gallery =====
+
+exports.getPhotos = async (eventId) => {
+  const { rows } = await db.query(
+    `SELECT ep.*, m.full_name, m.nickname
+     FROM event_photos ep
+     JOIN members m ON m.id = ep.member_id
+     WHERE ep.event_id = $1
+     ORDER BY ep.created_at DESC`,
+    [eventId]
+  );
+  return rows;
+};
+
+exports.addPhoto = async ({ eventId, memberId, photoUrl, storageKey, caption }) => {
+  const { rows } = await db.query(
+    `INSERT INTO event_photos (event_id, member_id, photo_url, storage_key, caption)
+     VALUES ($1, $2, $3, $4, $5) RETURNING *`,
+    [eventId, memberId, photoUrl, storageKey, caption || null]
+  );
+  return rows[0];
+};
+
+exports.deletePhoto = async (photoId) => {
+  const { rows } = await db.query('DELETE FROM event_photos WHERE id = $1 RETURNING storage_key', [photoId]);
+  return rows[0];
+};
+
+exports.getPhotoById = async (photoId) => {
+  const { rows } = await db.query('SELECT * FROM event_photos WHERE id = $1', [photoId]);
+  return rows[0] || null;
 };

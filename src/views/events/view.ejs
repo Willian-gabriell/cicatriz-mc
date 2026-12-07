@@ -122,6 +122,60 @@
   </div>
 </div>
 
+<!-- Gallery -->
+<div class="card" style="margin-top:var(--space-4)">
+  <div class="card-header" style="display:flex;justify-content:space-between;align-items:center">
+    <h3 style="margin:0;display:flex;align-items:center;gap:var(--space-2)">
+      <i data-lucide="image" style="width:20px;height:20px;color:var(--c-primary)"></i>
+      Galeria (<%= typeof photos !== 'undefined' && photos ? photos.length : 0 %>)
+    </h3>
+  </div>
+  <div class="card-body">
+    <!-- Upload area -->
+    <div id="uploadArea" style="border:2px dashed var(--c-border);border-radius:var(--radius);padding:var(--space-4);text-align:center;cursor:pointer;margin-bottom:var(--space-4);transition:border-color .2s" onclick="document.getElementById('photoInput').click()" onmouseenter="this.style.borderColor='var(--c-primary)'" onmouseleave="this.style.borderColor='var(--c-border)'">
+      <i data-lucide="camera" style="width:32px;height:32px;color:var(--c-text-muted);margin-bottom:var(--space-2)"></i>
+      <p style="color:var(--c-text-muted);margin:0">Clique para enviar fotos do evento</p>
+      <p style="color:var(--c-text-muted);font-size:var(--fs-xs);margin:var(--space-1) 0 0">JPG, PNG ou WebP (max 5MB)</p>
+      <input type="file" id="photoInput" accept="image/jpeg,image/png,image/webp" multiple style="display:none" onchange="uploadPhotos(this.files)">
+    </div>
+    <div id="uploadProgress" style="display:none;margin-bottom:var(--space-3)">
+      <div style="background:var(--c-surface-2);border-radius:var(--radius);height:6px;overflow:hidden">
+        <div id="uploadBar" style="background:var(--c-primary);height:100%;width:0%;transition:width .3s"></div>
+      </div>
+      <p id="uploadText" style="font-size:var(--fs-xs);color:var(--c-text-muted);margin-top:var(--space-1);text-align:center">Enviando...</p>
+    </div>
+
+    <!-- Photos grid -->
+    <% if (typeof photos !== 'undefined' && photos && photos.length > 0) { %>
+      <div class="gallery-grid">
+        <% photos.forEach((photo, idx) => { %>
+          <div class="gallery-item" onclick="openLightbox(<%= idx %>)">
+            <img src="<%= photo.photo_url %>" alt="<%= photo.caption || '' %>" loading="lazy">
+            <% if (photo.caption) { %>
+              <div class="gallery-caption"><%= photo.caption %></div>
+            <% } %>
+            <% if (photo.member_id === member.id || member.role_level <= 40) { %>
+              <button class="gallery-delete" onclick="event.stopPropagation();deletePhoto('<%= photo.id %>')" title="Excluir">
+                <i data-lucide="trash-2" style="width:14px;height:14px"></i>
+              </button>
+            <% } %>
+          </div>
+        <% }); %>
+      </div>
+    <% } else { %>
+      <p style="text-align:center;color:var(--c-text-muted);padding:var(--space-4)">Nenhuma foto adicionada ainda</p>
+    <% } %>
+  </div>
+</div>
+
+<!-- Lightbox -->
+<div id="lightbox" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.95);z-index:1000;align-items:center;justify-content:center;cursor:pointer" onclick="closeLightbox()">
+  <button onclick="event.stopPropagation();lightboxNav(-1)" style="position:absolute;left:20px;top:50%;transform:translateY(-50%);background:rgba(255,255,255,.1);border:none;color:#fff;font-size:28px;width:48px;height:48px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center">&#8249;</button>
+  <img id="lightboxImg" src="" style="max-width:90%;max-height:90%;object-fit:contain;border-radius:var(--radius)">
+  <button onclick="event.stopPropagation();lightboxNav(1)" style="position:absolute;right:20px;top:50%;transform:translateY(-50%);background:rgba(255,255,255,.1);border:none;color:#fff;font-size:28px;width:48px;height:48px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center">&#8250;</button>
+  <button onclick="closeLightbox()" style="position:absolute;top:20px;right:20px;background:none;border:none;color:#fff;font-size:28px;cursor:pointer">&times;</button>
+</div>
+
 <style>
 .event-hero { height: 280px; background-size: cover; background-position: center; border-radius: var(--radius-lg); }
 .grid-3-1 { display: grid; grid-template-columns: 2fr 1fr; gap: var(--space-4); }
@@ -131,4 +185,80 @@
 .meta-item div { display: flex; flex-direction: column; }
 .attendees-list { display: flex; flex-direction: column; gap: var(--space-2); }
 .attendee-item { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-1) 0; }
+.gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: var(--space-2); }
+.gallery-item { position: relative; border-radius: var(--radius); overflow: hidden; aspect-ratio: 1; cursor: pointer; }
+.gallery-item img { width: 100%; height: 100%; object-fit: cover; transition: transform .3s; }
+.gallery-item:hover img { transform: scale(1.05); }
+.gallery-caption { position: absolute; bottom: 0; left: 0; right: 0; background: linear-gradient(transparent, rgba(0,0,0,.7)); padding: var(--space-2); color: #fff; font-size: var(--fs-xs); }
+.gallery-delete { position: absolute; top: 8px; right: 8px; background: rgba(0,0,0,.6); border: none; color: #fff; border-radius: 50%; width: 32px; height: 32px; display: none; align-items: center; justify-content: center; cursor: pointer; }
+.gallery-item:hover .gallery-delete { display: flex; }
 </style>
+
+<% contentFor('script') %>
+<script>
+const photos = <%- JSON.stringify(typeof photos !== 'undefined' && photos ? photos : []) %>;
+let lightboxIdx = 0;
+
+function openLightbox(idx) {
+  lightboxIdx = idx;
+  document.getElementById('lightboxImg').src = photos[idx].photo_url;
+  document.getElementById('lightbox').style.display = 'flex';
+  document.body.style.overflow = 'hidden';
+}
+function closeLightbox() {
+  document.getElementById('lightbox').style.display = 'none';
+  document.body.style.overflow = '';
+}
+function lightboxNav(dir) {
+  lightboxIdx = (lightboxIdx + dir + photos.length) % photos.length;
+  document.getElementById('lightboxImg').src = photos[lightboxIdx].photo_url;
+}
+document.addEventListener('keydown', e => {
+  if (document.getElementById('lightbox').style.display === 'flex') {
+    if (e.key === 'Escape') closeLightbox();
+    if (e.key === 'ArrowLeft') lightboxNav(-1);
+    if (e.key === 'ArrowRight') lightboxNav(1);
+  }
+});
+
+async function uploadPhotos(files) {
+  if (!files.length) return;
+  const prog = document.getElementById('uploadProgress');
+  const bar = document.getElementById('uploadBar');
+  const txt = document.getElementById('uploadText');
+  prog.style.display = '';
+  bar.style.width = '10%';
+  txt.textContent = `Enviando ${files.length} foto(s)...`;
+
+  const formData = new FormData();
+  for (const file of files) {
+    formData.append('photos', file);
+  }
+
+  try {
+    bar.style.width = '50%';
+    const res = await fetch('/events/<%= event.id %>/photos', { method: 'POST', body: formData });
+    bar.style.width = '100%';
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      txt.textContent = err.error || 'Erro ao enviar';
+      if (window.showToast) showToast(err.error || 'Erro ao enviar foto', 'error');
+      return;
+    }
+    txt.textContent = 'Concluido!';
+    setTimeout(() => location.reload(), 500);
+  } catch (err) {
+    txt.textContent = 'Erro ao enviar';
+    if (window.showToast) showToast('Erro ao enviar foto', 'error');
+  }
+}
+
+async function deletePhoto(id) {
+  if (!confirm('Excluir esta foto?')) return;
+  try {
+    const res = await fetch(`/events/<%= event.id %>/photos/${id}`, { method: 'DELETE' });
+    if (res.ok) location.reload();
+    else if (window.showToast) showToast('Erro ao excluir foto', 'error');
+  } catch { if (window.showToast) showToast('Erro ao excluir foto', 'error'); }
+}
+</script>
