@@ -1,9 +1,9 @@
 const express = require('express');
 const router = express.Router();
 const patrimonioController = require('./patrimonio.controller');
-const { requireAuth, requirePermission } = require('../../middleware/auth');
+const { requireAuth, loadMember, requirePermission } = require('../../middleware/auth');
 
-router.use(requireAuth);
+router.use(requireAuth, loadMember);
 
 router.get('/patrimonio', patrimonioController.list);
 router.get('/patrimonio/new', requirePermission('members', 'edit'), patrimonioController.newForm);

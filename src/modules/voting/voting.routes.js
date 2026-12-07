@@ -1,9 +1,9 @@
 const express = require('express');
 const router = express.Router();
 const votingController = require('./voting.controller');
-const { requireAuth, requirePermission } = require('../../middleware/auth');
+const { requireAuth, loadMember, requirePermission } = require('../../middleware/auth');
 
-router.use(requireAuth);
+router.use(requireAuth, loadMember);
 
 router.get('/voting', votingController.list);
 router.get('/voting/new', requirePermission('communication', 'create'), votingController.newForm);

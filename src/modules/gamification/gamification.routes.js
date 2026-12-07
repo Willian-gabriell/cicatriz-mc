@@ -1,9 +1,9 @@
 const express = require('express');
 const router = express.Router();
 const gamificationController = require('./gamification.controller');
-const { requireAuth, requirePermission } = require('../../middleware/auth');
+const { requireAuth, loadMember, requirePermission } = require('../../middleware/auth');
 
-router.use(requireAuth);
+router.use(requireAuth, loadMember);
 
 router.get('/gamification/ranking', gamificationController.ranking);
 router.get('/gamification/badges', gamificationController.badges);
