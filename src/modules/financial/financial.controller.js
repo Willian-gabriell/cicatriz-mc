@@ -178,7 +178,8 @@ exports.saveBudget = async (req, res) => {
   try {
     const { category, month, year, amount } = req.body;
     const referenceMonth = `${year}-${String(parseInt(month)).padStart(2, '0')}`;
-    await financialService.saveBudget(req.session.chapterId, category, referenceMonth, parseFloat(amount));
+    const parsedAmount = parseFloat((amount || '0').replace(/\./g, '').replace(',', '.'));
+    await financialService.saveBudget(req.session.chapterId, category, referenceMonth, parsedAmount);
     await logAction(req.session.memberId, 'budget_saved', 'budgets', null, { category, referenceMonth, amount });
     res.redirect(`/financial/budgets?month=${month}&year=${year}`);
   } catch (err) {
