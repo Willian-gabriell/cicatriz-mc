@@ -30,11 +30,13 @@
         <label class="form-label">Categoria</label>
         <select name="category" class="form-select">
           <option value="">Todas</option>
-          <option value="manutencao" <%= filters.category === 'manutencao' ? 'selected' : '' %>>Manutencao</option>
-          <option value="evento" <%= filters.category === 'evento' ? 'selected' : '' %>>Evento</option>
+          <option value="material" <%= filters.category === 'material' ? 'selected' : '' %>>Material</option>
+          <option value="eventos" <%= filters.category === 'eventos' ? 'selected' : '' %>>Eventos</option>
+          <option value="combustivel" <%= filters.category === 'combustivel' ? 'selected' : '' %>>Combustível</option>
+          <option value="sede" <%= filters.category === 'sede' ? 'selected' : '' %>>Sede</option>
+          <option value="alimentacao" <%= filters.category === 'alimentacao' ? 'selected' : '' %>>Alimentação</option>
           <option value="administrativo" <%= filters.category === 'administrativo' ? 'selected' : '' %>>Administrativo</option>
-          <option value="marketing" <%= filters.category === 'marketing' ? 'selected' : '' %>>Marketing</option>
-          <option value="equipamento" <%= filters.category === 'equipamento' ? 'selected' : '' %>>Equipamento</option>
+          <option value="coletes_patches" <%= filters.category === 'coletes_patches' ? 'selected' : '' %>>Coletes & Patches</option>
           <option value="outros" <%= filters.category === 'outros' ? 'selected' : '' %>>Outros</option>
         </select>
       </div>

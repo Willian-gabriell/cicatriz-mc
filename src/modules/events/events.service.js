@@ -67,42 +67,29 @@ exports.create = async (data, coverFile) => {
 
   const { rows } = await db.query(
     `INSERT INTO events (chapter_id, created_by, title, description, type, start_date, end_date,
-      location_name, location_address, meeting_point, event_time, route_map_url, cover_url,
-      route_start, route_end, route_waypoints)
-     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16) RETURNING *`,
+      location_name, location_address, route_map_url, estimated_km, max_participants,
+      cost_per_person, is_mandatory)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14) RETURNING *`,
     [data.chapter_id, data.created_by, data.title, data.description, data.type,
      data.start_date, data.end_date || null, data.location_name || null,
-     data.location_address || null, data.meeting_point || null, data.event_time || null,
-     data.route_map_url || null, coverUrl,
-     data.route_start || null, data.route_end || null, data.route_waypoints || null]
+     data.location_address || null, data.route_map_url || null,
+     data.estimated_km || null, data.max_participants || null,
+     data.cost_per_person || null, data.is_mandatory === 'on' || data.is_mandatory === true || false]
   );
   return rows[0];
 };
 
 exports.update = async (id, data, coverFile) => {
-  let coverClause = '';
   const params = [id, data.title, data.description, data.type, data.start_date,
      data.end_date || null, data.location_name || null,
-     data.location_address || null, data.meeting_point || null, data.event_time || null,
-     data.route_map_url || null, data.route_start || null, data.route_end || null,
-     data.route_waypoints || null];
-
-  if (coverFile) {
-    try {
-      const buffer = await compressImage(coverFile.buffer);
-      const result = await uploadFile(buffer, coverFile.originalname, 'events/covers', coverFile.mimetype);
-      const coverUrl = typeof result === 'object' ? result.url : result;
-      coverClause = `, cover_url=$${params.length + 1}`;
-      params.push(coverUrl);
-    } catch (err) {
-      console.warn('[EVENTS] Upload de capa ignorado (R2 nao configurado):', err.message);
-    }
-  }
+     data.location_address || null, data.route_map_url || null,
+     data.estimated_km || null, data.max_participants || null,
+     data.cost_per_person || null, data.is_mandatory === 'on' || data.is_mandatory === true || false];
 
   const { rows } = await db.query(
     `UPDATE events SET title=$2, description=$3, type=$4, start_date=$5, end_date=$6,
-      location_name=$7, location_address=$8, meeting_point=$9, event_time=$10, route_map_url=$11,
-      route_start=$12, route_end=$13, route_waypoints=$14${coverClause}
+      location_name=$7, location_address=$8, route_map_url=$9,
+      estimated_km=$10, max_participants=$11, cost_per_person=$12, is_mandatory=$13
      WHERE id = $1 RETURNING *`,
     params
   );

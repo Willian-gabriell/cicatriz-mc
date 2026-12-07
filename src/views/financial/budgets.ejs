@@ -10,9 +10,9 @@
 
 <!-- Budget Cards -->
 <div class="grid grid-2" style="margin-top:var(--space-4)">
-  <% const categories = ['manutencao','evento','administrativo','marketing','equipamento','outros']; %>
-  <% const categoryLabels = { manutencao:'Manutencao', evento:'Eventos', administrativo:'Administrativo', marketing:'Marketing', equipamento:'Equipamentos', outros:'Outros' }; %>
-  <% const categoryIcons = { manutencao:'wrench', evento:'calendar', administrativo:'briefcase', marketing:'megaphone', equipamento:'cog', outros:'layers' }; %>
+  <% const categories = ['material','eventos','combustivel','sede','alimentacao','administrativo','coletes_patches','outros']; %>
+  <% const categoryLabels = { material:'Material', eventos:'Eventos', combustivel:'Combustível', sede:'Sede', alimentacao:'Alimentação', administrativo:'Administrativo', coletes_patches:'Coletes & Patches', outros:'Outros' }; %>
+  <% const categoryIcons = { material:'package', eventos:'calendar', combustivel:'fuel', sede:'home', alimentacao:'utensils', administrativo:'briefcase', coletes_patches:'shirt', outros:'layers' }; %>
 
   <% categories.forEach(cat => { %>
     <% const budget = budgets.find(b => b.category === cat) || { monthly_limit: 0, spent: 0 }; %>

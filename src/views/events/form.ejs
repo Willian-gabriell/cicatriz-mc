@@ -20,22 +20,23 @@
         <div class="form-group">
           <label class="form-label">Tipo *</label>
           <select name="type" class="form-select" required>
-            <option value="ride" <%= event && event.type === 'ride' ? 'selected' : '' %>>Ride</option>
-            <option value="encontro" <%= event && event.type === 'encontro' ? 'selected' : '' %>>Encontro</option>
+            <option value="passeio" <%= event && event.type === 'passeio' ? 'selected' : '' %>>Passeio / Ride</option>
             <option value="reuniao" <%= event && event.type === 'reuniao' ? 'selected' : '' %>>Reuniao</option>
             <option value="confraternizacao" <%= event && event.type === 'confraternizacao' ? 'selected' : '' %>>Confraternizacao</option>
+            <option value="assembleia" <%= event && event.type === 'assembleia' ? 'selected' : '' %>>Assembleia</option>
+            <option value="outro" <%= event && event.type === 'outro' ? 'selected' : '' %>>Outro</option>
           </select>
         </div>
         <div class="form-group">
-          <label class="form-label">Data *</label>
+          <label class="form-label">Data de Inicio *</label>
           <input type="date" name="start_date" class="form-input" required value="<%= event ? new Date(event.start_date).toISOString().split('T')[0] : '' %>">
         </div>
       </div>
 
       <div class="grid grid-2">
         <div class="form-group">
-          <label class="form-label">Horario</label>
-          <input type="time" name="event_time" class="form-input" value="<%= event ? event.event_time || '' : '' %>">
+          <label class="form-label">Data de Termino</label>
+          <input type="date" name="end_date" class="form-input" value="<%= event && event.end_date ? new Date(event.end_date).toISOString().split('T')[0] : '' %>">
         </div>
         <div class="form-group">
           <label class="form-label">Local</label>
@@ -44,43 +45,39 @@
       </div>
 
       <div class="form-group">
-        <label class="form-label">Ponto de Encontro</label>
-        <input type="text" name="meeting_point" class="form-input" value="<%= event ? event.meeting_point || '' : '' %>" placeholder="Ex: Posto Shell - BR-040 Km 12">
+        <label class="form-label">Endereco Completo</label>
+        <input type="text" name="location_address" class="form-input" value="<%= event ? event.location_address || '' : '' %>" placeholder="Ex: Av. Brasil, 1000 - Centro, Belo Horizonte - MG">
       </div>
 
       <div class="form-group">
         <label class="form-label">Descricao</label>
-        <textarea name="description" class="form-input" rows="5" placeholder="Detalhes do evento, rota, instruções..."><%= event ? event.description || '' : '' %></textarea>
+        <textarea name="description" class="form-input" rows="5" placeholder="Detalhes do evento, rota, instrucoes..."><%= event ? event.description || '' : '' %></textarea>
       </div>
 
-      <!-- Rota do evento (para rides) -->
-      <div class="card-section-divider" style="margin:var(--space-6) 0 var(--space-4);padding-top:var(--space-4);border-top:1px solid var(--c-border)">
-        <h3 style="font-family:var(--font-display);font-size:var(--text-lg);margin-bottom:var(--space-1)"><i data-lucide="map" style="width:18px;height:18px;display:inline-block;vertical-align:middle;margin-right:4px"></i> Rota do Evento</h3>
-        <p style="color:var(--c-text-muted);font-size:var(--text-sm)">Opcional — adicione para exibir o mapa de trajeto</p>
-      </div>
-
-      <div class="form-group">
-        <label class="form-label">Endereco de Partida</label>
-        <input type="text" name="route_start" class="form-input" value="<%= event ? event.route_start || '' : '' %>" placeholder="Ex: Praca da Liberdade, Belo Horizonte - MG">
-      </div>
-
-      <div class="form-group">
-        <label class="form-label">Endereco de Destino</label>
-        <input type="text" name="route_end" class="form-input" value="<%= event ? event.route_end || '' : '' %>" placeholder="Ex: Ouro Preto - MG">
-      </div>
-
-      <div class="form-group">
-        <label class="form-label">Paradas Intermediarias</label>
-        <input type="text" name="route_waypoints" class="form-input" value="<%= event ? event.route_waypoints || '' : '' %>" placeholder="Separadas por | Ex: Sabara - MG | Itabirito - MG">
-        <small style="color:var(--c-text-muted);font-size:var(--text-xs)">Separe cada parada com | (pipe)</small>
+      <div class="grid grid-3">
+        <div class="form-group">
+          <label class="form-label">KM Estimados</label>
+          <input type="number" name="estimated_km" class="form-input" step="0.1" value="<%= event ? event.estimated_km || '' : '' %>" placeholder="Ex: 150">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Max. Participantes</label>
+          <input type="number" name="max_participants" class="form-input" value="<%= event ? event.max_participants || '' : '' %>" placeholder="Ex: 30">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Custo por Pessoa (R$)</label>
+          <input type="text" name="cost_per_person" class="form-input money-mask" value="<%= event ? event.cost_per_person || '' : '' %>" placeholder="Ex: 50,00">
+        </div>
       </div>
 
       <div class="form-group">
-        <label class="form-label">Imagem de Capa</label>
-        <input type="file" name="cover" class="form-input" accept="image/jpeg,image/png,image/webp">
-        <% if (event && event.cover_url) { %>
-          <img src="<%= event.cover_url %>" alt="Capa atual" style="margin-top:var(--space-2);max-height:120px;border-radius:var(--radius-md)">
-        <% } %>
+        <label class="form-label">URL do Mapa de Rota</label>
+        <input type="url" name="route_map_url" class="form-input" value="<%= event ? event.route_map_url || '' : '' %>" placeholder="Ex: https://www.google.com/maps/d/...">
+        <small style="color:var(--c-text-muted);font-size:var(--text-xs)">Cole o link do Google Maps ou similar com a rota do passeio</small>
+      </div>
+
+      <div class="form-group" style="display:flex;align-items:center;gap:var(--space-2)">
+        <input type="checkbox" name="is_mandatory" id="is_mandatory" <%= event && event.is_mandatory ? 'checked' : '' %>>
+        <label for="is_mandatory" class="form-label" style="margin:0">Evento obrigatorio</label>
       </div>
 
       <div style="display:flex;gap:var(--space-2);justify-content:flex-end;margin-top:var(--space-4)">

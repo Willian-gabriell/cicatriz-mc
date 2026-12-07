@@ -120,7 +120,7 @@ async function generateAssemblyPDF() {
       doc.setFont('helvetica', 'bold');
       doc.text('Despesas por Categoria:', 20, y); y += 6;
       doc.setFont('helvetica', 'normal');
-      const catMap = { manutencao:'Manutencao', combustivel:'Combustivel', alimentacao:'Alimentacao', eventos:'Eventos', administrativo:'Administrativo', outros:'Outros' };
+      const catMap = { material:'Material', eventos:'Eventos', combustivel:'Combustível', sede:'Sede', alimentacao:'Alimentação', administrativo:'Administrativo', coletes_patches:'Coletes & Patches', outros:'Outros' };
       data.financial.expensesByCategory.forEach(c => {
         doc.text(`  ${catMap[c.category]||c.category}: ${fmt(c.total)}`, 25, y); y += 5;
       });
