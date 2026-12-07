@@ -5,7 +5,7 @@
       <p class="page-subtitle">Avisos e informacoes oficiais</p>
     </div>
     <% if (member.role_permissions && (member.role_permissions.manage_communications || member.role_level <= 3)) { %>
-      <a href="/communications/new" class="btn btn-primary"><i data-lucide="plus" style="width:16px;height:16px"></i> Novo Comunicado</a>
+      <a href="/comunicados/novo" class="btn btn-primary"><i data-lucide="plus" style="width:16px;height:16px"></i> Novo Comunicado</a>
     <% } %>
   </div>
 </div>
@@ -13,7 +13,7 @@
 <div class="comm-list" style="margin-top:var(--space-4)">
   <% if (communications && communications.length > 0) { %>
     <% communications.forEach(comm => { %>
-      <a href="/communications/<%= comm.id %>" class="comm-card card card-hover<%= comm.priority === 'alta' ? ' comm-urgent' : '' %>" style="text-decoration:none">
+      <a href="/comunicados/<%= comm.id %>" class="comm-card card card-hover<%= comm.priority === 'alta' ? ' comm-urgent' : '' %>" style="text-decoration:none">
         <div class="card-body" style="display:flex;align-items:center;gap:var(--space-3)">
           <div class="comm-icon">
             <i data-lucide="<%= comm.priority === 'alta' ? 'alert-triangle' : comm.priority === 'media' ? 'bell' : 'info' %>"

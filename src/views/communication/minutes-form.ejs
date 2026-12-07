@@ -1,11 +1,11 @@
 <div class="page-header">
-  <a href="/communication/minutes" class="btn btn-secondary" style="margin-bottom:var(--space-3)"><i data-lucide="arrow-left" style="width:16px;height:16px"></i> Voltar</a>
+  <a href="/comunicados/atas" class="btn btn-secondary" style="margin-bottom:var(--space-3)"><i data-lucide="arrow-left" style="width:16px;height:16px"></i> Voltar</a>
   <h1 class="page-title"><%= minute ? 'Editar Ata' : 'Nova Ata' %></h1>
 </div>
 
 <div class="card" style="margin-top:var(--space-4);max-width:800px">
   <div class="card-body">
-    <form method="POST" action="/communication/minutes/new">
+    <form method="POST" action="/comunicados/atas/nova">
       <div class="form-group">
         <label class="form-label">Titulo *</label>
         <input type="text" name="title" class="form-input" required value="<%= minute ? minute.title : '' %>" placeholder="Ex: Reuniao Ordinaria - Dezembro 2026">
@@ -59,7 +59,7 @@
       </div>
 
       <div style="display:flex;gap:var(--space-2);justify-content:flex-end;padding-top:var(--space-3);border-top:1px solid var(--c-border)">
-        <a href="/communication/minutes" class="btn btn-secondary">Cancelar</a>
+        <a href="/comunicados/atas" class="btn btn-secondary">Cancelar</a>
         <button type="submit" class="btn btn-primary"><i data-lucide="save" style="width:16px;height:16px"></i> Salvar Ata</button>
       </div>
     </form>

@@ -1,5 +1,5 @@
 <div class="page-header">
-  <a href="/communication" class="btn btn-secondary" style="margin-bottom:var(--space-3)"><i data-lucide="arrow-left" style="width:16px;height:16px"></i> Voltar</a>
+  <a href="/comunicados" class="btn btn-secondary" style="margin-bottom:var(--space-3)"><i data-lucide="arrow-left" style="width:16px;height:16px"></i> Voltar</a>
 </div>
 
 <div class="card" style="max-width:800px">
@@ -145,7 +145,7 @@ async function confirmReading() {
   btn.innerHTML = '<i data-lucide="loader" style="width:18px;height:18px;animation:spin 1s linear infinite"></i> Confirmando...';
 
   try {
-    const res = await fetch('/communication/<%= communication.id %>/confirm-read', { method: 'POST' });
+    const res = await fetch('/comunicados/<%= communication.id %>/confirmar-leitura', { method: 'POST' });
     if (res.ok) {
       location.reload();
     } else {

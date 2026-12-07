@@ -1,5 +1,5 @@
 <div class="page-header">
-  <a href="/communication/minutes" class="btn btn-secondary" style="margin-bottom:var(--space-3)"><i data-lucide="arrow-left" style="width:16px;height:16px"></i> Voltar</a>
+  <a href="/comunicados/atas" class="btn btn-secondary" style="margin-bottom:var(--space-3)"><i data-lucide="arrow-left" style="width:16px;height:16px"></i> Voltar</a>
 </div>
 
 <div class="card" style="margin-top:var(--space-4);max-width:900px">
@@ -20,7 +20,7 @@
           <span class="badge badge-success" style="padding:6px 12px"><i data-lucide="check-circle" style="width:14px;height:14px"></i> Aprovada por <%= minute.approver_name %></span>
         <% } else { %>
           <% if (member.role_permissions && (member.role_permissions.all || member.role_level <= 10)) { %>
-            <form method="POST" action="/communication/minutes/<%= minute.id %>/approve" style="margin:0">
+            <form method="POST" action="/comunicados/atas/<%= minute.id %>/aprovar" style="margin:0">
               <button type="submit" class="btn btn-sm btn-success" onclick="return confirm('Aprovar esta ata?')">
                 <i data-lucide="check" style="width:14px;height:14px"></i> Aprovar
               </button>
@@ -29,7 +29,7 @@
           <span class="badge badge-warning">Pendente aprovacao</span>
         <% } %>
         <% if (member.role_permissions && (member.role_permissions.all || member.role_level <= 20)) { %>
-          <form method="POST" action="/communication/minutes/<%= minute.id %>/delete" style="margin:0" onsubmit="return confirm('Excluir esta ata?')">
+          <form method="POST" action="/comunicados/atas/<%= minute.id %>/excluir" style="margin:0" onsubmit="return confirm('Excluir esta ata?')">
             <button type="submit" class="btn btn-sm btn-danger"><i data-lucide="trash-2" style="width:14px;height:14px"></i></button>
           </form>
         <% } %>

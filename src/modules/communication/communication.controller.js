@@ -21,7 +21,7 @@ exports.list = async (req, res) => {
 exports.view = async (req, res) => {
   try {
     const communication = await commService.getById(req.params.id);
-    if (!communication) return res.redirect('/communication');
+    if (!communication) return res.redirect('/comunicados');
 
     await commService.markAsRead(communication.id, req.session.memberId);
 
@@ -29,14 +29,14 @@ exports.view = async (req, res) => {
 
     res.render('communication/view', {
       activePage: 'communication',
-      breadcrumbs: [{ label: 'Comunicados', url: '/communication' }, { label: communication.title }],
+      breadcrumbs: [{ label: 'Comunicados', url: '/comunicados' }, { label: communication.title }],
       communication,
       readStatus,
       currentMemberId: req.session.memberId
     });
   } catch (err) {
     console.error('Communication view error:', err);
-    res.redirect('/communication');
+    res.redirect('/comunicados');
   }
 };
 
@@ -53,7 +53,7 @@ exports.confirmRead = async (req, res) => {
 exports.newForm = (req, res) => {
   res.render('communication/form', {
     activePage: 'communication',
-    breadcrumbs: [{ label: 'Comunicados', url: '/communication' }, { label: 'Novo' }]
+    breadcrumbs: [{ label: 'Comunicados', url: '/comunicados' }, { label: 'Novo' }]
   });
 };
 
@@ -74,17 +74,17 @@ exports.create = async (req, res) => {
         type: 'communication',
         title: 'Novo Comunicado',
         message: comm.title,
-        link: `/communication/${comm.id}`,
+        link: `/comunicados/${comm.id}`,
         excludeMemberId: req.session.memberId
       });
     } catch (notifErr) {
       console.error('Notification error:', notifErr);
     }
 
-    res.redirect(`/communication/${comm.id}`);
+    res.redirect(`/comunicados/${comm.id}`);
   } catch (err) {
     console.error('Create communication error:', err);
-    res.redirect('/communication/new');
+    res.redirect('/comunicados/novo');
   }
 };
 
@@ -100,19 +100,19 @@ exports.polls = async (req, res) => {
 
     res.render('communication/polls', {
       activePage: 'polls',
-      breadcrumbs: [{ label: 'Comunicacao', url: '/communication' }, { label: 'Enquetes' }],
+      breadcrumbs: [{ label: 'Comunicados', url: '/comunicados' }, { label: 'Enquetes' }],
       polls
     });
   } catch (err) {
     console.error('Polls error:', err);
-    res.redirect('/communication');
+    res.redirect('/comunicados');
   }
 };
 
 exports.newPoll = (req, res) => {
   res.render('communication/poll-form', {
     activePage: 'polls',
-    breadcrumbs: [{ label: 'Enquetes', url: '/communication/polls' }, { label: 'Nova Enquete' }]
+    breadcrumbs: [{ label: 'Enquetes', url: '/comunicados/enquetes' }, { label: 'Nova Enquete' }]
   });
 };
 
@@ -127,10 +127,10 @@ exports.createPoll = async (req, res) => {
     });
 
     await logAction(req.session.memberId, 'poll_created', 'polls', poll.id);
-    res.redirect('/communication/polls');
+    res.redirect('/comunicados/enquetes');
   } catch (err) {
     console.error('Create poll error:', err);
-    res.redirect('/communication/polls/new');
+    res.redirect('/comunicados/enquetes/nova');
   }
 };
 
@@ -138,10 +138,10 @@ exports.vote = async (req, res) => {
   try {
     const { option_index } = req.body;
     await commService.vote(req.params.id, req.session.memberId, parseInt(option_index));
-    res.redirect('/communication/polls');
+    res.redirect('/comunicados/enquetes');
   } catch (err) {
     console.error('Vote error:', err);
-    res.redirect('/communication/polls');
+    res.redirect('/comunicados/enquetes');
   }
 };
 
@@ -153,12 +153,12 @@ exports.minutesList = async (req, res) => {
 
     res.render('communication/minutes-list', {
       activePage: 'minutes',
-      breadcrumbs: [{ label: 'Comunicacao', url: '/communication' }, { label: 'Atas' }],
+      breadcrumbs: [{ label: 'Comunicados', url: '/comunicados' }, { label: 'Atas' }],
       ...result
     });
   } catch (err) {
     console.error('Minutes list error:', err);
-    res.redirect('/communication');
+    res.redirect('/comunicados');
   }
 };
 
@@ -167,13 +167,13 @@ exports.minutesNew = async (req, res) => {
     const members = await commService.getActiveMembers(req.session.chapterId);
     res.render('communication/minutes-form', {
       activePage: 'minutes',
-      breadcrumbs: [{ label: 'Atas', url: '/communication/minutes' }, { label: 'Nova Ata' }],
+      breadcrumbs: [{ label: 'Atas', url: '/comunicados/atas' }, { label: 'Nova Ata' }],
       minute: null,
       members
     });
   } catch (err) {
     console.error('Minutes new error:', err);
-    res.redirect('/communication/minutes');
+    res.redirect('/comunicados/atas');
   }
 };
 
@@ -190,17 +190,17 @@ exports.minutesCreate = async (req, res) => {
 
     await logAction(req.session.memberId, 'minutes_created', 'minutes', minute.id);
     req.session.toast = { type: 'success', message: 'Ata registrada com sucesso!' };
-    res.redirect(`/communication/minutes/${minute.id}`);
+    res.redirect(`/comunicados/atas/${minute.id}`);
   } catch (err) {
     console.error('Minutes create error:', err);
-    res.redirect('/communication/minutes/new');
+    res.redirect('/comunicados/atas/nova');
   }
 };
 
 exports.minutesView = async (req, res) => {
   try {
     const minute = await commService.getMinutesById(req.params.id);
-    if (!minute) return res.redirect('/communication/minutes');
+    if (!minute) return res.redirect('/comunicados/atas');
 
     const members = await commService.getActiveMembers(req.session.chapterId);
     let attendeeNames = [];
@@ -215,14 +215,14 @@ exports.minutesView = async (req, res) => {
 
     res.render('communication/minutes-view', {
       activePage: 'minutes',
-      breadcrumbs: [{ label: 'Atas', url: '/communication/minutes' }, { label: minute.title }],
+      breadcrumbs: [{ label: 'Atas', url: '/comunicados/atas' }, { label: minute.title }],
       minute,
       attendeeNames,
       decisions
     });
   } catch (err) {
     console.error('Minutes view error:', err);
-    res.redirect('/communication/minutes');
+    res.redirect('/comunicados/atas');
   }
 };
 
@@ -231,10 +231,10 @@ exports.minutesApprove = async (req, res) => {
     await commService.approveMinutes(req.params.id, req.session.memberId);
     await logAction(req.session.memberId, 'minutes_approved', 'minutes', req.params.id);
     req.session.toast = { type: 'success', message: 'Ata aprovada!' };
-    res.redirect(`/communication/minutes/${req.params.id}`);
+    res.redirect(`/comunicados/atas/${req.params.id}`);
   } catch (err) {
     console.error('Minutes approve error:', err);
-    res.redirect(`/communication/minutes/${req.params.id}`);
+    res.redirect(`/comunicados/atas/${req.params.id}`);
   }
 };
 
@@ -243,9 +243,9 @@ exports.minutesDelete = async (req, res) => {
     await commService.deleteMinutes(req.params.id);
     await logAction(req.session.memberId, 'minutes_deleted', 'minutes', req.params.id);
     req.session.toast = { type: 'success', message: 'Ata excluida.' };
-    res.redirect('/communication/minutes');
+    res.redirect('/comunicados/atas');
   } catch (err) {
     console.error('Minutes delete error:', err);
-    res.redirect('/communication/minutes');
+    res.redirect('/comunicados/atas');
   }
 };

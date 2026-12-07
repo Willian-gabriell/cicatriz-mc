@@ -5,9 +5,9 @@
       <p class="page-subtitle">Registros oficiais de reunioes e assembleias</p>
     </div>
     <div style="display:flex;gap:var(--space-2)">
-      <a href="/communication" class="btn btn-secondary"><i data-lucide="arrow-left" style="width:16px;height:16px"></i> Comunicados</a>
+      <a href="/comunicados" class="btn btn-secondary"><i data-lucide="arrow-left" style="width:16px;height:16px"></i> Comunicados</a>
       <% if (member.role_permissions && (member.role_permissions.communication || member.role_permissions.all)) { %>
-        <a href="/communication/minutes/new" class="btn btn-primary"><i data-lucide="plus" style="width:16px;height:16px"></i> Nova Ata</a>
+        <a href="/comunicados/atas/nova" class="btn btn-primary"><i data-lucide="plus" style="width:16px;height:16px"></i> Nova Ata</a>
       <% } %>
     </div>
   </div>
@@ -30,7 +30,7 @@
         <% if (minutes && minutes.length > 0) { %>
           <% minutes.forEach(m => { %>
             <tr>
-              <td><strong><a href="/communication/minutes/<%= m.id %>" style="color:var(--c-text-primary);text-decoration:none"><%= m.title %></a></strong></td>
+              <td><strong><a href="/comunicados/atas/<%= m.id %>" style="color:var(--c-text-primary);text-decoration:none"><%= m.title %></a></strong></td>
               <td><%= new Date(m.meeting_date).toLocaleDateString('pt-BR') %></td>
               <td>
                 <span class="badge badge-secondary">
@@ -46,7 +46,7 @@
                 <% } %>
               </td>
               <td style="text-align:right">
-                <a href="/communication/minutes/<%= m.id %>" class="btn btn-sm btn-secondary">Ver</a>
+                <a href="/comunicados/atas/<%= m.id %>" class="btn btn-sm btn-secondary">Ver</a>
               </td>
             </tr>
           <% }) %>
