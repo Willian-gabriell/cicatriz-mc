@@ -57,14 +57,25 @@ exports.expenses = async (req, res) => {
   }
 };
 
-exports.newExpense = (req, res) => {
-  res.render('financial/expense-form', {
-    activePage: 'expenses',
-    breadcrumbs: [{ label: 'Financeiro', url: '/financial' }, { label: 'Despesas', url: '/financial/expenses' }, { label: 'Nova' }],
-    categories: appConfig.financial.expenseCategories,
-    expense: null,
-    error: null
-  });
+exports.newExpense = async (req, res) => {
+  try {
+    const db = require('../../config/database');
+    const { rows: events } = await db.query(
+      `SELECT id, title FROM events WHERE chapter_id = $1 ORDER BY start_date DESC LIMIT 50`,
+      [req.session.chapterId]
+    );
+    res.render('financial/expense-form', {
+      activePage: 'expenses',
+      breadcrumbs: [{ label: 'Financeiro', url: '/financial' }, { label: 'Despesas', url: '/financial/expenses' }, { label: 'Nova' }],
+      categories: appConfig.financial.expenseCategories,
+      expense: null,
+      events,
+      error: null
+    });
+  } catch (err) {
+    console.error('New expense form error:', err);
+    res.redirect('/financial/expenses');
+  }
 };
 
 exports.createExpense = async (req, res) => {
@@ -84,6 +95,7 @@ exports.createExpense = async (req, res) => {
       amount,
       category: req.body.category,
       notes: req.body.notes || null,
+      event_id: req.body.event_id || null,
       approval_threshold: 500
     }, receiptFile);
 
@@ -149,6 +161,57 @@ exports.rejectExpense = async (req, res) => {
   } catch (err) {
     console.error('Reject expense error:', err);
     res.redirect(`/financial/expenses/${req.params.id}`);
+  }
+};
+
+exports.transparency = async (req, res) => {
+  try {
+    const data = await financialService.getTransparencyData(req.session.chapterId);
+    res.render('financial/transparency', {
+      activePage: 'transparency',
+      breadcrumbs: [{ label: 'Financeiro', url: '/financial' }, { label: 'Transparencia' }],
+      data
+    });
+  } catch (err) {
+    console.error('Transparency error:', err);
+    req.session.toast = { type: 'error', message: 'Erro ao carregar painel de transparencia' };
+    res.redirect('/dashboard');
+  }
+};
+
+exports.costCenterList = async (req, res) => {
+  try {
+    const events = await financialService.getEventsWithCosts(req.session.chapterId);
+    res.render('financial/cost-center-list', {
+      activePage: 'financial',
+      breadcrumbs: [{ label: 'Financeiro', url: '/financial' }, { label: 'Centro de Custo' }],
+      events
+    });
+  } catch (err) {
+    console.error('Cost center list error:', err);
+    res.redirect('/financial');
+  }
+};
+
+exports.costCenterDetail = async (req, res) => {
+  try {
+    const data = await financialService.getEventCostCenter(req.session.chapterId, req.params.eventId);
+    if (!data.event) {
+      req.session.toast = { type: 'error', message: 'Evento nao encontrado' };
+      return res.redirect('/financial/cost-center');
+    }
+    res.render('financial/cost-center-detail', {
+      activePage: 'financial',
+      breadcrumbs: [
+        { label: 'Financeiro', url: '/financial' },
+        { label: 'Centro de Custo', url: '/financial/cost-center' },
+        { label: data.event.title }
+      ],
+      data
+    });
+  } catch (err) {
+    console.error('Cost center detail error:', err);
+    res.redirect('/financial/cost-center');
   }
 };
 

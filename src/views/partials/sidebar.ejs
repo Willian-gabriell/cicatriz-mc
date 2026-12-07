@@ -58,8 +58,21 @@
         <i data-lucide="trending-down" class="nav-icon"></i>
         Despesas
       </a>
+      <a href="/financial/cost-center" class="nav-item <%= typeof activePage !== 'undefined' && activePage === 'cost-center' ? 'active' : '' %>">
+        <i data-lucide="landmark" class="nav-icon"></i>
+        Centro de Custo
+      </a>
     </div>
     <% } %>
+
+    <!-- Transparencia (todos podem ver) -->
+    <div class="nav-section">
+      <div class="nav-section-title">Transparencia</div>
+      <a href="/financial/transparency" class="nav-item <%= typeof activePage !== 'undefined' && activePage === 'transparency' ? 'active' : '' %>">
+        <i data-lucide="eye" class="nav-icon"></i>
+        Prestacao de Contas
+      </a>
+    </div>
 
     <!-- Comunicacao -->
     <div class="nav-section">

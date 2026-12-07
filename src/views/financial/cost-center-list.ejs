@@ -1,0 +1,62 @@
+<div class="page-header">
+  <h1 class="page-title"><i data-lucide="landmark" style="width:28px;height:28px;color:var(--c-primary)"></i> Centro de Custo por Evento</h1>
+  <p class="page-subtitle">Custos e orcamento de cada evento</p>
+</div>
+
+<% if (events.length === 0) { %>
+  <div class="card" style="margin-top:var(--space-4)">
+    <div class="card-body" style="text-align:center;padding:var(--space-8)">
+      <i data-lucide="calendar-off" style="width:48px;height:48px;color:var(--c-text-muted);margin-bottom:var(--space-3)"></i>
+      <h3 style="color:var(--c-text-muted)">Nenhum evento encontrado</h3>
+    </div>
+  </div>
+<% } else { %>
+  <div class="table-responsive" style="margin-top:var(--space-4)">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Evento</th>
+          <th>Tipo</th>
+          <th>Data</th>
+          <th>Custo/Pessoa</th>
+          <th>Meta Orcamento</th>
+          <th>Total Gasto</th>
+          <th>Confirmados</th>
+          <th>Custo/Confirmado</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% events.forEach(event => {
+          const totalExpenses = parseFloat(event.total_expenses || 0);
+          const budgetGoal = parseFloat(event.budget_goal || 0);
+          const confirmed = parseInt(event.confirmed_count || 0);
+          const costPerConfirmed = confirmed > 0 ? totalExpenses / confirmed : 0;
+          const pctBudget = budgetGoal > 0 ? ((totalExpenses / budgetGoal) * 100).toFixed(0) : 0;
+          const overBudget = budgetGoal > 0 && totalExpenses > budgetGoal;
+        %>
+        <tr>
+          <td><strong><%= event.title %></strong></td>
+          <td>
+            <span class="badge" style="<%= event.type === 'passeio' ? 'background:rgba(59,130,246,.15);color:#3b82f6' : event.type === 'reuniao' ? 'background:rgba(168,85,247,.15);color:#a855f7' : event.type === 'confraternizacao' ? 'background:rgba(34,197,94,.15);color:#22c55e' : '' %>">
+              <%= event.type %>
+            </span>
+          </td>
+          <td><%= event.start_date ? new Date(event.start_date).toLocaleDateString('pt-BR') : '-' %></td>
+          <td><%= event.cost_per_person ? 'R$ ' + parseFloat(event.cost_per_person).toLocaleString('pt-BR', {minimumFractionDigits:2}) : '-' %></td>
+          <td><%= budgetGoal > 0 ? 'R$ ' + budgetGoal.toLocaleString('pt-BR', {minimumFractionDigits:2}) : '-' %></td>
+          <td style="font-weight:600;color:<%= overBudget ? '#ef4444' : 'var(--c-text)' %>">
+            R$ <%= totalExpenses.toLocaleString('pt-BR', {minimumFractionDigits:2}) %>
+            <% if (budgetGoal > 0) { %>
+              <span style="font-size:var(--fs-xs);font-weight:400;color:<%= overBudget ? '#ef4444' : '#22c55e' %>">(<%= pctBudget %>%)</span>
+            <% } %>
+          </td>
+          <td><%= confirmed %></td>
+          <td><%= costPerConfirmed > 0 ? 'R$ ' + costPerConfirmed.toLocaleString('pt-BR', {minimumFractionDigits:2}) : '-' %></td>
+          <td><a href="/financial/cost-center/<%= event.id %>" class="btn btn-ghost btn-sm"><i data-lucide="eye" style="width:14px;height:14px"></i> Ver</a></td>
+        </tr>
+        <% }); %>
+      </tbody>
+    </table>
+  </div>
+<% } %>

@@ -1,0 +1,180 @@
+<div class="page-header">
+  <h1 class="page-title"><i data-lucide="eye" style="width:28px;height:28px;color:var(--c-primary)"></i> Painel de Transparencia</h1>
+  <p class="page-subtitle">Prestacao de contas — <%= data.year %></p>
+</div>
+
+<!-- Stats Cards -->
+<div class="stats-grid" style="margin-top:var(--space-4)">
+  <div class="stat-card">
+    <div class="stat-icon" style="background:rgba(34,197,94,.12);color:#22c55e"><i data-lucide="trending-up" style="width:24px;height:24px"></i></div>
+    <div class="stat-info">
+      <span class="stat-value">R$ <%= data.totalReceita.toLocaleString('pt-BR', {minimumFractionDigits:2}) %></span>
+      <span class="stat-label">Total Arrecadado</span>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon" style="background:rgba(239,68,68,.12);color:#ef4444"><i data-lucide="trending-down" style="width:24px;height:24px"></i></div>
+    <div class="stat-info">
+      <span class="stat-value">R$ <%= data.totalDespesa.toLocaleString('pt-BR', {minimumFractionDigits:2}) %></span>
+      <span class="stat-label">Total Gasto</span>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon" style="background:rgba(59,130,246,.12);color:#3b82f6"><i data-lucide="wallet" style="width:24px;height:24px"></i></div>
+    <div class="stat-info">
+      <span class="stat-value" style="color:<%= data.saldo >= 0 ? '#22c55e' : '#ef4444' %>">R$ <%= data.saldo.toLocaleString('pt-BR', {minimumFractionDigits:2}) %></span>
+      <span class="stat-label">Saldo em Caixa</span>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon" style="background:rgba(168,85,247,.12);color:#a855f7"><i data-lucide="receipt" style="width:24px;height:24px"></i></div>
+    <div class="stat-info">
+      <span class="stat-value"><%= parseInt(data.boletos.pagos) %>/<%= parseInt(data.boletos.total) %></span>
+      <span class="stat-label">Boletos Pagos (Mes)</span>
+    </div>
+  </div>
+</div>
+
+<div class="grid grid-2" style="margin-top:var(--space-4);gap:var(--space-4)">
+  <!-- Chart: Monthly Revenue x Expenses -->
+  <div class="card">
+    <div class="card-header"><h3 style="margin:0">Receitas x Despesas Mensal</h3></div>
+    <div class="card-body">
+      <canvas id="monthlyChart" height="250"></canvas>
+    </div>
+  </div>
+
+  <!-- Chart: Expenses by Category -->
+  <div class="card">
+    <div class="card-header"><h3 style="margin:0">Despesas por Categoria</h3></div>
+    <div class="card-body">
+      <canvas id="categoryChart" height="250"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- Boleto Collection Progress -->
+<div class="card" style="margin-top:var(--space-4)">
+  <div class="card-header"><h3 style="margin:0">Arrecadacao de Boletos — Mes Atual</h3></div>
+  <div class="card-body">
+    <% const totalBoletos = parseInt(data.boletos.total) || 1; %>
+    <% const pctPago = ((parseInt(data.boletos.pagos) / totalBoletos) * 100).toFixed(0); %>
+    <% const pctAtrasado = ((parseInt(data.boletos.atrasados) / totalBoletos) * 100).toFixed(0); %>
+    <% const pctPendente = ((parseInt(data.boletos.pendentes) / totalBoletos) * 100).toFixed(0); %>
+
+    <div style="display:flex;gap:var(--space-4);margin-bottom:var(--space-3)">
+      <div style="display:flex;align-items:center;gap:var(--space-1)">
+        <div style="width:12px;height:12px;border-radius:50%;background:#22c55e"></div>
+        <span style="font-size:var(--fs-sm)">Pagos: <%= data.boletos.pagos %> (<%= pctPago %>%)</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:var(--space-1)">
+        <div style="width:12px;height:12px;border-radius:50%;background:#ef4444"></div>
+        <span style="font-size:var(--fs-sm)">Atrasados: <%= data.boletos.atrasados %> (<%= pctAtrasado %>%)</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:var(--space-1)">
+        <div style="width:12px;height:12px;border-radius:50%;background:#f59e0b"></div>
+        <span style="font-size:var(--fs-sm)">Pendentes: <%= data.boletos.pendentes %> (<%= pctPendente %>%)</span>
+      </div>
+    </div>
+
+    <div style="width:100%;height:24px;background:var(--c-bg-alt);border-radius:var(--radius-md);overflow:hidden;display:flex">
+      <div style="width:<%= pctPago %>%;background:#22c55e;transition:width .5s"></div>
+      <div style="width:<%= pctAtrasado %>%;background:#ef4444;transition:width .5s"></div>
+      <div style="width:<%= pctPendente %>%;background:#f59e0b;transition:width .5s"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Recent Expenses -->
+<div class="card" style="margin-top:var(--space-4)">
+  <div class="card-header"><h3 style="margin:0">Ultimas Despesas Aprovadas</h3></div>
+  <div class="card-body" style="padding:0">
+    <% if (data.recentExpenses.length === 0) { %>
+      <p style="padding:var(--space-4);text-align:center;color:var(--c-text-muted)">Nenhuma despesa aprovada encontrada</p>
+    <% } else { %>
+      <div class="table-responsive">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Descricao</th>
+              <th>Categoria</th>
+              <th>Valor</th>
+              <th>Solicitante</th>
+              <th>Data Pgto</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% data.recentExpenses.forEach(exp => { %>
+            <tr>
+              <td><%= exp.description %></td>
+              <td><span class="badge"><%= exp.category %></span></td>
+              <td style="font-weight:600;color:#ef4444">R$ <%= parseFloat(exp.amount).toLocaleString('pt-BR', {minimumFractionDigits:2}) %></td>
+              <td><%= exp.requester_nickname || exp.requester_name %></td>
+              <td><%= exp.paid_at ? new Date(exp.paid_at).toLocaleDateString('pt-BR') : '-' %></td>
+            </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </div>
+    <% } %>
+  </div>
+</div>
+
+<% const catLabels = { material: 'Material', eventos: 'Eventos', combustivel: 'Combustivel', sede: 'Sede', alimentacao: 'Alimentacao', administrativo: 'Administrativo', coletes_patches: 'Coletes/Patches', outros: 'Outros' }; %>
+<% const catColors = ['#ef4444','#f59e0b','#22c55e','#3b82f6','#8b5cf6','#ec4899','#06b6d4','#64748b']; %>
+<% const monthNames = ['','Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez']; %>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const monthlyData = <%- JSON.stringify(data.monthly) %>;
+  const catData = <%- JSON.stringify(data.byCategory) %>;
+  const monthNames = ['','Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+  const catLabels = <%- JSON.stringify(catLabels) %>;
+  const catColors = <%- JSON.stringify(catColors) %>;
+
+  // Monthly bar chart
+  new Chart(document.getElementById('monthlyChart'), {
+    type: 'bar',
+    data: {
+      labels: monthlyData.map(d => monthNames[parseInt(d.month)]),
+      datasets: [
+        { label: 'Receitas', data: monthlyData.map(d => parseFloat(d.receita)), backgroundColor: 'rgba(34,197,94,.7)', borderRadius: 6 },
+        { label: 'Despesas', data: monthlyData.map(d => parseFloat(d.despesa)), backgroundColor: 'rgba(239,68,68,.7)', borderRadius: 6 }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { labels: { color: '#999', font: { family: 'Inter' } } } },
+      scales: {
+        x: { ticks: { color: '#777' }, grid: { color: 'rgba(255,255,255,.05)' } },
+        y: { ticks: { color: '#777', callback: v => 'R$ ' + v.toFixed(0) }, grid: { color: 'rgba(255,255,255,.05)' } }
+      }
+    }
+  });
+
+  // Category pie chart
+  if (catData.length > 0) {
+    new Chart(document.getElementById('categoryChart'), {
+      type: 'doughnut',
+      data: {
+        labels: catData.map(d => catLabels[d.category] || d.category),
+        datasets: [{
+          data: catData.map(d => parseFloat(d.total)),
+          backgroundColor: catColors.slice(0, catData.length),
+          borderWidth: 0
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { position: 'right', labels: { color: '#999', font: { family: 'Inter' }, padding: 12 } },
+          tooltip: { callbacks: { label: ctx => ctx.label + ': R$ ' + ctx.parsed.toFixed(2) } }
+        }
+      }
+    });
+  }
+});
+</script>

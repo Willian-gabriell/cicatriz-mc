@@ -38,6 +38,17 @@
       </div>
 
       <div class="form-group">
+        <label class="form-label">Vincular a Evento (opcional)</label>
+        <select name="event_id" class="form-select">
+          <option value="">Nenhum evento</option>
+          <% if (typeof events !== 'undefined' && events) { events.forEach(ev => { %>
+            <option value="<%= ev.id %>" <%= (expense && expense.event_id === ev.id) ? 'selected' : '' %>><%= ev.title %></option>
+          <% }); } %>
+        </select>
+        <small style="color:var(--c-text-muted)">Vincule a despesa a um evento para o centro de custo</small>
+      </div>
+
+      <div class="form-group">
         <label class="form-label">Data da Despesa</label>
         <input type="date" name="expense_date" class="form-input" value="<%= expense ? new Date(expense.expense_date || expense.created_at).toISOString().split('T')[0] : new Date().toISOString().split('T')[0] %>">
       </div>

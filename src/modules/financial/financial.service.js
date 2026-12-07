@@ -127,10 +127,10 @@ exports.createExpense = async (data, receiptFile) => {
   }
 
   const { rows } = await db.query(
-    `INSERT INTO expenses (chapter_id, created_by, description, amount, category, receipt_url, notes, status)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING *`,
+    `INSERT INTO expenses (chapter_id, created_by, description, amount, category, receipt_url, notes, event_id, status)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING *`,
     [data.chapter_id, data.created_by || data.requested_by, data.description, data.amount, data.category, receiptUrl,
-     data.notes || null, 'pendente']
+     data.notes || null, data.event_id || null, 'pendente']
   );
 
   const expense = rows[0];
@@ -182,6 +182,145 @@ exports.getBudgets = async (chapterId, referenceMonth) => {
      WHERE b.chapter_id = $1 AND b.reference_month = $2
      ORDER BY b.category`,
     [chapterId, referenceMonth]
+  );
+  return rows;
+};
+
+// ===== Transparency Panel (visible to all members) =====
+exports.getTransparencyData = async (chapterId) => {
+  const now = new Date();
+  const year = now.getFullYear();
+
+  // Monthly summary (all months this year)
+  const { rows: monthlyRows } = await db.query(
+    `SELECT
+      date_part('month', date) as month,
+      COALESCE(SUM(CASE WHEN type = 'entrada' THEN amount ELSE 0 END), 0) as receita,
+      COALESCE(SUM(CASE WHEN type = 'saida' THEN amount ELSE 0 END), 0) as despesa
+     FROM cash_flow
+     WHERE chapter_id = $1 AND date_part('year', date) = $2
+     GROUP BY month ORDER BY month`,
+    [chapterId, year]
+  );
+
+  // Total balance
+  const { rows: balanceRows } = await db.query(
+    `SELECT
+      COALESCE(SUM(CASE WHEN type = 'entrada' THEN amount ELSE 0 END), 0) as total_receita,
+      COALESCE(SUM(CASE WHEN type = 'saida' THEN amount ELSE 0 END), 0) as total_despesa
+     FROM cash_flow WHERE chapter_id = $1`,
+    [chapterId]
+  );
+
+  // Expenses by category (this year)
+  const { rows: categoryRows } = await db.query(
+    `SELECT category, COALESCE(SUM(amount), 0) as total
+     FROM cash_flow
+     WHERE chapter_id = $1 AND type = 'saida' AND date_part('year', date) = $2
+     GROUP BY category ORDER BY total DESC`,
+    [chapterId, year]
+  );
+
+  // Recent approved expenses (last 10 for transparency)
+  const { rows: recentExpenses } = await db.query(
+    `SELECT e.description, e.amount, e.category, e.paid_at, e.status,
+       m.full_name as requester_name, m.nickname as requester_nickname
+     FROM expenses e
+     JOIN members m ON e.created_by = m.id
+     WHERE e.chapter_id = $1 AND e.status IN ('pago', 'aprovado_diretor', 'aprovado_tesoureiro')
+     ORDER BY e.created_at DESC LIMIT 10`,
+    [chapterId]
+  );
+
+  // Boleto collection rate
+  const { rows: boletoRows } = await db.query(
+    `SELECT
+      COUNT(*) as total,
+      COUNT(*) FILTER (WHERE status = 'pago') as pagos,
+      COUNT(*) FILTER (WHERE status = 'atrasado') as atrasados,
+      COUNT(*) FILTER (WHERE status = 'pendente') as pendentes
+     FROM boletos
+     WHERE chapter_id = $1
+       AND date_part('month', due_date) = $2
+       AND date_part('year', due_date) = $3`,
+    [chapterId, now.getMonth() + 1, year]
+  );
+
+  return {
+    monthly: monthlyRows,
+    totalReceita: parseFloat(balanceRows[0]?.total_receita || 0),
+    totalDespesa: parseFloat(balanceRows[0]?.total_despesa || 0),
+    saldo: parseFloat(balanceRows[0]?.total_receita || 0) - parseFloat(balanceRows[0]?.total_despesa || 0),
+    byCategory: categoryRows,
+    recentExpenses,
+    boletos: boletoRows[0] || { total: 0, pagos: 0, atrasados: 0, pendentes: 0 },
+    year
+  };
+};
+
+// ===== Event Cost Center =====
+exports.getEventCostCenter = async (chapterId, eventId) => {
+  // Event expenses
+  const { rows: expenses } = await db.query(
+    `SELECT e.*, m.full_name as requester_name, m.nickname as requester_nickname
+     FROM expenses e
+     JOIN members m ON e.created_by = m.id
+     WHERE e.chapter_id = $1 AND e.event_id = $2
+     ORDER BY e.created_at DESC`,
+    [chapterId, eventId]
+  );
+
+  // Event cash flow entries
+  const { rows: cashEntries } = await db.query(
+    `SELECT cf.*, m.full_name, m.nickname
+     FROM cash_flow cf
+     LEFT JOIN members m ON cf.created_by = m.id
+     WHERE cf.chapter_id = $1 AND cf.reference_id = $2 AND cf.reference_type = 'event'
+     ORDER BY cf.date DESC`,
+    [chapterId, eventId]
+  );
+
+  // Event info
+  const { rows: eventRows } = await db.query(
+    `SELECT id, title, cost_per_person, budget_goal FROM events WHERE id = $1`,
+    [eventId]
+  );
+
+  // Attendance count
+  const { rows: attendanceRows } = await db.query(
+    `SELECT COUNT(*) FILTER (WHERE confirmed = true) as confirmed,
+            COUNT(*) FILTER (WHERE checked_in = true) as checked_in
+     FROM event_attendance WHERE event_id = $1`,
+    [eventId]
+  );
+
+  const totalExpenses = expenses.reduce((sum, e) => sum + parseFloat(e.amount || 0), 0);
+  const totalCashOut = cashEntries.filter(c => c.type === 'saida').reduce((sum, c) => sum + parseFloat(c.amount || 0), 0);
+  const totalCashIn = cashEntries.filter(c => c.type === 'entrada').reduce((sum, c) => sum + parseFloat(c.amount || 0), 0);
+
+  return {
+    event: eventRows[0] || null,
+    expenses,
+    cashEntries,
+    attendance: attendanceRows[0] || { confirmed: 0, checked_in: 0 },
+    totalExpenses,
+    totalCashOut,
+    totalCashIn,
+    netCost: totalCashOut - totalCashIn
+  };
+};
+
+// ===== Events with costs (for cost center list) =====
+exports.getEventsWithCosts = async (chapterId) => {
+  const { rows } = await db.query(
+    `SELECT e.id, e.title, e.type, e.start_date, e.cost_per_person, e.budget_goal,
+       COALESCE((SELECT SUM(ex.amount) FROM expenses ex WHERE ex.event_id = e.id AND ex.status IN ('pago', 'aprovado_diretor', 'aprovado_tesoureiro')), 0) as total_expenses,
+       COALESCE((SELECT COUNT(*) FROM event_attendance ea WHERE ea.event_id = e.id AND ea.confirmed = true), 0) as confirmed_count
+     FROM events e
+     WHERE e.chapter_id = $1
+     ORDER BY e.start_date DESC
+     LIMIT 20`,
+    [chapterId]
   );
   return rows;
 };
