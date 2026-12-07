@@ -20,12 +20,13 @@ app.use(helmet({
   contentSecurityPolicy: {
     directives: {
       defaultSrc: ["'self'"],
-      scriptSrc: ["'self'", "'unsafe-inline'", "'unsafe-eval'", "https://unpkg.com", "https://cdn.jsdelivr.net", "https://cdnjs.cloudflare.com"],
+      scriptSrc: ["'self'", "'unsafe-inline'", "'unsafe-eval'", "https://unpkg.com", "https://cdn.jsdelivr.net", "https://cdnjs.cloudflare.com", "https://maps.googleapis.com"],
       styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com", "https://cdnjs.cloudflare.com"],
       fontSrc: ["'self'", "https://fonts.gstatic.com", "https://cdnjs.cloudflare.com"],
       imgSrc: ["'self'", "data:", "blob:", "https://*.r2.cloudflarestorage.com", "https://*.r2.dev"],
       mediaSrc: ["'self'", "https://*.r2.cloudflarestorage.com", "https://*.r2.dev"],
-      connectSrc: ["'self'"]
+      connectSrc: ["'self'"],
+      frameSrc: ["'self'", "https://maps.google.com", "https://www.google.com"]
     }
   },
   crossOriginEmbedderPolicy: false
@@ -109,6 +110,9 @@ app.use(async (req, res, next) => {
 
 // Auth (no auth required)
 app.use('/', require('./modules/auth/auth.routes'));
+
+// Public pages (no auth required)
+app.use('/', require('./modules/public/public.routes'));
 
 // Webhooks (no auth required)
 app.use('/', require('./modules/boletos/webhook.routes'));

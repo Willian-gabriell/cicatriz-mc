@@ -67,12 +67,14 @@ exports.create = async (data, coverFile) => {
 
   const { rows } = await db.query(
     `INSERT INTO events (chapter_id, created_by, title, description, type, start_date, end_date,
-      location_name, location_address, meeting_point, event_time, route_map_url, cover_url)
-     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13) RETURNING *`,
+      location_name, location_address, meeting_point, event_time, route_map_url, cover_url,
+      route_start, route_end, route_waypoints)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16) RETURNING *`,
     [data.chapter_id, data.created_by, data.title, data.description, data.type,
      data.start_date, data.end_date || null, data.location_name || null,
      data.location_address || null, data.meeting_point || null, data.event_time || null,
-     data.route_map_url || null, coverUrl]
+     data.route_map_url || null, coverUrl,
+     data.route_start || null, data.route_end || null, data.route_waypoints || null]
   );
   return rows[0];
 };
@@ -82,7 +84,8 @@ exports.update = async (id, data, coverFile) => {
   const params = [id, data.title, data.description, data.type, data.start_date,
      data.end_date || null, data.location_name || null,
      data.location_address || null, data.meeting_point || null, data.event_time || null,
-     data.route_map_url || null];
+     data.route_map_url || null, data.route_start || null, data.route_end || null,
+     data.route_waypoints || null];
 
   if (coverFile) {
     try {
@@ -98,7 +101,8 @@ exports.update = async (id, data, coverFile) => {
 
   const { rows } = await db.query(
     `UPDATE events SET title=$2, description=$3, type=$4, start_date=$5, end_date=$6,
-      location_name=$7, location_address=$8, meeting_point=$9, event_time=$10, route_map_url=$11${coverClause}
+      location_name=$7, location_address=$8, meeting_point=$9, event_time=$10, route_map_url=$11,
+      route_start=$12, route_end=$13, route_waypoints=$14${coverClause}
      WHERE id = $1 RETURNING *`,
     params
   );

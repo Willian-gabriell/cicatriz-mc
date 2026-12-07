@@ -122,6 +122,61 @@
   </div>
 </div>
 
+<!-- Mapa de Trajeto -->
+<% if (event.route_start && event.route_end) { %>
+<div class="card" style="margin-top:var(--space-4)">
+  <div class="card-header" style="display:flex;justify-content:space-between;align-items:center">
+    <h3 style="margin:0;display:flex;align-items:center;gap:var(--space-2)">
+      <i data-lucide="map" style="width:20px;height:20px;color:var(--c-primary)"></i>
+      Mapa de Trajeto
+    </h3>
+    <a href="https://www.google.com/maps/dir/?api=1&origin=<%= encodeURIComponent(event.route_start) %>&destination=<%= encodeURIComponent(event.route_end) %><%= event.route_waypoints ? '&waypoints=' + encodeURIComponent(event.route_waypoints.split('|').join('|')) : '' %>" target="_blank" class="btn btn-sm btn-secondary" style="display:flex;align-items:center;gap:6px">
+      <i data-lucide="external-link" style="width:14px;height:14px"></i> Abrir no Google Maps
+    </a>
+  </div>
+  <div class="card-body">
+    <div class="route-info" style="display:flex;flex-wrap:wrap;gap:var(--space-3);margin-bottom:var(--space-3)">
+      <div style="display:flex;align-items:center;gap:var(--space-2)">
+        <span style="display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:var(--c-success);color:#fff;font-weight:700;font-size:12px">A</span>
+        <div>
+          <small style="color:var(--c-text-muted)">Partida</small>
+          <div style="font-weight:500"><%= event.route_start %></div>
+        </div>
+      </div>
+      <% if (event.route_waypoints) { %>
+        <% event.route_waypoints.split('|').forEach((wp, i) => { %>
+          <div style="display:flex;align-items:center;gap:var(--space-2)">
+            <span style="display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:var(--c-warning);color:#000;font-weight:700;font-size:12px"><%= String.fromCharCode(66 + i) %></span>
+            <div>
+              <small style="color:var(--c-text-muted)">Parada <%= i + 1 %></small>
+              <div style="font-weight:500"><%= wp.trim() %></div>
+            </div>
+          </div>
+        <% }); %>
+      <% } %>
+      <div style="display:flex;align-items:center;gap:var(--space-2)">
+        <span style="display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:var(--c-primary);color:#fff;font-weight:700;font-size:12px"><%= event.route_waypoints ? String.fromCharCode(66 + event.route_waypoints.split('|').length) : 'B' %></span>
+        <div>
+          <small style="color:var(--c-text-muted)">Destino</small>
+          <div style="font-weight:500"><%= event.route_end %></div>
+        </div>
+      </div>
+    </div>
+    <div style="border-radius:var(--radius);overflow:hidden;border:1px solid var(--c-border)">
+      <iframe
+        width="100%"
+        height="400"
+        frameborder="0"
+        style="border:0;filter:invert(90%) hue-rotate(180deg)"
+        loading="lazy"
+        referrerpolicy="no-referrer-when-downgrade"
+        src="https://maps.google.com/maps?q=<%= encodeURIComponent(event.route_start) %>+to+<%= encodeURIComponent(event.route_end) %>&t=m&z=10&output=embed&iwloc="
+      ></iframe>
+    </div>
+  </div>
+</div>
+<% } %>
+
 <!-- Gallery -->
 <div class="card" style="margin-top:var(--space-4)">
   <div class="card-header" style="display:flex;justify-content:space-between;align-items:center">

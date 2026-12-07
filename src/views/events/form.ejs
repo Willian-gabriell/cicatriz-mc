@@ -53,6 +53,28 @@
         <textarea name="description" class="form-input" rows="5" placeholder="Detalhes do evento, rota, instruções..."><%= event ? event.description || '' : '' %></textarea>
       </div>
 
+      <!-- Rota do evento (para rides) -->
+      <div class="card-section-divider" style="margin:var(--space-6) 0 var(--space-4);padding-top:var(--space-4);border-top:1px solid var(--c-border)">
+        <h3 style="font-family:var(--font-display);font-size:var(--text-lg);margin-bottom:var(--space-1)"><i data-lucide="map" style="width:18px;height:18px;display:inline-block;vertical-align:middle;margin-right:4px"></i> Rota do Evento</h3>
+        <p style="color:var(--c-text-muted);font-size:var(--text-sm)">Opcional — adicione para exibir o mapa de trajeto</p>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Endereco de Partida</label>
+        <input type="text" name="route_start" class="form-input" value="<%= event ? event.route_start || '' : '' %>" placeholder="Ex: Praca da Liberdade, Belo Horizonte - MG">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Endereco de Destino</label>
+        <input type="text" name="route_end" class="form-input" value="<%= event ? event.route_end || '' : '' %>" placeholder="Ex: Ouro Preto - MG">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Paradas Intermediarias</label>
+        <input type="text" name="route_waypoints" class="form-input" value="<%= event ? event.route_waypoints || '' : '' %>" placeholder="Separadas por | Ex: Sabara - MG | Itabirito - MG">
+        <small style="color:var(--c-text-muted);font-size:var(--text-xs)">Separe cada parada com | (pipe)</small>
+      </div>
+
       <div class="form-group">
         <label class="form-label">Imagem de Capa</label>
         <input type="file" name="cover" class="form-input" accept="image/jpeg,image/png,image/webp">

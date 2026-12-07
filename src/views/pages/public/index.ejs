@@ -1,0 +1,326 @@
+<!-- Hero Section -->
+<section class="pub-hero">
+  <div class="pub-hero-bg">
+    <div class="pub-hero-overlay"></div>
+  </div>
+  <div class="pub-hero-content">
+    <img src="/images/logo.jpg" alt="Cicatriz MC" class="pub-hero-logo" onerror="this.style.display='none'">
+    <h1 class="pub-hero-title">CICATRIZ <span class="text-red">MC</span></h1>
+    <p class="pub-hero-subtitle">BRAZIL</p>
+    <p class="pub-hero-tagline">Irmandade sobre duas rodas</p>
+    <div class="pub-hero-actions">
+      <a href="#sobre" class="btn btn-outline-light btn-lg">Conheca o Clube</a>
+      <a href="#interesse" class="btn btn-primary btn-lg">Quero Fazer Parte</a>
+    </div>
+  </div>
+  <div class="pub-hero-scroll">
+    <i class="fas fa-chevron-down"></i>
+  </div>
+</section>
+
+<!-- Sobre Section -->
+<section class="pub-section" id="sobre">
+  <div class="pub-container">
+    <div class="pub-section-header">
+      <span class="pub-section-tag">QUEM SOMOS</span>
+      <h2 class="pub-section-title">Nossa <span class="text-red">Historia</span></h2>
+    </div>
+
+    <div class="pub-about-grid">
+      <div class="pub-about-text">
+        <p>O <strong>Cicatriz MC Brazil</strong> e mais do que um moto clube — e uma irmandade construida sobre respeito, lealdade e a paixao pelas estradas. Cada cicatriz conta uma historia, cada quilometro rodado fortalece nossos lacos.</p>
+        <p>Fundado com o proposito de unir motociclistas que compartilham dos mesmos valores, o Cicatriz MC se destaca pela organizacao, disciplina e pelo compromisso com a comunidade motociclista brasileira.</p>
+        <p>Nossa estrutura e baseada em <strong>Chapters</strong> (capitulos) espalhados pelo Brasil, todos sob a direcao do <strong>Conselho Superior Nacional</strong>, garantindo unidade e padrao em todas as nossas atividades.</p>
+      </div>
+      <div class="pub-about-stats">
+        <div class="pub-stat-card">
+          <div class="pub-stat-icon"><i class="fas fa-users"></i></div>
+          <div class="pub-stat-value"><%= stats.totalMembers %></div>
+          <div class="pub-stat-label">Membros Ativos</div>
+        </div>
+        <div class="pub-stat-card">
+          <div class="pub-stat-icon"><i class="fas fa-map-marker-alt"></i></div>
+          <div class="pub-stat-value"><%= stats.totalChapters %></div>
+          <div class="pub-stat-label">Chapters</div>
+        </div>
+        <div class="pub-stat-card">
+          <div class="pub-stat-icon"><i class="fas fa-calendar-alt"></i></div>
+          <div class="pub-stat-value"><%= stats.totalEvents %></div>
+          <div class="pub-stat-label">Eventos Realizados</div>
+        </div>
+        <div class="pub-stat-card">
+          <div class="pub-stat-icon"><i class="fas fa-road"></i></div>
+          <div class="pub-stat-value"><%= stats.foundedYear || '2024' %></div>
+          <div class="pub-stat-label">Fundacao</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Valores -->
+    <div class="pub-values-grid">
+      <div class="pub-value-card">
+        <div class="pub-value-icon"><i class="fas fa-handshake"></i></div>
+        <h3>Lealdade</h3>
+        <p>A base de toda irmandade. Lealdade entre irmaos e o que nos mantem unidos.</p>
+      </div>
+      <div class="pub-value-card">
+        <div class="pub-value-icon"><i class="fas fa-shield-alt"></i></div>
+        <h3>Respeito</h3>
+        <p>Respeito mutuo, pelas regras e pela estrada. Sem respeito nao ha irmandade.</p>
+      </div>
+      <div class="pub-value-card">
+        <div class="pub-value-icon"><i class="fas fa-motorcycle"></i></div>
+        <h3>Paixao</h3>
+        <p>A estrada e nossa casa. Cada ride e uma experiencia, cada destino uma conquista.</p>
+      </div>
+      <div class="pub-value-card">
+        <div class="pub-value-icon"><i class="fas fa-users-cog"></i></div>
+        <h3>Disciplina</h3>
+        <p>Organizacao e estrutura sao o que separam um clube serio de um grupo casual.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Diretoria Section -->
+<section class="pub-section pub-section-alt" id="diretoria">
+  <div class="pub-container">
+    <div class="pub-section-header">
+      <span class="pub-section-tag">LIDERANCA</span>
+      <h2 class="pub-section-title">Nossa <span class="text-red">Diretoria</span></h2>
+      <p class="pub-section-desc">A estrutura que mantem o Cicatriz MC forte e organizado</p>
+    </div>
+
+    <% if (leaders && leaders.length > 0) { %>
+    <div class="pub-leaders-grid">
+      <% leaders.forEach(function(leader) { %>
+      <div class="pub-leader-card">
+        <div class="pub-leader-avatar">
+          <% if (leader.avatar_url) { %>
+            <img src="<%= leader.avatar_url %>" alt="<%= leader.road_name || leader.full_name %>">
+          <% } else { %>
+            <div class="pub-leader-initials"><%= (leader.road_name || leader.full_name || '?').charAt(0).toUpperCase() %></div>
+          <% } %>
+        </div>
+        <div class="pub-leader-info">
+          <h3 class="pub-leader-name"><%= leader.road_name || leader.full_name %></h3>
+          <span class="pub-leader-role"><%= leader.role_name %></span>
+          <% if (leader.chapter_name) { %>
+            <span class="pub-leader-chapter"><i class="fas fa-map-pin"></i> <%= leader.chapter_name %></span>
+          <% } %>
+        </div>
+      </div>
+      <% }); %>
+    </div>
+    <% } else { %>
+    <p class="pub-empty">Informacoes da diretoria em breve.</p>
+    <% } %>
+  </div>
+</section>
+
+<!-- Galeria Section -->
+<section class="pub-section" id="galeria">
+  <div class="pub-container">
+    <div class="pub-section-header">
+      <span class="pub-section-tag">MOMENTOS</span>
+      <h2 class="pub-section-title">Nossa <span class="text-red">Galeria</span></h2>
+      <p class="pub-section-desc">Registros dos nossos melhores momentos na estrada</p>
+    </div>
+
+    <% if (photos && photos.length > 0) { %>
+    <div class="pub-gallery-grid">
+      <% photos.forEach(function(photo) { %>
+      <div class="pub-gallery-item">
+        <img src="<%= photo.photo_url %>" alt="<%= photo.caption || 'Foto do evento' %>" loading="lazy">
+        <div class="pub-gallery-overlay">
+          <% if (photo.event_title) { %>
+            <span class="pub-gallery-event"><%= photo.event_title %></span>
+          <% } %>
+          <% if (photo.caption) { %>
+            <span class="pub-gallery-caption"><%= photo.caption %></span>
+          <% } %>
+        </div>
+      </div>
+      <% }); %>
+    </div>
+    <% } else { %>
+    <div class="pub-gallery-placeholder">
+      <i class="fas fa-images"></i>
+      <p>Galeria em construcao. Em breve nossos melhores momentos estarao aqui.</p>
+    </div>
+    <% } %>
+  </div>
+</section>
+
+<!-- Formulario de Interesse -->
+<section class="pub-section pub-section-alt" id="interesse">
+  <div class="pub-container">
+    <div class="pub-section-header">
+      <span class="pub-section-tag">FACA PARTE</span>
+      <h2 class="pub-section-title">Quer ser um <span class="text-red">Irmao</span>?</h2>
+      <p class="pub-section-desc">Preencha o formulario abaixo e entraremos em contato</p>
+    </div>
+
+    <div class="pub-form-wrapper">
+      <form class="pub-form" id="interestForm" method="POST" action="/clube/interesse">
+        <div class="pub-form-row">
+          <div class="pub-form-group">
+            <label for="full_name">Nome Completo *</label>
+            <input type="text" id="full_name" name="full_name" required placeholder="Seu nome completo">
+          </div>
+          <div class="pub-form-group">
+            <label for="road_name">Vulgo / Apelido</label>
+            <input type="text" id="road_name" name="road_name" placeholder="Como e conhecido na estrada">
+          </div>
+        </div>
+
+        <div class="pub-form-row">
+          <div class="pub-form-group">
+            <label for="email">E-mail *</label>
+            <input type="email" id="email" name="email" required placeholder="seu@email.com">
+          </div>
+          <div class="pub-form-group">
+            <label for="phone">Telefone / WhatsApp *</label>
+            <input type="tel" id="phone" name="phone" required placeholder="(00) 00000-0000">
+          </div>
+        </div>
+
+        <div class="pub-form-row">
+          <div class="pub-form-group">
+            <label for="city">Cidade *</label>
+            <input type="text" id="city" name="city" required placeholder="Sua cidade">
+          </div>
+          <div class="pub-form-group">
+            <label for="state">Estado *</label>
+            <select id="state" name="state" required>
+              <option value="">Selecione</option>
+              <option value="AC">AC</option><option value="AL">AL</option><option value="AP">AP</option>
+              <option value="AM">AM</option><option value="BA">BA</option><option value="CE">CE</option>
+              <option value="DF">DF</option><option value="ES">ES</option><option value="GO">GO</option>
+              <option value="MA">MA</option><option value="MT">MT</option><option value="MS">MS</option>
+              <option value="MG">MG</option><option value="PA">PA</option><option value="PB">PB</option>
+              <option value="PR">PR</option><option value="PE">PE</option><option value="PI">PI</option>
+              <option value="RJ">RJ</option><option value="RN">RN</option><option value="RS">RS</option>
+              <option value="RO">RO</option><option value="RR">RR</option><option value="SC">SC</option>
+              <option value="SP">SP</option><option value="SE">SE</option><option value="TO">TO</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="pub-form-row">
+          <div class="pub-form-group">
+            <label for="motorcycle">Moto (Marca/Modelo/Ano)</label>
+            <input type="text" id="motorcycle" name="motorcycle" placeholder="Ex: Harley-Davidson Sportster 2020">
+          </div>
+          <div class="pub-form-group">
+            <label for="experience">Experiencia como Motociclista</label>
+            <select id="experience" name="experience">
+              <option value="">Selecione</option>
+              <option value="iniciante">Menos de 1 ano</option>
+              <option value="intermediario">1 a 3 anos</option>
+              <option value="experiente">3 a 10 anos</option>
+              <option value="veterano">Mais de 10 anos</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="pub-form-group pub-form-full">
+          <label for="message">Por que quer fazer parte do Cicatriz MC?</label>
+          <textarea id="message" name="message" rows="4" placeholder="Conte um pouco sobre voce e sua motivacao..."></textarea>
+        </div>
+
+        <div class="pub-form-submit">
+          <button type="submit" class="btn btn-primary btn-lg" id="submitBtn">
+            <i class="fas fa-paper-plane"></i> Enviar Interesse
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<% contentFor('script') %>
+<script>
+// Mobile nav toggle
+document.getElementById('navToggle').addEventListener('click', function() {
+  document.getElementById('navLinks').classList.toggle('active');
+  this.querySelector('i').classList.toggle('fa-bars');
+  this.querySelector('i').classList.toggle('fa-times');
+});
+
+// Smooth scroll
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', function(e) {
+    e.preventDefault();
+    const target = document.querySelector(this.getAttribute('href'));
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      // Close mobile menu
+      document.getElementById('navLinks').classList.remove('active');
+      const toggle = document.getElementById('navToggle');
+      toggle.querySelector('i').classList.add('fa-bars');
+      toggle.querySelector('i').classList.remove('fa-times');
+    }
+  });
+});
+
+// Navbar background on scroll
+window.addEventListener('scroll', function() {
+  const nav = document.querySelector('.pub-nav');
+  if (window.scrollY > 60) {
+    nav.classList.add('scrolled');
+  } else {
+    nav.classList.remove('scrolled');
+  }
+});
+
+// Interest form submission
+document.getElementById('interestForm').addEventListener('submit', async function(e) {
+  e.preventDefault();
+  const btn = document.getElementById('submitBtn');
+  const origText = btn.innerHTML;
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Enviando...';
+
+  try {
+    const formData = new FormData(this);
+    const data = Object.fromEntries(formData);
+    const res = await fetch('/clube/interesse', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+    const result = await res.json();
+    if (res.ok) {
+      this.reset();
+      btn.innerHTML = '<i class="fas fa-check"></i> Enviado com Sucesso!';
+      btn.classList.add('btn-success');
+      if (window.showToast) showToast('Interesse enviado com sucesso! Entraremos em contato.', 'success');
+      setTimeout(() => {
+        btn.innerHTML = origText;
+        btn.disabled = false;
+        btn.classList.remove('btn-success');
+      }, 4000);
+    } else {
+      throw new Error(result.error || 'Erro ao enviar');
+    }
+  } catch (err) {
+    btn.innerHTML = origText;
+    btn.disabled = false;
+    if (window.showToast) showToast(err.message || 'Erro ao enviar. Tente novamente.', 'error');
+  }
+});
+
+// Phone mask
+document.getElementById('phone').addEventListener('input', function(e) {
+  let v = e.target.value.replace(/\D/g, '').slice(0, 11);
+  if (v.length >= 7) {
+    v = `(${v.slice(0,2)}) ${v.slice(2,7)}-${v.slice(7)}`;
+  } else if (v.length >= 3) {
+    v = `(${v.slice(0,2)}) ${v.slice(2)}`;
+  } else if (v.length >= 1) {
+    v = `(${v}`;
+  }
+  e.target.value = v;
+});
+</script>
