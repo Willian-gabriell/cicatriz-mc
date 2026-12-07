@@ -150,6 +150,14 @@ exports.deleteComment = async (id) => {
   await db.query('DELETE FROM comments WHERE id = $1', [id]);
 };
 
+exports.togglePin = async (postId) => {
+  const { rows } = await db.query(
+    'UPDATE posts SET is_pinned = NOT is_pinned WHERE id = $1 RETURNING *',
+    [postId]
+  );
+  return rows[0];
+};
+
 exports.deletePost = async (id) => {
   const post = await exports.getPostById(id);
   if (!post) return;

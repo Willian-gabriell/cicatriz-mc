@@ -16,6 +16,14 @@ router.get('/communication/polls/new', requirePermission('communication', 'creat
 router.post('/communication/polls/new', requirePermission('communication', 'create'), commController.createPoll);
 router.post('/communication/polls/:id/vote', commController.vote);
 
+// Minutes (Atas)
+router.get('/communication/minutes', commController.minutesList);
+router.get('/communication/minutes/new', requirePermission('communication', 'create'), commController.minutesNew);
+router.post('/communication/minutes/new', requirePermission('communication', 'create'), commController.minutesCreate);
+router.get('/communication/minutes/:id', commController.minutesView);
+router.post('/communication/minutes/:id/approve', requirePermission('communication', 'create'), commController.minutesApprove);
+router.post('/communication/minutes/:id/delete', requirePermission('communication', 'create'), commController.minutesDelete);
+
 // View single communication (after named routes)
 router.get('/communication/:id', commController.view);
 router.post('/communication/:id/confirm-read', commController.confirmRead);

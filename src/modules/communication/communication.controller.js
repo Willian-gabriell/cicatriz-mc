@@ -144,3 +144,108 @@ exports.vote = async (req, res) => {
     res.redirect('/communication/polls');
   }
 };
+
+// ===== Atas =====
+exports.minutesList = async (req, res) => {
+  try {
+    const { page = 1 } = req.query;
+    const result = await commService.listMinutes(req.session.chapterId, { page: parseInt(page) });
+
+    res.render('communication/minutes-list', {
+      activePage: 'minutes',
+      breadcrumbs: [{ label: 'Comunicacao', url: '/communication' }, { label: 'Atas' }],
+      ...result
+    });
+  } catch (err) {
+    console.error('Minutes list error:', err);
+    res.redirect('/communication');
+  }
+};
+
+exports.minutesNew = async (req, res) => {
+  try {
+    const members = await commService.getActiveMembers(req.session.chapterId);
+    res.render('communication/minutes-form', {
+      activePage: 'minutes',
+      breadcrumbs: [{ label: 'Atas', url: '/communication/minutes' }, { label: 'Nova Ata' }],
+      minute: null,
+      members
+    });
+  } catch (err) {
+    console.error('Minutes new error:', err);
+    res.redirect('/communication/minutes');
+  }
+};
+
+exports.minutesCreate = async (req, res) => {
+  try {
+    const { title, meeting_date, meeting_type, content, attendee_ids, decisions } = req.body;
+    const minute = await commService.createMinutes({
+      chapter_id: req.session.chapterId,
+      author_id: req.session.memberId,
+      title, meeting_date, meeting_type, content,
+      attendee_ids: attendee_ids ? JSON.stringify(Array.isArray(attendee_ids) ? attendee_ids : [attendee_ids]) : null,
+      decisions: decisions ? JSON.stringify(decisions.split('\n').filter(d => d.trim())) : null
+    });
+
+    await logAction(req.session.memberId, 'minutes_created', 'minutes', minute.id);
+    req.session.toast = { type: 'success', message: 'Ata registrada com sucesso!' };
+    res.redirect(`/communication/minutes/${minute.id}`);
+  } catch (err) {
+    console.error('Minutes create error:', err);
+    res.redirect('/communication/minutes/new');
+  }
+};
+
+exports.minutesView = async (req, res) => {
+  try {
+    const minute = await commService.getMinutesById(req.params.id);
+    if (!minute) return res.redirect('/communication/minutes');
+
+    const members = await commService.getActiveMembers(req.session.chapterId);
+    let attendeeNames = [];
+    if (minute.attendee_ids) {
+      const ids = typeof minute.attendee_ids === 'string' ? JSON.parse(minute.attendee_ids) : minute.attendee_ids;
+      attendeeNames = members.filter(m => ids.includes(m.id));
+    }
+    let decisions = [];
+    if (minute.decisions) {
+      decisions = typeof minute.decisions === 'string' ? JSON.parse(minute.decisions) : minute.decisions;
+    }
+
+    res.render('communication/minutes-view', {
+      activePage: 'minutes',
+      breadcrumbs: [{ label: 'Atas', url: '/communication/minutes' }, { label: minute.title }],
+      minute,
+      attendeeNames,
+      decisions
+    });
+  } catch (err) {
+    console.error('Minutes view error:', err);
+    res.redirect('/communication/minutes');
+  }
+};
+
+exports.minutesApprove = async (req, res) => {
+  try {
+    await commService.approveMinutes(req.params.id, req.session.memberId);
+    await logAction(req.session.memberId, 'minutes_approved', 'minutes', req.params.id);
+    req.session.toast = { type: 'success', message: 'Ata aprovada!' };
+    res.redirect(`/communication/minutes/${req.params.id}`);
+  } catch (err) {
+    console.error('Minutes approve error:', err);
+    res.redirect(`/communication/minutes/${req.params.id}`);
+  }
+};
+
+exports.minutesDelete = async (req, res) => {
+  try {
+    await commService.deleteMinutes(req.params.id);
+    await logAction(req.session.memberId, 'minutes_deleted', 'minutes', req.params.id);
+    req.session.toast = { type: 'success', message: 'Ata excluida.' };
+    res.redirect('/communication/minutes');
+  } catch (err) {
+    console.error('Minutes delete error:', err);
+    res.redirect('/communication/minutes');
+  }
+};

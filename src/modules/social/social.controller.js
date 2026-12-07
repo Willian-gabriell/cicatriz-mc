@@ -127,6 +127,28 @@ exports.deletePost = async (req, res) => {
   }
 };
 
+exports.togglePin = async (req, res) => {
+  try {
+    const post = await socialService.getPostById(req.params.id);
+    if (!post) return res.redirect('/social');
+
+    const myLevel = res.locals.member?.role_level || 999;
+    const hasAllPerms = res.locals.member?.role_permissions?.all === true;
+    if (!hasAllPerms && myLevel > 40) {
+      req.session.toast = { type: 'error', message: 'Apenas a diretoria pode fixar publicacoes.' };
+      return res.redirect('/social');
+    }
+
+    const updated = await socialService.togglePin(req.params.id);
+    await logAction(req.session.memberId, updated.is_pinned ? 'post_pinned' : 'post_unpinned', 'posts', req.params.id);
+    req.session.toast = { type: 'success', message: updated.is_pinned ? 'Publicacao fixada no topo!' : 'Publicacao desafixada.' };
+    res.redirect('/social');
+  } catch (err) {
+    console.error('Toggle pin error:', err);
+    res.redirect('/social');
+  }
+};
+
 exports.deleteComment = async (req, res) => {
   try {
     const comment = await socialService.getCommentById(req.params.commentId);

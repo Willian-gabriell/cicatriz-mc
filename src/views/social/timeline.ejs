@@ -40,6 +40,13 @@
                 const hasAllPerms = member.role_permissions && member.role_permissions.all === true;
                 const canDelete = isMyPost || hasAllPerms || myRoleLevel <= 40;
               %>
+              <% if (hasAllPerms || myRoleLevel <= 40) { %>
+                <form method="POST" action="/social/post/<%= post.id %>/pin" style="margin:0">
+                  <button type="submit" class="post-action-btn" style="color:<%= post.is_pinned ? 'var(--c-primary)' : 'var(--c-text-muted)' %>;padding:2px" title="<%= post.is_pinned ? 'Desafixar' : 'Fixar no topo' %>">
+                    <i data-lucide="pin" style="width:16px;height:16px"></i>
+                  </button>
+                </form>
+              <% } %>
               <% if (canDelete) { %>
                 <form method="POST" action="/social/post/<%= post.id %>/delete" style="margin:0" onsubmit="return confirm('Excluir esta publicacao?')">
                   <button type="submit" class="post-action-btn" style="color:var(--c-danger);padding:2px" title="Excluir"><i data-lucide="trash-2" style="width:16px;height:16px"></i></button>

@@ -144,3 +144,78 @@ exports.getPollResults = async (pollId) => {
   );
   return rows;
 };
+
+// ===== Atas (Meeting Minutes) =====
+exports.listMinutes = async (chapterId, { page = 1, limit = 15 }) => {
+  const offset = (page - 1) * limit;
+  const countRes = await db.query('SELECT COUNT(*) FROM minutes WHERE chapter_id = $1', [chapterId]);
+  const total = parseInt(countRes.rows[0].count);
+
+  const { rows } = await db.query(
+    `SELECT mt.*, m.full_name, m.nickname,
+       am.full_name as approver_name
+     FROM minutes mt
+     JOIN members m ON mt.author_id = m.id
+     LEFT JOIN members am ON mt.approved_by = am.id
+     WHERE mt.chapter_id = $1
+     ORDER BY mt.meeting_date DESC
+     LIMIT $2 OFFSET $3`,
+    [chapterId, limit, offset]
+  );
+
+  return { minutes: rows, total, page, totalPages: Math.ceil(total / limit) };
+};
+
+exports.getMinutesById = async (id) => {
+  const { rows } = await db.query(
+    `SELECT mt.*, m.full_name, m.nickname,
+       am.full_name as approver_name
+     FROM minutes mt
+     JOIN members m ON mt.author_id = m.id
+     LEFT JOIN members am ON mt.approved_by = am.id
+     WHERE mt.id = $1`,
+    [id]
+  );
+  return rows[0] || null;
+};
+
+exports.createMinutes = async (data) => {
+  const { rows } = await db.query(
+    `INSERT INTO minutes (chapter_id, author_id, title, meeting_date, meeting_type, content, attendee_ids, decisions)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING *`,
+    [data.chapter_id, data.author_id, data.title, data.meeting_date, data.meeting_type || 'reuniao',
+     data.content, data.attendee_ids || null, data.decisions || null]
+  );
+  return rows[0];
+};
+
+exports.updateMinutes = async (id, data) => {
+  await db.query(
+    `UPDATE minutes SET title = $2, meeting_date = $3, meeting_type = $4, content = $5, attendee_ids = $6, decisions = $7
+     WHERE id = $1`,
+    [id, data.title, data.meeting_date, data.meeting_type, data.content, data.attendee_ids || null, data.decisions || null]
+  );
+};
+
+exports.approveMinutes = async (id, approverId) => {
+  await db.query(
+    'UPDATE minutes SET is_approved = true, approved_by = $2, approved_at = NOW() WHERE id = $1',
+    [id, approverId]
+  );
+};
+
+exports.deleteMinutes = async (id) => {
+  await db.query('DELETE FROM minutes WHERE id = $1', [id]);
+};
+
+exports.getActiveMembers = async (chapterId) => {
+  const { rows } = await db.query(
+    `SELECT m.id, m.full_name, m.nickname, r.name as role_name
+     FROM members m
+     LEFT JOIN roles r ON m.role_id = r.id
+     WHERE m.chapter_id = $1 AND m.member_status IN ('membro','prospect')
+     ORDER BY m.full_name`,
+    [chapterId]
+  );
+  return rows;
+};

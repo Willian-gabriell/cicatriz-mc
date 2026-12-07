@@ -1,0 +1,75 @@
+<div class="page-header">
+  <a href="/communication/minutes" class="btn btn-secondary" style="margin-bottom:var(--space-3)"><i data-lucide="arrow-left" style="width:16px;height:16px"></i> Voltar</a>
+</div>
+
+<div class="card" style="margin-top:var(--space-4);max-width:900px">
+  <div class="card-body">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:var(--space-2)">
+      <div>
+        <span class="badge badge-secondary" style="margin-bottom:var(--space-2)">
+          <%= minute.meeting_type === 'reuniao' ? 'Reuniao' : minute.meeting_type === 'assembleia' ? 'Assembleia' : minute.meeting_type === 'conselho' ? 'Conselho' : 'Extraordinaria' %>
+        </span>
+        <h1 style="font-family:var(--ff-heading);margin:0"><%= minute.title %></h1>
+        <p style="color:var(--c-text-muted);margin-top:var(--space-1)">
+          <%= new Date(minute.meeting_date).toLocaleDateString('pt-BR', { weekday:'long', day:'numeric', month:'long', year:'numeric' }) %>
+          &middot; Registrado por <strong><%= minute.nickname || minute.full_name %></strong>
+        </p>
+      </div>
+      <div style="display:flex;gap:var(--space-2);align-items:center">
+        <% if (minute.is_approved) { %>
+          <span class="badge badge-success" style="padding:6px 12px"><i data-lucide="check-circle" style="width:14px;height:14px"></i> Aprovada por <%= minute.approver_name %></span>
+        <% } else { %>
+          <% if (member.role_permissions && (member.role_permissions.all || member.role_level <= 10)) { %>
+            <form method="POST" action="/communication/minutes/<%= minute.id %>/approve" style="margin:0">
+              <button type="submit" class="btn btn-sm btn-success" onclick="return confirm('Aprovar esta ata?')">
+                <i data-lucide="check" style="width:14px;height:14px"></i> Aprovar
+              </button>
+            </form>
+          <% } %>
+          <span class="badge badge-warning">Pendente aprovacao</span>
+        <% } %>
+        <% if (member.role_permissions && (member.role_permissions.all || member.role_level <= 20)) { %>
+          <form method="POST" action="/communication/minutes/<%= minute.id %>/delete" style="margin:0" onsubmit="return confirm('Excluir esta ata?')">
+            <button type="submit" class="btn btn-sm btn-danger"><i data-lucide="trash-2" style="width:14px;height:14px"></i></button>
+          </form>
+        <% } %>
+      </div>
+    </div>
+
+    <!-- Presentes -->
+    <% if (attendeeNames && attendeeNames.length > 0) { %>
+      <div style="margin-top:var(--space-4);padding:var(--space-3);background:var(--c-surface-2);border-radius:var(--radius)">
+        <h4 style="margin:0 0 var(--space-2);display:flex;align-items:center;gap:var(--space-2)">
+          <i data-lucide="users" style="width:16px;height:16px;color:var(--c-primary)"></i>
+          Presentes (<%= attendeeNames.length %>)
+        </h4>
+        <div style="display:flex;flex-wrap:wrap;gap:var(--space-2)">
+          <% attendeeNames.forEach(a => { %>
+            <span style="display:inline-flex;align-items:center;gap:4px;padding:4px 10px;background:var(--c-bg);border-radius:var(--radius-full);font-size:var(--fs-sm)">
+              <%= a.nickname || a.full_name %>
+              <% if (a.role_name) { %><span style="color:var(--c-text-muted);font-size:10px">(<%= a.role_name %>)</span><% } %>
+            </span>
+          <% }) %>
+        </div>
+      </div>
+    <% } %>
+
+    <!-- Conteudo -->
+    <div style="margin-top:var(--space-4);line-height:1.8;white-space:pre-wrap"><%= minute.content %></div>
+
+    <!-- Decisoes -->
+    <% if (decisions && decisions.length > 0) { %>
+      <div style="margin-top:var(--space-4);padding:var(--space-3);background:var(--c-surface-2);border-radius:var(--radius);border-left:3px solid var(--c-primary)">
+        <h4 style="margin:0 0 var(--space-2);display:flex;align-items:center;gap:var(--space-2)">
+          <i data-lucide="gavel" style="width:16px;height:16px;color:var(--c-primary)"></i>
+          Decisoes Tomadas
+        </h4>
+        <ol style="margin:0;padding-left:var(--space-4)">
+          <% decisions.forEach(d => { %>
+            <li style="margin-bottom:var(--space-1)"><%= d %></li>
+          <% }) %>
+        </ol>
+      </div>
+    <% } %>
+  </div>
+</div>

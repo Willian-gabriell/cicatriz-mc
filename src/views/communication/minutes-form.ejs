@@ -1,0 +1,67 @@
+<div class="page-header">
+  <a href="/communication/minutes" class="btn btn-secondary" style="margin-bottom:var(--space-3)"><i data-lucide="arrow-left" style="width:16px;height:16px"></i> Voltar</a>
+  <h1 class="page-title"><%= minute ? 'Editar Ata' : 'Nova Ata' %></h1>
+</div>
+
+<div class="card" style="margin-top:var(--space-4);max-width:800px">
+  <div class="card-body">
+    <form method="POST" action="/communication/minutes/new">
+      <div class="form-group">
+        <label class="form-label">Titulo *</label>
+        <input type="text" name="title" class="form-input" required value="<%= minute ? minute.title : '' %>" placeholder="Ex: Reuniao Ordinaria - Dezembro 2026">
+      </div>
+
+      <div class="form-row" style="display:grid;grid-template-columns:1fr 1fr;gap:var(--space-3)">
+        <div class="form-group">
+          <label class="form-label">Data da Reuniao *</label>
+          <input type="date" name="meeting_date" class="form-input" required value="<%= minute ? new Date(minute.meeting_date).toISOString().split('T')[0] : new Date().toISOString().split('T')[0] %>">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Tipo *</label>
+          <select name="meeting_type" class="form-select" required>
+            <option value="reuniao" <%= minute && minute.meeting_type === 'reuniao' ? 'selected' : '' %>>Reuniao</option>
+            <option value="assembleia" <%= minute && minute.meeting_type === 'assembleia' ? 'selected' : '' %>>Assembleia</option>
+            <option value="conselho" <%= minute && minute.meeting_type === 'conselho' ? 'selected' : '' %>>Conselho</option>
+            <option value="extraordinaria" <%= minute && minute.meeting_type === 'extraordinaria' ? 'selected' : '' %>>Extraordinaria</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Presentes</label>
+        <div style="display:flex;flex-wrap:wrap;gap:var(--space-2);padding:var(--space-2);border:1px solid var(--c-border);border-radius:var(--radius);max-height:200px;overflow-y:auto">
+          <% if (members && members.length > 0) { %>
+            <% members.forEach(m => { %>
+              <label style="display:flex;align-items:center;gap:6px;padding:4px 8px;border-radius:var(--radius-sm);background:var(--c-surface-2);font-size:var(--fs-sm);cursor:pointer;white-space:nowrap">
+                <input type="checkbox" name="attendee_ids" value="<%= m.id %>"
+                  <% if (minute && minute.attendee_ids) {
+                    const ids = typeof minute.attendee_ids === 'string' ? JSON.parse(minute.attendee_ids) : minute.attendee_ids;
+                    if (ids.includes(m.id)) { %>checked<% }
+                  } %>>
+                <%= m.nickname || m.full_name %>
+                <% if (m.role_name) { %><span style="color:var(--c-text-muted);font-size:10px">(<%= m.role_name %>)</span><% } %>
+              </label>
+            <% }) %>
+          <% } %>
+        </div>
+        <small style="color:var(--c-text-muted)">Marque os membros que estiveram presentes</small>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Conteudo da Ata *</label>
+        <textarea name="content" class="form-input" rows="12" required placeholder="Descreva os assuntos discutidos na reuniao..."><%= minute ? minute.content : '' %></textarea>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Decisoes Tomadas</label>
+        <textarea name="decisions" class="form-input" rows="5" placeholder="Uma decisao por linha..."><%= minute && minute.decisions ? (typeof minute.decisions === 'string' ? JSON.parse(minute.decisions) : minute.decisions).join('\n') : '' %></textarea>
+        <small style="color:var(--c-text-muted)">Coloque uma decisao por linha</small>
+      </div>
+
+      <div style="display:flex;gap:var(--space-2);justify-content:flex-end;padding-top:var(--space-3);border-top:1px solid var(--c-border)">
+        <a href="/communication/minutes" class="btn btn-secondary">Cancelar</a>
+        <button type="submit" class="btn btn-primary"><i data-lucide="save" style="width:16px;height:16px"></i> Salvar Ata</button>
+      </div>
+    </form>
+  </div>
+</div>

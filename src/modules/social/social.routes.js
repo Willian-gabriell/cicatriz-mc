@@ -22,6 +22,9 @@ router.post('/social/post/:id/like', socialController.toggleLike);
 // Comment
 router.post('/social/post/:id/comment', socialController.addComment);
 
+// Pin/Unpin
+router.post('/social/post/:id/pin', socialController.togglePin);
+
 // Delete post
 router.post('/social/post/:id/delete', socialController.deletePost);
 

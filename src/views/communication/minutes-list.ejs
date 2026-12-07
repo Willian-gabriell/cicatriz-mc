@@ -1,0 +1,59 @@
+<div class="page-header">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:var(--space-3)">
+    <div>
+      <h1 class="page-title">Atas de Reuniao</h1>
+      <p class="page-subtitle">Registros oficiais de reunioes e assembleias</p>
+    </div>
+    <div style="display:flex;gap:var(--space-2)">
+      <a href="/communication" class="btn btn-secondary"><i data-lucide="arrow-left" style="width:16px;height:16px"></i> Comunicados</a>
+      <% if (member.role_permissions && (member.role_permissions.communication || member.role_permissions.all)) { %>
+        <a href="/communication/minutes/new" class="btn btn-primary"><i data-lucide="plus" style="width:16px;height:16px"></i> Nova Ata</a>
+      <% } %>
+    </div>
+  </div>
+</div>
+
+<div class="card" style="margin-top:var(--space-4)">
+  <div class="table-responsive">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Titulo</th>
+          <th>Data</th>
+          <th>Tipo</th>
+          <th>Registrado por</th>
+          <th>Status</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (minutes && minutes.length > 0) { %>
+          <% minutes.forEach(m => { %>
+            <tr>
+              <td><strong><a href="/communication/minutes/<%= m.id %>" style="color:var(--c-text-primary);text-decoration:none"><%= m.title %></a></strong></td>
+              <td><%= new Date(m.meeting_date).toLocaleDateString('pt-BR') %></td>
+              <td>
+                <span class="badge badge-secondary">
+                  <%= m.meeting_type === 'reuniao' ? 'Reuniao' : m.meeting_type === 'assembleia' ? 'Assembleia' : m.meeting_type === 'conselho' ? 'Conselho' : 'Extraordinaria' %>
+                </span>
+              </td>
+              <td><%= m.nickname || m.full_name %></td>
+              <td>
+                <% if (m.is_approved) { %>
+                  <span class="badge badge-success">Aprovada</span>
+                <% } else { %>
+                  <span class="badge badge-warning">Pendente</span>
+                <% } %>
+              </td>
+              <td style="text-align:right">
+                <a href="/communication/minutes/<%= m.id %>" class="btn btn-sm btn-secondary">Ver</a>
+              </td>
+            </tr>
+          <% }) %>
+        <% } else { %>
+          <tr><td colspan="6" style="text-align:center;padding:var(--space-6);color:var(--c-text-muted)">Nenhuma ata registrada</td></tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+</div>
