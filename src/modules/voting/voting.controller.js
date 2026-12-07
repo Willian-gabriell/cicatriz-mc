@@ -1,5 +1,5 @@
 const votingService = require('./voting.service');
-const { logAction } = require('../audit/audit.service');
+const { logAction } = require('../../utils/audit');
 
 exports.list = async (req, res) => {
   try {

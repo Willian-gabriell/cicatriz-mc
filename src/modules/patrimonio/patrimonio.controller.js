@@ -1,5 +1,5 @@
 const patrimonioService = require('./patrimonio.service');
-const { logAction } = require('../audit/audit.service');
+const { logAction } = require('../../utils/audit');
 
 const CATEGORIES = [
   { value: 'colete', label: 'Colete' },

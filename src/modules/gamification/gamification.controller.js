@@ -1,5 +1,5 @@
 const gamificationService = require('./gamification.service');
-const { logAction } = require('../audit/audit.service');
+const { logAction } = require('../../utils/audit');
 
 // Ranking / Leaderboard page
 exports.ranking = async (req, res) => {
