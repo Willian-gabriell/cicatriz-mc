@@ -1,60 +1,57 @@
-<% layout('layouts/main') %>
-
 <div class="page-header">
-  <h1><i class="fas fa-bell"></i> Notificações</h1>
-  <div class="page-actions">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:var(--space-3)">
+    <div>
+      <h1 class="page-title">Notificações</h1>
+      <p class="page-subtitle">Suas notificações e alertas</p>
+    </div>
     <button onclick="markAllRead()" class="btn btn-secondary" id="btnMarkAll">
-      <i class="fas fa-check-double"></i> Marcar todas como lidas
+      <i data-lucide="check-check" style="width:16px;height:16px"></i> Marcar todas como lidas
     </button>
   </div>
 </div>
 
-<div class="card">
-  <div class="notification-filters" style="display:flex;gap:10px;margin-bottom:20px;padding:0 20px;padding-top:20px;">
+<div class="card" style="margin-top:var(--space-4)">
+  <div style="display:flex;gap:var(--space-2);padding:var(--space-3);border-bottom:1px solid var(--c-border)">
     <button class="btn btn-sm filter-active" data-filter="all" onclick="filterNotifs('all',this)">Todas</button>
     <button class="btn btn-sm" data-filter="unread" onclick="filterNotifs('unread',this)">Não lidas</button>
   </div>
 
   <div id="notif-list" class="notification-list">
-    <div class="loading-state" style="text-align:center;padding:40px;">
-      <i class="fas fa-spinner fa-spin"></i> Carregando...
+    <div style="text-align:center;padding:var(--space-6);color:var(--c-text-muted)">
+      Carregando...
     </div>
   </div>
 
-  <div id="notif-empty" class="empty-state" style="display:none;text-align:center;padding:60px 20px;">
-    <i class="fas fa-bell-slash" style="font-size:48px;color:#333;margin-bottom:15px;display:block;"></i>
-    <h3 style="color:#999;">Nenhuma notificação</h3>
-    <p style="color:#666;">Suas notificações aparecerão aqui</p>
+  <div id="notif-empty" class="empty-state" style="display:none;text-align:center;padding:var(--space-6)">
+    <i data-lucide="bell-off" style="width:48px;height:48px;color:var(--c-text-dim);margin-bottom:var(--space-3)"></i>
+    <h3 style="color:var(--c-text-muted);margin-bottom:var(--space-1)">Nenhuma notificação</h3>
+    <p style="color:var(--c-text-dim);font-size:var(--fs-sm)">Suas notificações aparecerão aqui</p>
   </div>
 </div>
 
 <style>
-.notification-list {
-  padding: 0;
-}
+.notification-list { padding: 0; }
 
 .notif-item {
   display: flex;
   align-items: flex-start;
-  gap: 15px;
-  padding: 15px 20px;
-  border-bottom: 1px solid #1a1a1a;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--c-border);
   transition: background 0.2s;
   cursor: pointer;
 }
 
-.notif-item:hover {
-  background: #111;
-}
+.notif-item:hover { background: var(--c-surface); }
+
+.notif-item:last-child { border-bottom: none; }
 
 .notif-item.unread {
-  background: rgba(204, 0, 0, 0.05);
-  border-left: 3px solid #CC0000;
+  background: rgba(204, 0, 0, 0.04);
+  border-left: 3px solid var(--c-primary);
 }
 
-.notif-item.read {
-  opacity: 0.6;
-}
+.notif-item.read { opacity: 0.6; }
 
 .notif-icon {
   width: 40px;
@@ -64,30 +61,26 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  font-size: 16px;
 }
 
-.notif-icon.payment { background: rgba(0,180,0,0.15); color: #0f0; }
-.notif-icon.event { background: rgba(0,120,255,0.15); color: #48f; }
-.notif-icon.communication { background: rgba(255,165,0,0.15); color: #fa0; }
-.notif-icon.member { background: rgba(204,0,0,0.15); color: #CC0000; }
-.notif-icon.system { background: rgba(128,128,128,0.15); color: #888; }
+.notif-icon.payment { background: rgba(34,197,94,0.12); color: var(--c-success); }
+.notif-icon.event { background: rgba(59,130,246,0.12); color: var(--c-info); }
+.notif-icon.communication { background: rgba(245,158,11,0.12); color: var(--c-warning); }
+.notif-icon.member { background: rgba(204,0,0,0.12); color: var(--c-primary); }
+.notif-icon.system { background: rgba(136,136,136,0.12); color: var(--c-text-muted); }
 
-.notif-content {
-  flex: 1;
-  min-width: 0;
-}
+.notif-content { flex: 1; min-width: 0; }
 
 .notif-title {
   font-weight: 600;
-  color: #eee;
-  margin-bottom: 4px;
-  font-size: 14px;
+  color: var(--c-text);
+  margin-bottom: 2px;
+  font-size: var(--fs-sm);
 }
 
 .notif-message {
-  color: #999;
-  font-size: 13px;
+  color: var(--c-text-muted);
+  font-size: var(--fs-xs);
   line-height: 1.4;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -97,8 +90,8 @@
 }
 
 .notif-time {
-  color: #666;
-  font-size: 12px;
+  color: var(--c-text-dim);
+  font-size: var(--fs-xs);
   white-space: nowrap;
   flex-shrink: 0;
   margin-top: 2px;
@@ -108,32 +101,17 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #CC0000;
+  background: var(--c-primary);
   flex-shrink: 0;
   margin-top: 6px;
 }
 
-.notif-dot.read-dot {
-  background: transparent;
-}
+.notif-dot.read-dot { background: transparent; }
 
 .filter-active {
-  background: #CC0000 !important;
+  background: var(--c-primary) !important;
   color: white !important;
-}
-
-.notification-filters .btn-sm {
-  padding: 6px 14px;
-  font-size: 12px;
-  border-radius: 20px;
-  background: #1a1a1a;
-  color: #999;
-  border: 1px solid #333;
-}
-
-.notification-filters .btn-sm:hover {
-  background: #222;
-  color: #fff;
+  border-color: var(--c-primary) !important;
 }
 </style>
 
@@ -150,23 +128,34 @@ async function loadNotifications() {
     renderNotifications();
   } catch(e) {
     document.getElementById('notif-list').innerHTML =
-      '<div style="text-align:center;padding:40px;color:#CC0000;">Erro ao carregar notificações</div>';
+      '<div style="text-align:center;padding:var(--space-6);color:var(--c-primary);">Erro ao carregar notificações</div>';
   }
 }
 
-function getIconClass(type) {
+function getIconName(type) {
   const map = {
-    'payment': { icon: 'fa-money-bill-wave', cls: 'payment' },
-    'event': { icon: 'fa-calendar', cls: 'event' },
-    'event_reminder': { icon: 'fa-calendar-check', cls: 'event' },
-    'communication': { icon: 'fa-bullhorn', cls: 'communication' },
-    'poll': { icon: 'fa-poll', cls: 'communication' },
-    'member_join': { icon: 'fa-user-plus', cls: 'member' },
-    'expense': { icon: 'fa-receipt', cls: 'payment' },
-    'mention': { icon: 'fa-at', cls: 'communication' },
-    'system': { icon: 'fa-cog', cls: 'system' }
+    'payment': 'banknote',
+    'event': 'calendar',
+    'event_reminder': 'calendar-check',
+    'communication': 'megaphone',
+    'poll': 'bar-chart-3',
+    'member_join': 'user-plus',
+    'expense': 'receipt',
+    'mention': 'at-sign',
+    'system': 'settings'
   };
-  return map[type] || { icon: 'fa-bell', cls: 'system' };
+  const clsMap = {
+    'payment': 'payment',
+    'event': 'event',
+    'event_reminder': 'event',
+    'communication': 'communication',
+    'poll': 'communication',
+    'member_join': 'member',
+    'expense': 'payment',
+    'mention': 'communication',
+    'system': 'system'
+  };
+  return { icon: map[type] || 'bell', cls: clsMap[type] || 'system' };
 }
 
 function timeAgo(dateStr) {
@@ -199,13 +188,15 @@ function renderNotifications() {
   empty.style.display = 'none';
 
   list.innerHTML = filtered.map(n => {
-    const { icon, cls } = getIconClass(n.type);
+    const { icon, cls } = getIconName(n.type);
     const readClass = n.is_read ? 'read' : 'unread';
     const dotClass = n.is_read ? 'read-dot' : '';
     return `
       <div class="notif-item ${readClass}" onclick="clickNotif('${n.id}', '${n.link || ''}', ${n.is_read})">
         <div class="notif-dot ${dotClass}"></div>
-        <div class="notif-icon ${cls}"><i class="fas ${icon}"></i></div>
+        <div class="notif-icon ${cls}">
+          <i data-lucide="${icon}" style="width:20px;height:20px"></i>
+        </div>
         <div class="notif-content">
           <div class="notif-title">${escapeHtml(n.title)}</div>
           <div class="notif-message">${escapeHtml(n.message || '')}</div>
@@ -214,6 +205,9 @@ function renderNotifications() {
       </div>
     `;
   }).join('');
+
+  // Re-initialize Lucide icons for dynamically added elements
+  if (typeof lucide !== 'undefined') lucide.createIcons();
 }
 
 function escapeHtml(str) {
@@ -240,7 +234,7 @@ async function markAllRead() {
 
 function filterNotifs(filter, btn) {
   currentFilter = filter;
-  document.querySelectorAll('.notification-filters .btn-sm').forEach(b => b.classList.remove('filter-active'));
+  document.querySelectorAll('[data-filter]').forEach(b => b.classList.remove('filter-active'));
   btn.classList.add('filter-active');
   renderNotifications();
 }
