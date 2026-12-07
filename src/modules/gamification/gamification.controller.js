@@ -96,7 +96,7 @@ exports.syncAll = async (req, res) => {
   try {
     const db = require('../../config/database');
     const { rows: members } = await db.query(
-      "SELECT id FROM members WHERE chapter_id = $1 AND member_status IN ('membro', 'prospect')",
+      "SELECT id FROM members WHERE chapter_id = $1 AND status IN ('membro', 'prospect')",
       [req.session.chapterId]
     );
 

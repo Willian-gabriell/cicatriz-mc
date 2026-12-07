@@ -38,7 +38,7 @@ exports.getRanking = async (chapterId, limit = 20) => {
      FROM member_points mp
      JOIN members m ON m.id = mp.member_id
      LEFT JOIN roles r ON r.id = m.role_id
-     WHERE m.chapter_id = $1 AND m.member_status IN ('membro', 'prospect')
+     WHERE m.chapter_id = $1 AND m.status IN ('membro', 'prospect')
      ORDER BY mp.points DESC
      LIMIT $2`,
     [chapterId, limit]

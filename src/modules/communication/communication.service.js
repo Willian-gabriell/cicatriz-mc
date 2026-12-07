@@ -213,7 +213,7 @@ exports.getActiveMembers = async (chapterId) => {
     `SELECT m.id, m.full_name, m.nickname, r.name as role_name
      FROM members m
      LEFT JOIN roles r ON m.role_id = r.id
-     WHERE m.chapter_id = $1 AND m.member_status IN ('membro','prospect')
+     WHERE m.chapter_id = $1 AND m.status IN ('membro','prospect')
      ORDER BY m.full_name`,
     [chapterId]
   );
