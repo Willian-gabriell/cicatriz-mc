@@ -1,5 +1,6 @@
 const boletosService = require('./boletos.service');
 const { logAction } = require('../../utils/audit');
+const notifService = require('../notifications/notifications.service');
 
 exports.list = async (req, res) => {
   try {
@@ -73,6 +74,20 @@ exports.generate = async (req, res) => {
       month, year, success: result.success, errors: result.errors.length
     });
 
+    // Notificar membros sobre novos boletos gerados
+    try {
+      await notifService.createForChapter({
+        chapterId: req.session.chapterId,
+        type: 'boleto',
+        title: 'Novo Boleto Disponivel',
+        message: `Boleto de mensalidade ${String(month).padStart(2,'0')}/${year} foi gerado. Valor: R$ ${parseFloat(amount).toFixed(2).replace('.', ',')}`,
+        link: '/boletos',
+        excludeMemberId: req.session.memberId
+      });
+    } catch (notifErr) {
+      console.error('Notification error (boletos):', notifErr);
+    }
+
     res.render('boletos/generate', {
       activePage: 'boletos',
       breadcrumbs: [{ label: 'Boletos', url: '/boletos' }, { label: 'Gerar Boletos' }],
@@ -92,8 +107,25 @@ exports.generate = async (req, res) => {
 
 exports.manualConfirm = async (req, res) => {
   try {
+    const contribution = await boletosService.getById(req.params.id);
     await boletosService.manualConfirm(req.params.id);
     await logAction(req.session.memberId, 'payment_manual_confirm', 'contributions', req.params.id);
+
+    // Notificar membro que pagamento foi confirmado
+    if (contribution && contribution.member_id) {
+      try {
+        await notifService.create({
+          memberId: contribution.member_id,
+          type: 'boleto',
+          title: 'Pagamento Confirmado',
+          message: `Seu pagamento de ${contribution.reference_month} foi confirmado manualmente.`,
+          link: `/boletos/${req.params.id}`
+        });
+      } catch (notifErr) {
+        console.error('Notification error (manual confirm):', notifErr);
+      }
+    }
+
     res.redirect(`/boletos/${req.params.id}`);
   } catch (err) {
     console.error('Manual confirm error:', err);

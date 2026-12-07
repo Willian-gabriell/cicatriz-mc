@@ -1,4 +1,5 @@
 const disciplineService = require('./discipline.service');
+const notifService = require('../notifications/notifications.service');
 
 exports.list = async (req, res) => {
   try {
@@ -53,6 +54,20 @@ exports.create = async (req, res) => {
       details: req.body.details,
       suspended_until: req.body.suspended_until || null
     });
+
+    // Notificar membro sobre ocorrencia
+    try {
+      const typeLabels = { advertencia: 'Advertencia', suspensao: 'Suspensao', multa: 'Multa', expulsao: 'Expulsao' };
+      await notifService.create({
+        memberId: req.body.member_id,
+        type: 'discipline',
+        title: `${typeLabels[req.body.type] || 'Ocorrencia'} Registrada`,
+        message: req.body.reason || 'Uma ocorrencia disciplinar foi registrada em seu nome.',
+        link: '/discipline'
+      });
+    } catch (notifErr) {
+      console.error('Notification error (discipline):', notifErr);
+    }
 
     req.session.toast = { type: 'success', message: 'Ocorrencia registrada com sucesso' };
     res.redirect('/discipline');

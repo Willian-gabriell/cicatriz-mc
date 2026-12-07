@@ -1,5 +1,6 @@
 const socialService = require('./social.service');
 const { logAction } = require('../../utils/audit');
+const notifService = require('../notifications/notifications.service');
 
 exports.timeline = async (req, res) => {
   try {
@@ -94,6 +95,23 @@ exports.addComment = async (req, res) => {
     if (!content) return res.redirect(`/social/post/${req.params.id}`);
 
     await socialService.addComment(req.params.id, req.session.memberId, content);
+
+    // Notificar autor do post sobre novo comentario
+    try {
+      const post = await socialService.getPostById(req.params.id);
+      if (post && post.author_id && post.author_id !== req.session.memberId) {
+        await notifService.create({
+          memberId: post.author_id,
+          type: 'social',
+          title: 'Novo Comentario',
+          message: content.length > 80 ? content.substring(0, 80) + '...' : content,
+          link: `/social/post/${req.params.id}`
+        });
+      }
+    } catch (notifErr) {
+      console.error('Notification error (comment):', notifErr);
+    }
+
     res.redirect(`/social/post/${req.params.id}`);
   } catch (err) {
     console.error('Add comment error:', err);

@@ -2,6 +2,7 @@ const eventsService = require('./events.service');
 const { logAction } = require('../../utils/audit');
 const { uploadFile, deleteFile } = require('../../config/storage');
 const { compressImage } = require('../../middleware/upload');
+const notifService = require('../notifications/notifications.service');
 
 exports.list = async (req, res) => {
   try {
@@ -62,6 +63,21 @@ exports.create = async (req, res) => {
     }, req.file);
 
     await logAction(req.session.memberId, 'event_created', 'events', event.id, { title: event.title });
+
+    // Notificar chapter sobre novo evento
+    try {
+      await notifService.createForChapter({
+        chapterId: req.session.chapterId,
+        type: 'evento',
+        title: 'Novo Evento',
+        message: `${event.title} — confirme sua presenca!`,
+        link: `/events/${event.id}`,
+        excludeMemberId: req.session.memberId
+      });
+    } catch (notifErr) {
+      console.error('Notification error (event):', notifErr);
+    }
+
     res.redirect(`/events/${event.id}`);
   } catch (err) {
     console.error('Create event error:', err);

@@ -27,6 +27,27 @@ router.post('/webhooks/asaas', async (req, res) => {
             invoiceUrl: payment.invoiceUrl
           });
           console.log(`Payment confirmed: ${payment.id}`);
+
+          // Notificar membro sobre pagamento confirmado
+          try {
+            const db = require('../../config/database');
+            const { rows } = await db.query(
+              `SELECT member_id, reference_month FROM contributions WHERE asaas_payment_id = $1`,
+              [payment.id]
+            );
+            if (rows.length > 0) {
+              const notifService = require('../notifications/notifications.service');
+              await notifService.create({
+                memberId: rows[0].member_id,
+                type: 'boleto',
+                title: 'Pagamento Confirmado',
+                message: `Seu pagamento de ${rows[0].reference_month} foi confirmado com sucesso!`,
+                link: '/boletos'
+              });
+            }
+          } catch (notifErr) {
+            console.error('Webhook notification error:', notifErr);
+          }
         }
         break;
 

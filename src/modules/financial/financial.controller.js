@@ -2,6 +2,7 @@ const financialService = require('./financial.service');
 const { logAction } = require('../../utils/audit');
 const { compressImage } = require('../../middleware/upload');
 const appConfig = require('../../config/app');
+const notifService = require('../notifications/notifications.service');
 
 exports.overview = async (req, res) => {
   try {
@@ -144,8 +145,25 @@ exports.analyzeExpense = async (req, res) => {
 
 exports.approveExpense = async (req, res) => {
   try {
+    const expense = await financialService.getExpenseById(req.params.id);
     await financialService.approveExpense(req.params.id, req.session.memberId);
     await logAction(req.session.memberId, 'expense_approved', 'expenses', req.params.id);
+
+    // Notificar solicitante sobre aprovacao
+    if (expense && expense.created_by) {
+      try {
+        await notifService.create({
+          memberId: expense.created_by,
+          type: 'financial',
+          title: 'Despesa Aprovada',
+          message: `Sua despesa "${expense.description}" foi aprovada.`,
+          link: `/financial/expenses/${req.params.id}`
+        });
+      } catch (notifErr) {
+        console.error('Notification error (approve):', notifErr);
+      }
+    }
+
     res.redirect(`/financial/expenses/${req.params.id}`);
   } catch (err) {
     console.error('Approve expense error:', err);
@@ -155,8 +173,25 @@ exports.approveExpense = async (req, res) => {
 
 exports.rejectExpense = async (req, res) => {
   try {
+    const expense = await financialService.getExpenseById(req.params.id);
     await financialService.rejectExpense(req.params.id, req.session.memberId, req.body.rejected_reason || req.body.reason);
     await logAction(req.session.memberId, 'expense_rejected', 'expenses', req.params.id);
+
+    // Notificar solicitante sobre rejeicao
+    if (expense && expense.created_by) {
+      try {
+        await notifService.create({
+          memberId: expense.created_by,
+          type: 'financial',
+          title: 'Despesa Rejeitada',
+          message: `Sua despesa "${expense.description}" foi rejeitada.${req.body.rejected_reason || req.body.reason ? ' Motivo: ' + (req.body.rejected_reason || req.body.reason) : ''}`,
+          link: `/financial/expenses/${req.params.id}`
+        });
+      } catch (notifErr) {
+        console.error('Notification error (reject):', notifErr);
+      }
+    }
+
     res.redirect(`/financial/expenses/${req.params.id}`);
   } catch (err) {
     console.error('Reject expense error:', err);

@@ -1,5 +1,6 @@
 const votingService = require('./voting.service');
 const { logAction } = require('../../utils/audit');
+const notifService = require('../notifications/notifications.service');
 
 exports.list = async (req, res) => {
   try {
@@ -54,6 +55,21 @@ exports.create = async (req, res) => {
     });
 
     await logAction(req.session.memberId, 'voting_created', 'votings', voting.id);
+
+    // Notificar chapter sobre nova votacao
+    try {
+      await notifService.createForChapter({
+        chapterId: req.session.chapterId,
+        type: 'voting',
+        title: 'Nova Votacao',
+        message: title,
+        link: `/voting/${voting.id}`,
+        excludeMemberId: req.session.memberId
+      });
+    } catch (notifErr) {
+      console.error('Notification error (voting):', notifErr);
+    }
+
     req.session.toast = { type: 'success', message: 'Votacao criada com sucesso!' };
     res.redirect(`/voting/${voting.id}`);
   } catch (err) {

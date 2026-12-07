@@ -127,6 +127,21 @@ exports.createPoll = async (req, res) => {
     });
 
     await logAction(req.session.memberId, 'poll_created', 'polls', poll.id);
+
+    // Notificar chapter sobre nova enquete
+    try {
+      await notifService.createForChapter({
+        chapterId: req.session.chapterId,
+        type: 'communication',
+        title: 'Nova Enquete',
+        message: poll.question,
+        link: '/comunicados/enquetes',
+        excludeMemberId: req.session.memberId
+      });
+    } catch (notifErr) {
+      console.error('Notification error (poll):', notifErr);
+    }
+
     res.redirect('/comunicados/enquetes');
   } catch (err) {
     console.error('Create poll error:', err);
@@ -189,6 +204,21 @@ exports.minutesCreate = async (req, res) => {
     });
 
     await logAction(req.session.memberId, 'minutes_created', 'minutes', minute.id);
+
+    // Notificar chapter sobre nova ata
+    try {
+      await notifService.createForChapter({
+        chapterId: req.session.chapterId,
+        type: 'communication',
+        title: 'Nova Ata Registrada',
+        message: title,
+        link: `/comunicados/atas/${minute.id}`,
+        excludeMemberId: req.session.memberId
+      });
+    } catch (notifErr) {
+      console.error('Notification error (minutes):', notifErr);
+    }
+
     req.session.toast = { type: 'success', message: 'Ata registrada com sucesso!' };
     res.redirect(`/comunicados/atas/${minute.id}`);
   } catch (err) {
