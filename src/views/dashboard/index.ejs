@@ -132,6 +132,97 @@
   </div>
 </div>
 
+<!-- Aniversariantes & Selos -->
+<div class="grid grid-2" style="margin-top: var(--space-6);">
+  <!-- Aniversariantes do Mês -->
+  <div class="card">
+    <div class="card-header">
+      <h3><i data-lucide="cake" style="width:18px;height:18px;color:#F5A623"></i> Aniversariantes do Mes</h3>
+    </div>
+    <div class="card-body" style="padding:0;">
+      <% if (birthdaysThisMonth.length === 0) { %>
+        <div class="empty-state" style="padding:var(--space-6)"><i data-lucide="calendar-heart" class="empty-icon"></i><p>Nenhum aniversariante este mes</p></div>
+      <% } else { %>
+        <% birthdaysThisMonth.forEach(m => {
+          const today = new Date();
+          const bDay = parseInt(m.birth_day);
+          const isToday = bDay === today.getDate();
+        %>
+          <div class="birthday-item<%= isToday ? ' birthday-today' : '' %>">
+            <% if (m.avatar_url) { %>
+              <img src="<%= m.avatar_url %>" class="avatar avatar-sm" alt="">
+            <% } else { %>
+              <div class="avatar avatar-sm avatar-placeholder"><%= (m.nickname || m.full_name).charAt(0) %></div>
+            <% } %>
+            <div class="birthday-info">
+              <div class="birthday-name">
+                <%= m.nickname || m.full_name %>
+                <% if (isToday) { %><span class="birthday-badge-today">HOJE!</span><% } %>
+              </div>
+              <div class="birthday-detail">
+                <i data-lucide="calendar" style="width:12px;height:12px"></i>
+                Dia <%= bDay %> &middot; <%= parseInt(m.age) + 1 %> anos
+              </div>
+            </div>
+            <% if (isToday) { %>
+              <span style="font-size:1.5rem">🎂</span>
+            <% } %>
+          </div>
+        <% }) %>
+      <% } %>
+    </div>
+  </div>
+
+  <!-- Selos de Tempo de Casa -->
+  <div class="card">
+    <div class="card-header">
+      <h3><i data-lucide="award" style="width:18px;height:18px;color:#F5A623"></i> Selos de Tempo de Casa</h3>
+    </div>
+    <div class="card-body" style="padding:0;">
+      <% if (membershipBadges.length === 0) { %>
+        <div class="empty-state" style="padding:var(--space-6)"><i data-lucide="award" class="empty-icon"></i><p>Nenhum membro com 1+ ano de casa</p></div>
+      <% } else { %>
+        <%
+          const badgeTiers = [
+            { min: 10, label: '10 Anos', color: '#FFD700', icon: 'crown' },
+            { min: 5, label: '5 Anos', color: '#C0C0C0', icon: 'shield' },
+            { min: 3, label: '3 Anos', color: '#CD7F32', icon: 'medal' },
+            { min: 1, label: '1 Ano', color: '#4A90D9', icon: 'star' }
+          ];
+          function getBadgeTier(years) {
+            for (const t of badgeTiers) { if (years >= t.min) return t; }
+            return null;
+          }
+        %>
+        <% membershipBadges.forEach(m => {
+          const years = parseInt(m.years_member);
+          const tier = getBadgeTier(years);
+          if (!tier) return;
+        %>
+          <div class="badge-member-item">
+            <% if (m.avatar_url) { %>
+              <img src="<%= m.avatar_url %>" class="avatar avatar-sm" alt="">
+            <% } else { %>
+              <div class="avatar avatar-sm avatar-placeholder"><%= (m.nickname || m.full_name).charAt(0) %></div>
+            <% } %>
+            <div class="badge-member-info">
+              <div class="badge-member-name"><%= m.nickname || m.full_name %></div>
+              <div class="badge-member-detail">
+                Desde <%= new Date(m.joined_at).toLocaleDateString('pt-BR', { month: 'short', year: 'numeric' }) %>
+                &middot; <%= years %> ano<%= years > 1 ? 's' : '' %>
+              </div>
+            </div>
+            <div class="selo-badge" style="--selo-color: <%= tier.color %>">
+              <i data-lucide="<%= tier.icon %>" style="width:14px;height:14px"></i>
+              <span><%= tier.label %></span>
+            </div>
+          </div>
+        <% }) %>
+      <% } %>
+    </div>
+  </div>
+</div>
+
 <!-- Main Content -->
 <div class="grid grid-3" style="margin-top: var(--space-6);">
   <!-- Pagamentos Recentes -->
@@ -298,6 +389,42 @@
 .text-center { text-align: center; }
 
 .card-header h3 { display: flex; align-items: center; gap: var(--space-2); }
+
+/* Birthday Items */
+.birthday-item {
+  display: flex; align-items: center; gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--c-border);
+}
+.birthday-item:last-child { border-bottom: none; }
+.birthday-today { background: rgba(245,166,35,0.08); }
+.birthday-info { flex: 1; min-width: 0; }
+.birthday-name { font-weight: 600; font-size: var(--fs-sm); display: flex; align-items: center; gap: var(--space-2); }
+.birthday-detail { font-size: var(--fs-xs); color: var(--c-text-muted); display: flex; align-items: center; gap: var(--space-1); margin-top: 2px; }
+.birthday-badge-today {
+  font-size: 10px; font-weight: 700; color: #F5A623;
+  background: rgba(245,166,35,0.15); padding: 1px 6px; border-radius: 10px;
+}
+
+/* Selo / Badge Items */
+.badge-member-item {
+  display: flex; align-items: center; gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--c-border);
+}
+.badge-member-item:last-child { border-bottom: none; }
+.badge-member-info { flex: 1; min-width: 0; }
+.badge-member-name { font-weight: 600; font-size: var(--fs-sm); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.badge-member-detail { font-size: var(--fs-xs); color: var(--c-text-muted); margin-top: 2px; }
+.selo-badge {
+  display: flex; align-items: center; gap: 4px;
+  padding: 3px 10px; border-radius: 20px;
+  font-size: var(--fs-xs); font-weight: 700;
+  color: var(--selo-color);
+  background: color-mix(in srgb, var(--selo-color) 15%, transparent);
+  border: 1px solid color-mix(in srgb, var(--selo-color) 30%, transparent);
+  white-space: nowrap;
+}
 </style>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js"></script>

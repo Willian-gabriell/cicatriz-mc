@@ -7,9 +7,28 @@
     <% } %>
     <div>
       <h1 class="page-title"><%= viewMember.nickname || viewMember.full_name %></h1>
-      <p class="page-subtitle">
-        <span class="badge badge-<%= viewMember.status === 'ativo' ? 'success' : viewMember.status === 'inativo' ? 'danger' : 'warning' %>"><%= viewMember.status %></span>
-        <% if (viewMember.role_name) { %><span class="badge badge-muted" style="margin-left:var(--space-1)"><%= viewMember.role_name %></span><% } %>
+      <p class="page-subtitle" style="display:flex;align-items:center;gap:var(--space-2);flex-wrap:wrap">
+        <span class="badge badge-<%= viewMember.status === 'membro' ? 'success' : viewMember.status === 'suspenso' || viewMember.status === 'inativo' || viewMember.status === 'expulso' ? 'danger' : 'warning' %>"><%= viewMember.status %></span>
+        <% if (viewMember.role_name) { %><span class="badge badge-muted"><%= viewMember.role_name %></span><% } %>
+        <%
+          if (viewMember.joined_at) {
+            const memberYears = Math.floor((new Date() - new Date(viewMember.joined_at)) / (365.25 * 24 * 60 * 60 * 1000));
+            const seloTiers = [
+              { min: 10, label: '10 Anos', color: '#FFD700', icon: 'crown' },
+              { min: 5, label: '5 Anos', color: '#C0C0C0', icon: 'shield' },
+              { min: 3, label: '3 Anos', color: '#CD7F32', icon: 'medal' },
+              { min: 1, label: '1 Ano', color: '#4A90D9', icon: 'star' }
+            ];
+            const memberTier = seloTiers.find(t => memberYears >= t.min);
+            if (memberTier) {
+        %>
+          <span class="selo-badge-profile" style="--selo-color: <%= memberTier.color %>">
+            <i data-lucide="<%= memberTier.icon %>" style="width:14px;height:14px"></i>
+            <%= memberTier.label %> de casa
+          </span>
+        <%  }
+          }
+        %>
       </p>
     </div>
   </div>
@@ -89,10 +108,10 @@
   <div class="card-header"><h3>Alterar Status</h3></div>
   <div class="card-body">
     <form method="POST" action="/members/<%= viewMember.id %>/status" style="display:flex;gap:var(--space-2);flex-wrap:wrap">
-      <% ['interessado','convidado','prospect','ativo','inativo'].forEach(s => { %>
+      <% ['interessado','convidado','prospect','membro','suspenso','inativo','expulso'].forEach(s => { %>
         <% if (s !== viewMember.status) { %>
           <button type="submit" name="status" value="<%= s %>"
-            class="btn btn-sm btn-<%= s === 'ativo' ? 'primary' : s === 'inativo' ? 'danger' : 'secondary' %>">
+            class="btn btn-sm btn-<%= s === 'membro' ? 'primary' : (s === 'inativo' || s === 'suspenso' || s === 'expulso') ? 'danger' : 'secondary' %>">
             <%= s.charAt(0).toUpperCase() + s.slice(1) %>
           </button>
         <% } %>
@@ -145,4 +164,12 @@
 .info-label { font-size: var(--fs-xs); color: var(--c-text-muted); text-transform: uppercase; letter-spacing: 0.05em; }
 .info-value { font-weight: 500; }
 @media (max-width: 768px) { .info-grid { grid-template-columns: 1fr; } }
+.selo-badge-profile {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 10px; border-radius: 20px;
+  font-size: var(--fs-xs); font-weight: 700;
+  color: var(--selo-color);
+  background: color-mix(in srgb, var(--selo-color) 15%, transparent);
+  border: 1px solid color-mix(in srgb, var(--selo-color) 30%, transparent);
+}
 </style>

@@ -4,7 +4,7 @@ exports.index = async (req, res) => {
   try {
     const chapterId = req.session.chapterId;
 
-    const [stats, recentPayments, upcomingEvents, recentPosts, expensesByCategory, revenueVsExpense, balanceEvolution, delinquencyRanking, attendanceRanking] = await Promise.all([
+    const [stats, recentPayments, upcomingEvents, recentPosts, expensesByCategory, revenueVsExpense, balanceEvolution, delinquencyRanking, attendanceRanking, birthdaysThisMonth, membershipBadges] = await Promise.all([
       dashboardService.getStats(chapterId),
       dashboardService.getRecentPayments(chapterId),
       dashboardService.getUpcomingEvents(chapterId),
@@ -13,7 +13,9 @@ exports.index = async (req, res) => {
       dashboardService.getRevenueVsExpense(chapterId),
       dashboardService.getBalanceEvolution(chapterId),
       dashboardService.getDelinquencyRanking(chapterId),
-      dashboardService.getAttendanceRanking(chapterId)
+      dashboardService.getAttendanceRanking(chapterId),
+      dashboardService.getBirthdaysThisMonth(chapterId),
+      dashboardService.getMembershipBadges(chapterId)
     ]);
 
     res.render('dashboard/index', {
@@ -23,6 +25,8 @@ exports.index = async (req, res) => {
       recentPayments,
       upcomingEvents,
       recentPosts,
+      birthdaysThisMonth,
+      membershipBadges,
       chartData: {
         expensesByCategory,
         revenueVsExpense,
@@ -40,6 +44,8 @@ exports.index = async (req, res) => {
       recentPayments: [],
       upcomingEvents: [],
       recentPosts: [],
+      birthdaysThisMonth: [],
+      membershipBadges: [],
       chartData: {
         expensesByCategory: [],
         revenueVsExpense: [],

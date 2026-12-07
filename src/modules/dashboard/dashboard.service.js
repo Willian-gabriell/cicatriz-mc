@@ -161,6 +161,39 @@ exports.getAttendanceRanking = async (chapterId) => {
   return rows;
 };
 
+exports.getBirthdaysThisMonth = async (chapterId) => {
+  const { rows } = await db.query(
+    `SELECT m.id, m.full_name, m.nickname, m.avatar_url, m.birth_date,
+       EXTRACT(DAY FROM m.birth_date) as birth_day,
+       EXTRACT(YEAR FROM AGE(m.birth_date)) as age
+     FROM members m
+     WHERE m.chapter_id = $1
+       AND m.is_active = true
+       AND m.status IN ('membro', 'prospect')
+       AND m.birth_date IS NOT NULL
+       AND EXTRACT(MONTH FROM m.birth_date) = EXTRACT(MONTH FROM NOW())
+     ORDER BY EXTRACT(DAY FROM m.birth_date) ASC`,
+    [chapterId]
+  );
+  return rows;
+};
+
+exports.getMembershipBadges = async (chapterId) => {
+  const { rows } = await db.query(
+    `SELECT m.id, m.full_name, m.nickname, m.avatar_url, m.joined_at,
+       EXTRACT(YEAR FROM AGE(m.joined_at)) as years_member
+     FROM members m
+     WHERE m.chapter_id = $1
+       AND m.is_active = true
+       AND m.status = 'membro'
+       AND m.joined_at IS NOT NULL
+       AND EXTRACT(YEAR FROM AGE(m.joined_at)) >= 1
+     ORDER BY m.joined_at ASC`,
+    [chapterId]
+  );
+  return rows;
+};
+
 exports.getRecentPosts = async (chapterId) => {
   const { rows } = await db.query(
     `SELECT p.*, m.full_name, m.nickname, m.avatar_url,
