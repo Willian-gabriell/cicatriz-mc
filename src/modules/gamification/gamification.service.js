@@ -34,9 +34,10 @@ exports.addPoints = async (memberId, points, reason, refType = null, refId = nul
 
 exports.getRanking = async (chapterId, limit = 20) => {
   const { rows } = await db.query(
-    `SELECT mp.*, m.full_name, m.nickname, m.avatar_url, m.role_name
+    `SELECT mp.*, m.full_name, m.nickname, m.avatar_url, r.name AS role_name
      FROM member_points mp
      JOIN members m ON m.id = mp.member_id
+     LEFT JOIN roles r ON r.id = m.role_id
      WHERE m.chapter_id = $1 AND m.member_status IN ('membro', 'prospect')
      ORDER BY mp.points DESC
      LIMIT $2`,
