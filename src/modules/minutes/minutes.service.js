@@ -34,7 +34,7 @@ exports.list = async (chapterId, { page = 1, limit = 15 } = {}) => {
 exports.getById = async (id) => {
   const { rows } = await db.query(
     `SELECT mm.*, m.full_name as author_name, m.nickname as author_nickname,
-       e.title as event_title, e.event_date
+       e.title as event_title, e.start_date as event_date
      FROM meeting_minutes mm
      JOIN members m ON m.id = mm.author_id
      LEFT JOIN events e ON e.id = mm.event_id
@@ -47,10 +47,11 @@ exports.getById = async (id) => {
 exports.getAttendeeDetails = async (attendeeIds) => {
   if (!attendeeIds || attendeeIds.length === 0) return [];
   const { rows } = await db.query(
-    `SELECT id, full_name, nickname, avatar_url, role_name
-     FROM members
-     WHERE id = ANY($1)
-     ORDER BY full_name`,
+    `SELECT m.id, m.full_name, m.nickname, m.avatar_url, r.name as role_name
+     FROM members m
+     LEFT JOIN roles r ON r.id = m.role_id
+     WHERE m.id = ANY($1)
+     ORDER BY m.full_name`,
     [attendeeIds]
   );
   return rows;
@@ -83,9 +84,9 @@ exports.delete = async (id) => {
 
 exports.getChapterEvents = async (chapterId) => {
   const { rows } = await db.query(
-    `SELECT id, title, event_date FROM events
+    `SELECT id, title, start_date as event_date FROM events
      WHERE chapter_id = $1
-     ORDER BY event_date DESC
+     ORDER BY start_date DESC
      LIMIT 50`,
     [chapterId]
   );
@@ -94,9 +95,10 @@ exports.getChapterEvents = async (chapterId) => {
 
 exports.getChapterMembers = async (chapterId) => {
   const { rows } = await db.query(
-    `SELECT id, full_name, nickname, role_name FROM members
-     WHERE chapter_id = $1 AND is_active = true AND status = 'membro'
-     ORDER BY full_name`,
+    `SELECT m.id, m.full_name, m.nickname, r.name as role_name FROM members m
+     LEFT JOIN roles r ON r.id = m.role_id
+     WHERE m.chapter_id = $1 AND m.is_active = true AND m.status = 'membro'
+     ORDER BY m.full_name`,
     [chapterId]
   );
   return rows;

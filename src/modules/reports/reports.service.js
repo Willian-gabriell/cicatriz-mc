@@ -62,11 +62,11 @@ exports.getAssemblyReport = async (chapterId, month) => {
 
   // Events in month
   const { rows: events } = await db.query(
-    `SELECT title, event_date, event_type,
-       (SELECT COUNT(*) FROM event_attendances WHERE event_id = e.id) as attendee_count
+    `SELECT title, start_date as event_date, type as event_type,
+       (SELECT COUNT(*) FROM event_attendance WHERE event_id = e.id AND confirmed = true) as attendee_count
      FROM events e
-     WHERE chapter_id = $1 AND event_date >= $2 AND event_date < $3
-     ORDER BY event_date`,
+     WHERE chapter_id = $1 AND start_date >= $2 AND start_date < $3
+     ORDER BY start_date`,
     [chapterId, startDate, endStr]
   );
 
