@@ -98,22 +98,50 @@ async function generateReceipt(id) {
     let y = 20;
     const fmt = v => 'R$ ' + parseFloat(v).toLocaleString('pt-BR', {minimumFractionDigits:2});
 
-    // Header bar
-    doc.setFillColor(204, 0, 0);
-    doc.rect(0, 0, pw, 30, 'F');
-    doc.setTextColor(255, 255, 255);
-    doc.setFontSize(18);
-    doc.setFont('helvetica', 'bold');
-    doc.text('CICATRIZ MC BRAZIL', pw/2, 13, { align: 'center' });
-    doc.setFontSize(11);
-    doc.text('RECIBO DE PAGAMENTO', pw/2, 23, { align: 'center' });
+    // Load logo as base64
+    let logoData = null;
+    try {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      await new Promise((resolve, reject) => {
+        img.onload = resolve;
+        img.onerror = reject;
+        img.src = '/images/logo.jpg';
+      });
+      const canvas = document.createElement('canvas');
+      canvas.width = img.width;
+      canvas.height = img.height;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0);
+      logoData = canvas.toDataURL('image/jpeg');
+    } catch(e) { console.warn('Logo não carregado:', e); }
 
-    y = 45;
+    // Header bar (taller to fit logo)
+    doc.setFillColor(204, 0, 0);
+    doc.rect(0, 0, pw, 45, 'F');
+
+    // Logo on the left
+    if (logoData) {
+      doc.addImage(logoData, 'JPEG', 10, 5, 35, 35);
+    }
+
+    // Title text centered (offset for logo)
+    doc.setTextColor(255, 255, 255);
+    doc.setFontSize(20);
+    doc.setFont('helvetica', 'bold');
+    doc.text('CICATRIZ MC BRAZIL', pw/2 + 10, 18, { align: 'center' });
+    doc.setFontSize(12);
+    doc.text('RECIBO DE PAGAMENTO', pw/2 + 10, 30, { align: 'center' });
+    doc.setFontSize(8);
+    doc.setFont('helvetica', 'normal');
+    doc.text('Documento Oficial do Clube', pw/2 + 10, 38, { align: 'center' });
+
+    y = 55;
 
     // Stamp border
     doc.setDrawColor(204, 0, 0);
     doc.setLineWidth(1.5);
-    doc.roundedRect(15, 38, pw - 30, 100, 3, 3, 'S');
+    doc.roundedRect(15, 52, pw - 30, 105, 3, 3, 'S');
 
     doc.setTextColor(0, 0, 0);
     doc.setFontSize(10);
@@ -133,7 +161,7 @@ async function generateReceipt(id) {
     doc.setTextColor(0, 0, 0);
     doc.setFont('helvetica', 'normal');
 
-    y = 155;
+    y = 170;
     doc.setDrawColor(200, 200, 200);
     doc.line(25, y, pw - 25, y);
     y += 10;
