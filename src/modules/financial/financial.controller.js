@@ -48,7 +48,7 @@ exports.expenses = async (req, res) => {
       activePage: 'expenses',
       breadcrumbs: [{ label: 'Financeiro', url: '/financial' }, { label: 'Despesas' }],
       ...result,
-      categories: appConfig.expenseCategories,
+      categories: appConfig.financial.expenseCategories,
       filters: { status, category }
     });
   } catch (err) {
@@ -61,7 +61,8 @@ exports.newExpense = (req, res) => {
   res.render('financial/expense-form', {
     activePage: 'expenses',
     breadcrumbs: [{ label: 'Financeiro', url: '/financial' }, { label: 'Despesas', url: '/financial/expenses' }, { label: 'Nova' }],
-    categories: appConfig.expenseCategories,
+    categories: appConfig.financial.expenseCategories,
+    expense: null,
     error: null
   });
 };
@@ -90,7 +91,7 @@ exports.createExpense = async (req, res) => {
     res.render('financial/expense-form', {
       activePage: 'expenses',
       breadcrumbs: [{ label: 'Despesas', url: '/financial/expenses' }, { label: 'Nova' }],
-      categories: appConfig.expenseCategories,
+      categories: appConfig.financial.expenseCategories,
       error: err.message
     });
   }
@@ -158,7 +159,7 @@ exports.budgets = async (req, res) => {
       activePage: 'financial',
       breadcrumbs: [{ label: 'Financeiro', url: '/financial' }, { label: 'Orcamentos' }],
       budgets,
-      categories: appConfig.expenseCategories,
+      categories: appConfig.financial.expenseCategories,
       month, year
     });
   } catch (err) {

@@ -25,7 +25,7 @@ exports.getAssemblyReport = async (chapterId, month) => {
   const { rows: [revenue] } = await db.query(
     `SELECT COALESCE(SUM(amount), 0) as total
      FROM contributions
-     WHERE chapter_id = $1 AND status = 'paid'
+     WHERE chapter_id = $1 AND status = 'pago'
        AND paid_at >= $2 AND paid_at < $3`,
     [chapterId, startDate, endStr]
   );
@@ -53,7 +53,7 @@ exports.getAssemblyReport = async (chapterId, month) => {
        COALESCE(SUM(c.amount), 0) as overdue_total
      FROM contributions c
      JOIN members m ON m.id = c.member_id
-     WHERE c.chapter_id = $1 AND c.status IN ('pending', 'overdue')
+     WHERE c.chapter_id = $1 AND c.status IN ('pendente', 'atrasado')
        AND c.due_date < NOW()
      GROUP BY m.id, m.full_name, m.nickname
      ORDER BY overdue_total DESC`,

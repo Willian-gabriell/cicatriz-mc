@@ -3,9 +3,11 @@ const { requireAuth, loadMember } = require('../../middleware/auth');
 const notificationsService = require('./notifications.service');
 
 // Page: Notifications list
-router.get('/notifications', requireAuth, loadMember, async (req, res) => {
+router.get('/notifications', requireAuth, loadMember, (req, res) => {
   res.render('notifications/index', {
     title: 'Notificações',
+    activePage: 'notifications',
+    breadcrumbs: [{ label: 'Notificações' }],
     member: req.member
   });
 });
