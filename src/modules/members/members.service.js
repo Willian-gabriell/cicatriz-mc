@@ -31,13 +31,8 @@ async function deleteAvatarLocal(avatarUrl) {
 }
 
 async function uploadAvatar(buffer, originalname, mimetype) {
-  try {
-    const result = await uploadFile(buffer, originalname, 'avatars', mimetype);
-    return typeof result === 'object' ? result.url : result;
-  } catch (err) {
-    console.warn('[MEMBERS] R2 nao configurado, salvando avatar localmente:', err.message);
-    return saveAvatarLocal(buffer, originalname, mimetype);
-  }
+  const result = await uploadFile(buffer, originalname, 'avatars', mimetype);
+  return typeof result === 'object' ? result.url : result;
 }
 
 async function removeAvatar(avatarUrl) {
